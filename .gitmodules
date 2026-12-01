@@ -1,6 +1,0 @@
-[submodule "thesis"]
-	path = thesis
-	url = ssh://git@github.com/pewpil/auris-thesis.git
-[submodule "cu"]
-	path = cu
-	url = ssh://git@github.com/pewpil/auris-cu.git
