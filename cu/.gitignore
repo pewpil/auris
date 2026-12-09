@@ -1,0 +1,15 @@
+# Python virtual environment created by setup.sh
+.venv/
+venv/
+
+# Python bytecode and build artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Generated calibration and marker images are per-device artefacts, not source
+calibration.json
+*.calib.json
+marker*.png

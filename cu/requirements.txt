@@ -1,0 +1,9 @@
+# Required: OpenCV for the ArUco tracker, NumPy for both the tracker and the
+# audition geometry, and smbus2 for the head-mounted MPU6050 on the Pi's I2C bus.
+opencv-python-headless>=4.7
+numpy>=1.24
+smbus2>=0.4
+
+# Optional, audio only. `audition` falls back to `aplay` (alsa-utils) and then to
+# silent rendering when neither is present, so a machine without these still runs.
+# sounddevice>=0.4

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080911"><title>Auris · Spatial Audio Wand</title>
+<link rel="stylesheet" href="/app.css?v=motion-timeline-56">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="/app.js?v=tag-free-imu-59"></script>
+</head>
+<body>
+<main class="dashboard">
+<header class="dashboard-header panel"><h1>Auris <span>Wand</span></h1><nav class="header-settings" aria-label="Dashboard menus"><a href="./sensors.html" title="View raw wand acceleration, gyroscope, and ToF data.">Wand Sensors</a><details class="settings" name="header-preferences"><summary>Settings</summary>
+<section class="panel connection-panel">
+<h2>Connection</h2>
+<div id="connection" data-tone="off"><span class="led"></span><strong id="connection-label">Connecting to compute unit</strong></div>
+<label class="deployment">Pi connection <select id="profile" aria-describedby="connection-help" title="Open the dashboard at the Pi’s address for the selected link."><option value="" disabled>Current connection</option><option value="wifi">Same Wi-Fi network</option><option value="ethernet">Direct Ethernet</option></select></label>
+<p id="connection-help" class="muted" role="status"></p>
+<div class="connection-stats"><div><small>DATA SOURCE</small><strong id="source">Waiting for Pi</strong></div><div><small>UPDATED</small><strong id="updated">—</strong></div></div>
+<div class="readout"><small>Pi addresses</small><strong id="device-addresses">—</strong></div>
+<button id="refresh" type="button">Refresh data ↻</button>
+<fieldset class="section-visibility">
+<legend>Visible sections</legend>
+<label><input type="checkbox" data-section="telemetry-section" aria-controls="telemetry-section" checked> Telemetry</label>
+<label><input type="checkbox" data-section="orientation-section" aria-controls="orientation-section" checked> Device orientation</label>
+<label><input type="checkbox" data-section="audio-section" aria-controls="audio-section" checked> Spatial audio</label>
+
+<label><input type="checkbox" data-section="tracking-section" aria-controls="tracking-section" checked> 3D tracking</label>
+<label><input type="checkbox" data-section="signal-timeline" aria-controls="signal-timeline" checked> Tracking timeline</label>
+</fieldset>
+</section>
+</details><details class="appearance" name="header-preferences"><summary>Appearance</summary>
+<div class="panel appearance-panel"><h2>Scene appearance</h2><form id="line-appearance"></form><button id="reset-line-appearance" type="button">Reset line styles</button><form id="model-dimensions"></form><button id="reset-model-dimensions" type="button">Reset model dimensions</button></div>
+</details></nav>
+</header>
+<div class="dashboard-controls">
+<div class="left-panel-stack" role="region" aria-label="Telemetry, device orientation, and spatial audio" tabindex="0">
+<section id="telemetry-section" class="telemetry panel" aria-label="Telemetry"><header class="section-bar"><h2><button type="button" class="section-collapse" aria-expanded="true">Telemetry</button></h2></header><div class="panel-scroll">
+<details class="nested-section geometry-panel" open><summary>Placement</summary><div class="nested-content">
+<p id="tag-pose" class="muted" hidden></p>
+<p id="wand-status" class="muted" hidden></p>
+<div class="geometry-readouts"><p class="laser-color">ToF range <strong id="ray-distance">—</strong></p><p class="device-color">Wand position <strong id="probe-position">—</strong></p><p class="sound-color">Head center to tip <strong id="hit-distance">—</strong></p></div>
+</div></details>
+<details class="nested-section" open><summary>Connection</summary><div class="nested-content"><div class="connection-stats"><div><small>LINK</small><strong id="telemetry-link">Current connection</strong></div><div><small>HTTP ROUND TRIP</small><strong id="rtt">—</strong></div></div><div class="latency-plot"><canvas id="latency-plot" role="img" aria-label="Last 15 seconds of dashboard HTTP round-trip time in milliseconds"></canvas></div>
+</div></details>
+<details class="nested-section" open><summary>IMU data</summary><div class="nested-content">
+<div class="imu-telemetry"><div class="readout"><small>Head acceleration / gyro</small><strong id="head-telemetry">—</strong></div><div class="readout"><small>Wand acceleration / gyro</small><strong id="wand-telemetry">—</strong></div></div>
+</div></details>
+</div></section>
+<section id="orientation-section" class="orientation-panel panel" aria-label="Device orientation"><header class="section-bar"><h2><button type="button" class="section-collapse" aria-expanded="true">Device orientation</button></h2></header><div class="panel-scroll">
+<p id="imu-zero-status" class="muted" role="status"></p>
+<details class="nested-section" open><summary>ArUco / Camera <span id="camera-status" class="pill">Waiting</span></summary>
+<div class="nested-content">
+<label class="volume-control" title="Time constant for filtering tag position and rotation. Zero shows the raw pose.">Tag pose smoothing <input id="tag-smoothing" type="range" min="0" max="500" step="5" value="100"><output id="tag-smoothing-value" for="tag-smoothing">100 ms</output></label>
+<div class="camera-wrap"><img id="camera-feed" alt="Live head-mounted camera feed" hidden><p id="camera-message">Camera feed unavailable</p></div>
+<p id="camera-detail" class="muted">Waiting for camera telemetry.</p>
+<div class="tag-readouts"><span id="tag-status" class="pill">Unknown</span><div id="tags"><p class="muted">Waiting for configured tag IDs.</p></div>
+<p id="camera-tracking" class="muted">Waiting for tracking data.</p></div>
+<div class="timeline-content">
+<div class="timeline-labels"><span>Tag pose</span><span>Camera frames</span><span>Distance</span></div>
+<canvas id="timeline-plot" aria-label="Recent tag tracking, camera frame arrivals, and distance"></canvas>
+</div>
+<div class="timeline-key"><span class="sight-color">Observed</span><span class="hit-color">Predicted</span><span class="beam-color">Lost</span><span class="listener-color">Tag distance</span><span class="baseline-color">ToF range</span><span id="timeline-distance"></span></div>
+</div></details>
+<details class="nested-section"><summary>Head IMU <span id="head-status" class="pill" data-tone="off">No data</span></summary><div class="nested-content imu-panel">
+<label class="accel-snap" title="Time to return the acceleration dot to center after the last significant change.">Acceleration reset (both IMUs) <input id="accel-snap-ms" type="number" min="20" max="2000" step="1" value="100"> ms</label>
+<div class="imu-view"><div class="imu-cube" id="head-cube" hidden><span>+X</span><span>−X</span><span>+Y</span><span>−Y</span><span>+Z</span><span>−Z</span></div><span id="head-orientation-empty" class="muted">Orientation unavailable</span></div>
+<div id="head-accel-views" class="accel-views" role="group" aria-label="Head acceleration projections" title="Sensor-frame acceleration changes relative to the local baseline. Each axis spans ±1.5 g."></div>
+<div class="angles"><div><small>ROLL</small><strong id="head-roll">—</strong></div><div><small>PITCH</small><strong id="head-pitch">—</strong></div><div><small>YAW</small><strong id="head-yaw">—</strong></div></div>
+<p id="head-detail" class="muted">Waiting for orientation.</p>
+<div class="readout"><small>Accelerometer: m/s²</small><strong id="head-accel">Not reported</strong></div>
+<div class="readout"><small>Gyroscope: °/s</small><strong id="head-gyro">Not reported</strong></div>
+<div id="head-bridge" class="readout" hidden><small>Head bridge sample</small><strong id="head-serial">Waiting for H1</strong><small>Raw IMU values</small><strong id="head-raw">—</strong></div>
+<canvas class="sensor-trends" id="head-sensor-trends" role="img" aria-label="Recent Head IMU acceleration and angular speed"></canvas></div></details>
+<details class="nested-section"><summary>Wand IMU <span id="pointer-status" class="pill" data-tone="off">No data</span></summary><div class="nested-content imu-panel">
+<div class="imu-view"><div class="imu-cube" id="pointer-cube" hidden><span>+X</span><span>−X</span><span>+Y</span><span>−Y</span><span>+Z</span><span>−Z</span></div><span id="pointer-orientation-empty" class="muted">Orientation unavailable</span></div>
+<div id="pointer-accel-views" class="accel-views" role="group" aria-label="Wand acceleration projections" title="Sensor-frame acceleration changes relative to the local baseline. Each axis spans ±1.5 g."></div>
+<div class="angles"><div><small>ROLL</small><strong id="pointer-roll">—</strong></div><div><small>PITCH</small><strong id="pointer-pitch">—</strong></div><div><small>YAW</small><strong id="pointer-yaw">—</strong></div></div>
+<p id="pointer-detail" class="muted">Waiting for orientation.</p>
+<div class="readout"><small>Accelerometer: m/s²</small><strong id="pointer-accel">Not reported</strong></div>
+<div class="readout"><small>Gyroscope: °/s</small><strong id="pointer-gyro">Not reported</strong></div>
+<canvas class="sensor-trends" id="wand-sensor-trends" role="img" aria-label="Recent Wand IMU acceleration and angular speed, plus time-of-flight range"></canvas></div></details>
+</div></section>
+<section id="audio-section" class="audio-panel panel" aria-label="Spatial audio"><header class="section-bar"><h2 title="Headphone preview with head-related transfer function (HRTF) panning."><button type="button" class="section-collapse" aria-expanded="true">Spatial audio</button></h2></header><div class="panel-scroll">
+<details class="nested-section" open><summary title="Headphone preview using HRTF panning.">Headphone preview</summary><div class="nested-content"><div class="audio-controls" role="group" aria-label="Spatial audio">
+<button id="enable-audio" type="button" aria-pressed="false">Wand audio off</button>
+<button type="button" data-audio-position="left">Test left</button>
+<button type="button" data-audio-position="right">Test right</button>
+<button type="button" data-audio-position="tag" disabled>Test at tag</button>
+<span id="audio-status" role="status"></span>
+</div>
+<label class="volume-control" for="audio-volume">Preview volume <input id="audio-volume" type="range" min="0" max="100" value="100"><output id="audio-volume-value" for="audio-volume">100%</output></label>
+</div></details>
+<details class="nested-section" open><summary title="Use a simulated distance without a ToF reading.">Mock ray</summary><div class="nested-content mock-ray-controls">
+<label title="Use a simulated distance from the wand without a ToF reading."><input id="mock-ray" type="checkbox"> Enable</label>
+<label class="volume-control" for="mock-range">Distance <input id="mock-range" type="range" min="0.1" max="5" step="0.05" value="1" disabled><output id="mock-range-value" for="mock-range">1.00 m</output></label>
+<button id="test-mock-tip" type="button" disabled>Test audio at tip</button>
+<p id="mock-ray-status" class="muted" role="status"></p>
+</div></details>
+<details class="nested-section" open><summary>Wand override</summary><div class="nested-content mock-ray-controls">
+<label title="Control a virtual wand independently of tracking."><input id="manual-wand" type="checkbox"> Enable</label>
+<label for="gizmo-mode" title="Drag the arrows to move the wand or the rings to rotate it.">Gizmo <select id="gizmo-mode" disabled><option value="translate">Translate</option><option value="rotate">Rotate</option></select></label>
+<label for="manual-yaw">Yaw <input id="manual-yaw" type="range" min="-180" max="180" value="0" disabled></label>
+<label for="manual-pitch">Pitch <input id="manual-pitch" type="range" min="-90" max="90" value="0" disabled></label>
+<label for="manual-roll">Roll <input id="manual-roll" type="range" min="-180" max="180" value="0" disabled></label>
+</div></details>
+<details class="nested-section" open><summary>Motion tests</summary><div class="nested-content mock-ray-controls">
+<label for="test-pattern">Pattern <select id="test-pattern" disabled><option value="sweep">Left–right sweep</option><option value="vertical">Up–down sweep</option><option value="orbit">Circle around listener</option></select></label>
+<button id="run-pattern" type="button" title="Move the virtual wand along the selected path for six seconds and play sound from the mock ray tip." disabled>Run audio test</button>
+<p id="manual-status" class="muted" aria-live="polite"></p>
+</div></details>
+<details class="nested-section">
+<summary title="Virtual boxes stop the mock ray and its audio at the first hit.">Virtual obstacles</summary>
+<form id="obstacle-form" class="nested-content">
+<label><input id="virtual-obstacles" type="checkbox"> Show obstacles</label>
+<label>Box <select id="obstacle-box"></select></label>
+<button id="add-obstacle" type="button">Add box</button>
+<fieldset id="obstacle-fields">
+<legend>Selected box · metres</legend>
+<div class="obstacle-values"><span>Centre</span><label>X <input id="obstacle-x" type="number" step="any" min="-20" max="20" required></label><label>Y <input id="obstacle-y" type="number" step="any" min="-20" max="20" required></label><label>Z <input id="obstacle-z" type="number" step="any" min="-20" max="20" required></label></div>
+<div class="obstacle-values"><span>Size</span><label>X <input id="obstacle-width" type="number" step="any" min="0.05" max="10" required></label><label>Y <input id="obstacle-depth" type="number" step="any" min="0.05" max="10" required></label><label>Z <input id="obstacle-height" type="number" step="any" min="0.05" max="10" required></label></div>
+<button type="submit">Apply changes</button> <button id="remove-obstacle" type="button">Remove box</button>
+</fieldset>
+<p id="obstacle-status" class="muted" role="status"></p>
+</form>
+</details>
+</div></section>
+</div>
+</div>
+<div class="dashboard-views">
+<section id="tracking-section" class="panel visualization-panel" aria-label="3D visualization">
+<div class="scene-wrap"><canvas id="scene" aria-label="Interactive 3D listener, probe, and ray geometry"></canvas></div>
+<header class="scene-controls section-bar"><h2><button type="button" class="section-collapse" aria-expanded="true">3D tracking</button></h2><button id="clear-obstacle" type="button" hidden>Clear box selection</button></header>
+<div class="tracking-status">
+<p id="scene-message" class="scene-message" data-tone="off">Connecting to the Pi</p>
+<dl><dt>Wand pose</dt><dd id="wand-pose-source">—</dd><dt>Ray range</dt><dd id="wand-range-source">—</dd><dt>Wand IMU</dt><dd id="wand-imu-source">—</dd></dl>
+</div>
+<div class="scene-hud">
+<div class="scene-readouts" role="group" aria-label="Scene distances">
+<div class="laser-color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 12-12m4-7v4m-5-2 2 3m6 0-3 2m3 4-4-2"/><circle cx="17" cy="9" r="2"/></svg><span>ToF distance</span><strong id="scene-tof-distance">—</strong></div>
+<div class="sound-color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4l4 4V6l-4 4H3v4Zm12-5a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg><span>Audio source distance</span><strong id="scene-audio-distance">—</strong></div>
+</div>
+</div>
+</section>
+<div id="toolbar-resizer" class="toolbar-resizer" role="separator" aria-label="Resize tracking toolbar" aria-orientation="vertical" aria-valuemin="42" aria-valuemax="216" aria-valuenow="42" tabindex="0"></div>
+<aside id="tracking-tools" class="tracking-tools" aria-label="Tracking tools">
+<div class="quick-tools" role="group" aria-label="Quick tools">
+<button id="tool-wand" type="button" aria-label="Override wand pose" title="Override wand pose" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></button>
+<button id="tool-ray" type="button" aria-label="Mock ray" title="Toggle mock ray" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9m1-5 4 4m-1-6 3 3M9 15l-2-2-4 4 2 2"/><circle cx="17" cy="7" r="2"/></svg></button>
+<button id="tool-obstacles" type="button" aria-label="Virtual obstacles" title="Toggle virtual obstacles" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5m-8 4.5L4 7.5m8 4.5v9"/></svg></button>
+<button id="tool-sweep" type="button" aria-label="Left–right sweep" title="Run left–right sweep" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4m8-8 4 4-4 4M12 5v2m0 10v2"/></svg></button>
+<button id="reset-view" type="button" aria-label="Reset 3D view" title="Reset 3D view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 1.4 7.2M5 5v5h5"/></svg></button>
+</div>
+<div class="orientation-tools" role="group" aria-label="Orientation tools">
+<button id="tool-tag-rotation" type="button" aria-pressed="true" title="Use ArUco / AprilTag rotation. Turn off to use the enabled IMUs while keeping tag position." aria-label="Tag rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="8" y="8" width="8" height="8"/><path d="M10 12h4m-2-2v4"/></svg></button>
+<button id="tool-head-imu" type="button" aria-pressed="true" title="Use the head IMU in IMU-driven pose." aria-label="Head IMU"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20v-4a6 6 0 1 1 8-2l-1 2v4m-7 0h7"/><path d="M10 9h4m-2-2v4"/></svg></button>
+<button id="tool-wand-imu" type="button" aria-pressed="true" title="Use the wand IMU in IMU-driven pose." aria-label="Wand IMU"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v5H4zM9 13l-2 7h4l2-7m5-3h2"/><path d="M6 6v2m3-2v2"/></svg></button>
+<button id="tool-zero-imu" type="button" title="Hold both units flat and still, then use their current attitudes as zero." disabled aria-label="Zero IMUs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4"/><circle cx="12" cy="12" r="1"/></svg></button>
+<button id="tool-imu-pose" type="button" aria-label="IMU only" aria-pressed="false" title="Disable tag input and drive wand position and rotation with the IMUs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10"/><path d="M9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4m-11-3h4m-2-2v4"/></svg></button>
+</div>
+<div class="primary-tools" role="group" aria-label="Primary controls"><button id="tool-fire" type="button" aria-label="Trigger audio at ray tip" aria-keyshortcuts="F" title="Trigger audio at ray tip (F)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4l4 4V6l-4 4H3v4Zm12-5a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>
+</aside>
+</div>
+<section id="signal-timeline" class="panel signal-timeline" aria-label="Tracking timeline">
+<header class="section-bar"><h2><button type="button" class="section-collapse" aria-expanded="true">Tracking timeline</button></h2><div class="signal-controls" aria-label="Timeline controls">
+<label title="Choose the time window in milliseconds.">Window <select id="signal-window"><option value="1000">1 s</option><option value="5000">5 s</option><option value="15000" selected>15 s</option></select></label>
+<label title="Aggregate real samples into slices of this duration.">Slice <select id="signal-slice"><option value="10">10 ms</option><option value="25">25 ms</option><option value="50">50 ms</option><option value="100" selected>100 ms</option><option value="250">250 ms</option><option value="500">500 ms</option><option value="1000">1 s</option></select></label>
+<label title="Choose the signed change per axis or a short-window displacement estimate.">IMU <select id="signal-metric"><option value="0">Δ Accel</option><option value="1">Δ Gyro</option><option value="2">Motion estimate · mm</option></select></label>
+<details class="signal-track-settings"><summary>Tracks</summary><div id="signal-track-list" class="panel"></div></details>
+<span class="signal-axes" title="Vector axes"><span>X</span> <span>Y</span> <span>Z</span></span>
+</div></header>
+<div class="signal-workspace">
+<div class="signal-chart"><canvas id="signal-plot" role="img" aria-label="Tag pose, camera frames, and XYZ candlestick plots over time"></canvas><p id="signal-status" class="muted">Waiting for event history.</p><p id="signal-detail" class="muted"></p></div>
+<div class="signal-motion" aria-label="IMU motion estimates" title="Cube rotation uses the latest IMU attitude. Translation estimates the last 350 ms of motion in each IMU’s startup frame.">
+<section aria-label="Head IMU motion"><h3>Head IMU</h3><canvas id="signal-head-view" aria-label="Head IMU cube and world axes"></canvas><p id="signal-head-motion" class="muted">—</p></section>
+<section aria-label="Wand IMU motion"><h3>Wand IMU</h3><canvas id="signal-wand-view" aria-label="Wand IMU cube and world axes"></canvas><p id="signal-wand-motion" class="muted">—</p></section>
+</div>
+</div>
+</section>
+</main>
+</body></html>
