@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #eef4ff;
+  background: #0b1220;
+  --muted: #a4b5cd;
+  --border: #2c3b53;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1460px, 100%); margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+h1, h2, h3, p { margin: 0; }
+h1 { margin-top: .25rem; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.05em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+a { color: #80dcff; }
+button { font: inherit; color: inherit; background: #1b2c47; border: 1px solid #456180; border-radius: .45rem; padding: .45rem .75rem; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid #80dcff; outline-offset: 3px; }
+.page-header, .panel > header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.actions, .legend { display: flex; flex-wrap: wrap; gap: .65rem 1rem; }
+#connection { margin: .8rem 0 1.4rem; color: var(--muted); }
+.workspace { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.25rem; }
+.timelines { grid-column: 1 / -1; }
+.panel { min-width: 0; background: #111b2d; border: 1px solid var(--border); border-radius: .85rem; padding: 1rem; }
+.viewport { height: clamp(280px, 47vw, 530px); margin: .85rem 0; background: #0b1424; border-radius: .55rem; overflow: hidden; }
+canvas { display: block; width: 100%; }
+#pose, #accel-pose { height: 100%; touch-action: none; }
+.legend, .hint, #pose-status, .plot output { font-size: .875rem; }
+.legend, .hint { margin-top: .75rem; }
+.legend span::before { content: ''; display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .4em; background: currentColor; }
+.hint, .plot h3 span, .timelines header span { color: var(--muted); }
+.accel, .x { color: #ffac80; }
+.gyro, .y { color: #77e8b4; }
+.range { color: #75ddff; }
+.z { color: #b8acff; }
+.plot { margin-top: .85rem; border-top: 1px solid var(--border); padding-top: .65rem; }
+.plot output { display: block; margin-top: .2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plot canvas { height: 112px; }
+@media (max-width: 840px) { .workspace { grid-template-columns: 1fr; } }

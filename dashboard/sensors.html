@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auris · Wand Sensors</title>
+<link rel="stylesheet" href="./sensors.css?v=two-cubes">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="./sensors.js?v=two-cubes"></script>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div><a href="./index.html">Auris dashboard</a><h1>Wand sensors</h1></div>
+    <div class="actions"><button id="usb" type="button">Connect USB</button><button id="disconnect" type="button" disabled>Disconnect</button></div>
+  </header>
+  <p id="connection" role="status">Waiting for Pi telemetry or a USB connection.</p>
+  <div class="workspace">
+    <section class="panel pose">
+      <header><h2>Gyroscope and ToF</h2><button id="reset" type="button">Reset view</button></header>
+      <div class="viewport"><canvas id="pose" aria-label="Anchored cube rotating with the gyroscope and casting a ToF ray"></canvas></div>
+      <p id="pose-status">Waiting for wand data.</p>
+      <div class="legend"><span class="range">ToF ray</span></div>
+      <p class="hint">The cube rotates at the origin. The ray starts on its +X face and extends by the measured distance. Gyro integration can drift over time.</p>
+    </section>
+    <section class="panel pose">
+      <header><h2>Accelerometer</h2><button id="reset-accel" type="button">Reset view</button></header>
+      <div class="viewport"><canvas id="accel-pose" aria-label="Cube translating along X, Y and Z as acceleration changes"></canvas></div>
+      <p id="accel-status">Waiting for wand data.</p>
+      <div class="legend"><span class="x">X</span><span class="y">Y</span><span class="z">Z</span></div>
+      <p class="hint">Cube displacement represents the latest XYZ acceleration, including gravity. Each grid step represents 1 g.</p>
+    </section>
+    <section class="panel timelines">
+      <header><h2>Sensor timeline</h2><span>Last 15 s</span></header>
+      <div class="legend"><span class="x">X</span><span class="y">Y</span><span class="z">Z</span><span class="range">Range</span></div>
+      <section class="plot"><h3>Accelerometer <span>g</span></h3><output id="accel-now">—</output><canvas id="accel" aria-label="Acceleration over time"></canvas></section>
+      <section class="plot"><h3>Gyroscope <span>°/s</span></h3><output id="gyro-now">—</output><canvas id="gyro" aria-label="Angular velocity over time"></canvas></section>
+      <section class="plot"><h3>Time of flight <span>m</span></h3><output id="range-now">—</output><canvas id="range" aria-label="ToF distance over time"></canvas></section>
+    </section>
+  </div>
+</main>
+</body>
+</html>
