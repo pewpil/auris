@@ -2,7 +2,7 @@
 
 Standing instructions for this repository. Applies to every session.
 
-> **Scope:** §1–§6 are repository-wide and apply everywhere in Auris, including inside the submodules. Thesis-writing conventions live separately in [`thesis/AGENTS.md`](thesis/AGENTS.md) and apply when working inside `thesis/`. Where code lives — in the main repo or in the `cu/` submodule — is recorded in [§7](#7-repository-layout--where-the-code-lives).
+> **Scope:** §1–§6 are repository-wide and apply everywhere in Auris, including inside the submodules. Thesis-writing conventions live separately in [`thesis/AGENTS.md`](thesis/AGENTS.md) and apply when working inside `thesis/`. Where code lives — in the main repo — is recorded in [§7](#7-repository-layout--where-the-code-lives).
 
 ---
 
@@ -103,7 +103,7 @@ Every function, method, and class written in this repository must carry a docume
 
 ## 3. Git — the AI never commits by itself
 
-Do **not** run `git commit`, `git merge`, `git rebase`, `git tag`, or any other history-writing command in this repository — in the main repo, in the `cu/` submodule, or in the `thesis/` submodule. Commits are made by the researcher; the AI's job stops at producing a clean working tree.
+Do **not** run `git commit`, `git merge`, `git rebase`, `git tag`, or any other history-writing command in this repository — in the main repo or in the `thesis/` submodule. Commits are made by the researcher; the AI's job stops at producing a clean working tree.
 
 Each submodule has its **own remote and its own history**, so a commit made inside one is invisible to the superproject and vice versa. Check out the right one before inspecting history, and say which repository a `git log` came from.
 
@@ -186,7 +186,8 @@ Auris spreads across the superproject and its submodules. Check this before assu
 
 | Path | Kind | Holds |
 |---|---|---|
-| `cu/` | **git submodule** → `ssh://git@github.com/pewpil/auris-cu.git` | **The compute unit's source code — everything that runs on the Raspberry Pi.** |
+| `cu/` | ordinary directory, in-repo | **The compute unit's source code — everything that runs on the Raspberry Pi.** |
+| `dashboard/` | ordinary directory, in-repo | The active wand dashboard served by the Pi. |
 | `3d/` | ordinary directory, in-repo | The three.js debug view of the head-frame placement, served by the compute unit's `--viz` option. |
 | `pointer/` | ordinary directory, in-repo | The pointer's firmware (`pointer/firmware/`, PlatformIO/Arduino sketch for the pointer sensor node). |
 | `thesis/` | git submodule → `ssh://git@github.com/pewpil/auris-thesis.git` | The thesis. Conventions live in [`thesis/AGENTS.md`](thesis/AGENTS.md). |
@@ -195,11 +196,7 @@ Auris spreads across the superproject and its submodules. Check this before assu
 
 **`cu/` is where the source code for the raspi to work belongs.** Everything §1.5–§1.7 assign to the compute unit lives there: the ArUco tracking on the camera feed, the fusion of the two IMUs' orientation data, the binaural audio rendering, and the audio output through the USB dongle. It is the project's only MCU and it does all the processing, so `cu/` is the software counterpart of the hardware table in [§1.7](#17-hardware--the-compute-units-board-is-pinned).
 
-This is a **submodule with its own remote and its own history**, not a directory in the superproject. That has three consequences worth knowing before touching it:
-
-- **Work inside `cu/` goes to `auris-cu`, not `auris`.** A commit there does not move the superproject's recorded gitlink, and the researcher's commit in one repository does not commit work in the other. Per [§3](#3-git--the-ai-never-commits-by-itself) the AI makes no commits in either — the separation just makes the omission easier to get wrong by accident.
-- **`cu/` is a gitlink, not tracked content.** From the superproject, `git status` reports only whether the submodule's *commit* moved, never what changed inside it. Use `git -C cu/ <command>` to see anything about the compute unit's actual source.
-- **It currently holds a placeholder only** — a `README.md` that read "Hello from raspi", now removed, and nothing else but an empty `AGENTS.md` awaiting content. There is no compute-unit code yet, so the directory's emptiness is the starting state rather than a checkout problem; do not go looking for lost files or try to restore anything.
+The active Pi checkout is `~/Projects/auris`. Git tracks the compute code under `cu/` in this checkout. The earlier compute repository remains available for its history. The active wand service runs `cu/wand_demo.py` and serves assets from `dashboard/` on port 8082.
 
 The superproject keeps the concepts (§1), the pointer firmware, the 3D debug view, and this file; `cu/` keeps the code that runs on the Pi.
 

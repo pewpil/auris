@@ -1,0 +1,13 @@
+# arduino-cli sketch project for the Auris ESP-NOW bridge.
+#
+# This board is not the pointer. It sits on the compute unit and relays the
+# pointer's samples from the ESP-NOW radio link onto the USB serial port, where
+# pointer_link reads them. No Wi-Fi network is joined and no access point is
+# involved: ESP-NOW is a direct peer-to-peer link between the two ESP32s.
+default_fqbn: esp32:esp32:nodemcu-32s
+
+profiles:
+  espnow-bridge:
+    fqbn: esp32:esp32:nodemcu-32s
+    platforms:
+      - platform: esp32:esp32 (3.3.12)
