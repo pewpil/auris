@@ -1,6 +1,6 @@
 # Auris
 
-Auris is a navigation aid for blind and visually impaired people. The user holds a pointer and wears a headpiece. The pointer and the headpiece each carry their own ESP32 board, and both connect directly to a separate compute unit by USB. The pointer aims an invisible beam and measures how far away the first surface is; the headpiece senses which way the user is facing and watches the pointer. The compute unit combines those measurements and renders a sound at the point where the beam landed. Sweeping the beam across a room turns the space ahead into a sequence of heard positions.
+Auris is a research capstone project for a Bachelor of Science in Computer Engineering, in the area of Human-Computer Interaction and Embedded Systems. It is a navigation aid for blind and visually impaired people. The user holds a pointer and wears a headpiece. The pointer and the headpiece each carry their own ESP32 board, and both connect directly to a separate compute unit by USB. The pointer aims an invisible beam and measures how far away the first surface is; the headpiece senses which way the user is facing and watches the pointer. The compute unit combines those measurements and renders a sound at the point where the beam landed. Sweeping the beam across a room turns the space ahead into a sequence of heard positions.
 
 ## The three devices
 
