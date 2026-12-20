@@ -34,13 +34,14 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 | `sensing-fusion` | Sensing and Fusion Engineer | Coordinate frames, calibration, ArUco or inertial processing, time sync, or landing-point estimation need work | Algorithms, calibration and test data, error and uncertainty metrics |
 | `audio-rendering` | Audio Rendering Engineer | Binaural rendering, spatial cues, DSP, USB audio output, or audio latency behavior need work | Renderer design or code, latency and cost estimates or measurements |
 | `hci-research` | HCI Research Engineer | Accessibility, research questions, study design, ethics, metrics, or thesis claims need work | Study protocols, instruments, analysis plans, evidence-backed claims |
-| `verification-test` | Verification and Test Engineer | Acceptance criteria, bench or hardware-in-the-loop tests, measurements, or independent checks need work | Test plans, measured results with conditions, pass or fail verdicts |
+| `verification-test` | Verification and Test Engineer and independent reviewer | Acceptance criteria, review of tasks and processes, bench or hardware-in-the-loop tests, measurements, or re-review after fixes need work | Review findings with owners, test plans, measured results, pass or fail verdicts, unresolved issues |
 
 ## Delegation chain
 
 - The user can talk to `chat` or select `orchestrator` directly as a primary agent.
 - `chat` launches only `orchestrator` when project work needs execution.
 - `orchestrator` launches the specialist subagents. Each specialist does not launch further subagents.
+- After work is integrated or a process changes, `orchestrator` sends it to `verification-test` for independent review. Issues go back to the owning specialist or orchestrator for fixes, then `verification-test` re-reviews until all blocking issues are resolved. Remaining issues require explicit user acceptance.
 - Specialists work from `AGENTS.md` and their own role prompt. They do not edit `AGENTS.md`, `.opencode/opencode.json`, or `.opencode/**`.
 - Decisions that pin something listed as unpinned in `AGENTS.md` go back to the user, directly or through the chat agent.
 - The orchestrator reports failed checks and unresolved risks; a claim without evidence is not complete.
