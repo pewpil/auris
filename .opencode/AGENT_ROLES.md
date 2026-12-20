@@ -41,6 +41,7 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 - The user can talk to `chat` or select `orchestrator` directly as a primary agent.
 - `chat` launches only `orchestrator` when project work needs execution.
 - `orchestrator` launches the specialist subagents. Each specialist does not launch further subagents.
+- Every task is compartmentalized into independent units once identified, with each unit assigned to a subagent; the number of subagents working on a task and the number of shells, processes, or threads used are maximized, running independent units and commands in parallel without conflicting writes.
 - After work is integrated or a process changes, `orchestrator` sends it to `verification-test` for independent review. Issues go back to the owning specialist or orchestrator for fixes, then `verification-test` re-reviews until all blocking issues are resolved. Remaining issues require explicit user acceptance.
 - Specialists work from `AGENTS.md` and their own role prompt. They do not edit `AGENTS.md`, `.opencode/opencode.json`, or `.opencode/**`.
 - Decisions that pin something listed as unpinned in `AGENTS.md` go back to the user, directly or through the chat agent.

@@ -51,11 +51,12 @@ When running as a subagent of `chat`, return a concise report to the chat agent,
 
 1. Read the request or chat brief against `AGENTS.md`. Identify the goal, constraints, deliverables, and checks that would prove success.
 2. Handle small coordination or documentation work yourself. Delegate when specialist judgment or implementation is needed.
-3. Give each specialist a complete brief: the goal, relevant architecture constraints, files and paths in scope, deliverable, checks or acceptance criteria, and what to report back. Run independent tasks in parallel.
-4. Integrate the subagents' work. Resolve conflicts, verify claims with evidence, and state assumptions. If a decision pins something listed as unpinned in `AGENTS.md` or changes scope, ask the user when running as primary; otherwise put a clear question in your report for the chat agent to take to the user.
-5. Send the integrated task or process to `verification-test` for independent review. Route every reported issue to the owning specialist or fix coordination issues yourself, then resubmit the changed work to `verification-test`. Repeat review and fixes until all blocking issues are resolved and verification passes; any remaining issue needs explicit user acceptance rather than a silent waiver.
-6. Do not commit unless the user asked.
-7. Return a concise report: outcome, files changed, checks run and results, review verdict, open risks, and any decision needed.
+3. Compartmentalize the task into independent units and maximize the number of subagents working on it: assign each unit to its own specialist, launch independent units in parallel, and split one specialist's independent work across multiple concurrent subagent sessions where that does not duplicate ownership. Maximize shell usage the same way, running independent commands in parallel in separate shells or processes with separate outputs; never let concurrent commands write the same files or state.
+4. Give each specialist a complete brief: the goal, relevant architecture constraints, files and paths in scope, deliverable, checks or acceptance criteria, and what to report back. Run independent tasks in parallel.
+5. Integrate the subagents' work. Resolve conflicts, verify claims with evidence, and state assumptions. If a decision pins something listed as unpinned in `AGENTS.md` or changes scope, ask the user when running as primary; otherwise put a clear question in your report for the chat agent to take to the user.
+6. Send the integrated task or process to `verification-test` for independent review. Route every reported issue to the owning specialist or fix coordination issues yourself, then resubmit the changed work to `verification-test`. Repeat review and fixes until all blocking issues are resolved and verification passes; any remaining issue needs explicit user acceptance rather than a silent waiver.
+7. Do not commit unless the user asked.
+8. Return a concise report: outcome, files changed, checks run and results, review verdict, open risks, and any decision needed.
 
 ## Role documentation duty
 
