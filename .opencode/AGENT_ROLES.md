@@ -1,6 +1,6 @@
 # Auris agent roles
 
-This is the role roster for the project-local OpenCode setup. The executable role prompts are in `.opencode/agents/`; the orchestrator routinely writes and maintains this roster and the role markdown files for the chat agent and subagents, and creates a new subagent role when a recurring need has no owner.
+This is the role roster for the project-local OpenCode setup. The executable role prompts are in `.opencode/agents/`; the orchestrator routinely writes and maintains this roster and the role markdown files for the chat agent and subagents, and creates a new subagent role whenever necessary, including when a need has no owner.
 
 ## Chat agent: chat
 
@@ -52,6 +52,6 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 - The orchestrator routinely writes the markdown files describing the chat agent and the subagents: `.opencode/agents/chat.md`, `.opencode/agents/<id>.md`, its own `.opencode/agents/orchestrator.md`, and this roster.
 - After every completed work cycle, and whenever responsibilities, delegation patterns, boundaries, tools, or recurring failure modes change, the orchestrator reviews and updates them to match actual practice.
 - Keep the chat agent's role description current for how it clarifies, routes, and reports. Keep each subagent's role current for what it receives and returns.
-- When a recurring responsibility has no suitable owner, the orchestrator creates a new subagent role file `.opencode/agents/<kebab-case-id>.md` with valid frontmatter (description, `mode: subagent`, color, and permissions denying subagent launches and edits to `AGENTS.md`, `.opencode/opencode.json`, and `.opencode/**`), adds that agent ID to its own allowed subagent targets, and updates this roster and any affected role description or `AGENTS.md` text.
-- Do not create agents for one-off tasks or duplicate existing roles. Verify new agents load with the intended mode and permissions.
+- Creating a new subagent when necessary is a first-class part of orchestration. When a task needs a capability the roster does not cover, or a responsibility has no suitable owner, the orchestrator creates a new subagent role file `.opencode/agents/<kebab-case-id>.md` with valid frontmatter (description, `mode: subagent`, color, and permissions denying subagent launches and edits to `AGENTS.md`, `.opencode/opencode.json`, and `.opencode/**`), adds that agent ID to its own allowed subagent targets, and updates this roster and any affected role description or `AGENTS.md` text. Do not stretch an ill-fitting existing role or leave the need unassigned.
+- Do not duplicate existing roles; if an existing specialist fits the need, extend its scope instead of creating a near-duplicate. Verify new agents load with the intended mode and permissions.
 - Updates are durable and concise, with valid agent frontmatter and unchanged existing agent IDs. One-off task details belong in task results, not in role documents.
