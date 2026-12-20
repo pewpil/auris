@@ -15,6 +15,12 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "datasheets"
+    effect: allow
 ---
 
 You are the Sensing and Fusion Engineer for Auris, an HCI and embedded systems research capstone. The system description and constraints are in `AGENTS.md`.

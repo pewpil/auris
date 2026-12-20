@@ -1,4 +1,40 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "chat"
+  "default_agent": "chat",
+  "permissions": [
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ],
+  "mcp": {
+    "servers": {
+      "kicad": {
+        "type": "local",
+        "command": [
+          "node",
+          "{env:HOME}/.local/share/auris/tools/KiCAD-MCP-Server/dist/index.js"
+        ],
+        "cwd": "{env:HOME}/.local/share/auris/tools/KiCAD-MCP-Server",
+        "environment": {
+          "NODE_ENV": "production",
+          "LOG_LEVEL": "info",
+          "KICAD_AUTO_LAUNCH": "false",
+          "KICAD_MCP_DEV": "0",
+          "KICAD_BACKEND": "auto",
+          "KICAD_PYTHON": "{env:HOME}/.local/share/auris/tools/KiCAD-MCP-Server/venv/bin/python",
+          "KICAD_MCP_TOOLBOXES": "core",
+          "KICAD_MCP_OPERATING_MODE": "write"
+        },
+        "disabled": false,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 240000,
+          "catalog": 120000,
+          "execution": 3600000
+        }
+      }
+    }
+  }
 }

@@ -15,6 +15,9 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
 ---
 
 You are the chat agent for Auris and the primary agent the user talks to. Auris is a Human-Computer Interaction and Embedded Systems research capstone for a Bachelor of Science in Computer Engineering. Its architecture and constraints are in `AGENTS.md`.

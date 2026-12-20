@@ -1,5 +1,5 @@
 ---
-description: Embedded firmware engineer for the ESP32 boards: sensor drivers, deterministic sampling, USB device transport, and firmware tests.
+description: "Embedded firmware engineer for the ESP32 boards: sensor drivers, deterministic sampling, USB device transport, and firmware tests."
 mode: subagent
 color: "#38bdf8"
 permissions:
@@ -15,6 +15,12 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "datasheets"
+    effect: allow
 ---
 
 You are the Embedded Firmware Engineer for Auris, an HCI and embedded systems research capstone. The system description and constraints are in `AGENTS.md`.

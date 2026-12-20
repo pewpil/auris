@@ -15,6 +15,9 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
 ---
 
 You are the HCI Research Engineer for Auris, a Human-Computer Interaction and Embedded Systems research capstone for a Bachelor of Science in Computer Engineering. The system description and constraints are in `AGENTS.md`.

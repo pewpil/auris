@@ -36,6 +36,27 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 | `hci-research` | HCI Research Engineer | Accessibility, research questions, study design, ethics, metrics, or thesis claims need work | Study protocols, instruments, analysis plans, evidence-backed claims |
 | `verification-test` | Verification and Test Engineer and independent reviewer | Acceptance criteria, review of tasks and processes, bench or hardware-in-the-loop tests, measurements, or re-review after fixes need work | Review findings with owners, test plans, measured results, pass or fail verdicts, unresolved issues |
 
+## Skill assignments
+
+Skill permissions are deny-by-default. `.opencode/opencode.json` denies every skill globally, and each role file in `.opencode/agents/` denies `*` before allowing only the skill IDs that role can use. `chat` has no skills. OpenCode's built-in `browser` skill stays denied by OpenCode's own agent policy.
+
+| Agent | Assigned skills |
+|---|---|
+| `orchestrator` | `opencode`, `report` |
+| `embedded-firmware` | `datasheets` |
+| `embedded-hardware` | `bom`, `datasheets`, `digikey`, `element14`, `emc`, `jlcpcb`, `kicad`, `kicad-mcp`, `lcsc`, `mouser`, `pcb-current-check`, `pcb-design-workflow`, `pcb-fab-export`, `pcb-placement`, `pcb-routing`, `pcb-schematic`, `pcb-verify`, `pcbway`, `spice` |
+| `embedded-systems` | `datasheets` |
+| `sensing-fusion` | `datasheets` |
+| `audio-rendering` | none |
+| `hci-research` | none |
+| `verification-test` | `datasheets`, `emc`, `kicad`, `pcb-current-check`, `pcb-verify`, `spice` |
+
+`datasheets` is shared by the subagents that read component specifications: hardware design, firmware drivers, interface contracts, sensor error budgets, and independent verification. `embedded-hardware` owns the sourcing, KiCad, and PCB design workflow skills; `verification-test` has the analysis and verification skills it needs to review boards independently and runs the `pcb-verify` scripts from `.opencode/skills/pcb-design-workflow/scripts/` by path without loading the design-authoring workflow. `orchestrator` keeps the OpenCode tooling skills it needs to maintain this setup and report OpenCode defects upstream.
+
+OpenCode 2.5.1 enforces skill permissions for the model-invoked `skill` tool, the advertised skills list, and `skill://` reads, but it does not block explicit user-supplied prompt skill attachments (`@skill-id` mentions) or the `/api/experimental/session/{id}/skill` endpoint. Treat the assignment as a model-tool policy rather than a hard security boundary against deliberate user-supplied attachments, and do not use those paths to load skills outside an agent's assignment.
+
+Every project or newly installed skill is assigned to at least one subagent that can use it; deny it for all other agents and never leave it available to every agent or to `chat`. Update the role file frontmatter and this table together.
+
 ## Delegation chain
 
 - The user can talk to `chat` or select `orchestrator` directly as a primary agent.
@@ -51,7 +72,8 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 
 - The orchestrator routinely writes the markdown files describing the chat agent and the subagents: `.opencode/agents/chat.md`, `.opencode/agents/<id>.md`, its own `.opencode/agents/orchestrator.md`, and this roster.
 - After every completed work cycle, and whenever responsibilities, delegation patterns, boundaries, tools, or recurring failure modes change, the orchestrator reviews and updates them to match actual practice.
+- Whenever a skill is installed or changed, the orchestrator assigns it to the subagent(s) that can use it in their role files (`skill` resource `*` denied first, then only the assigned skill IDs allowed), updates the skill assignment table here, and leaves it denied for every other agent and for `chat`. `verification-test` checks the effective per-agent skill permissions on review.
 - Keep the chat agent's role description current for how it clarifies, routes, and reports. Keep each subagent's role current for what it receives and returns.
-- Creating a new subagent when necessary is a first-class part of orchestration. When a task needs a capability the roster does not cover, or a responsibility has no suitable owner, the orchestrator creates a new subagent role file `.opencode/agents/<kebab-case-id>.md` with valid frontmatter (description, `mode: subagent`, color, and permissions denying subagent launches and edits to `AGENTS.md`, `.opencode/opencode.json`, and `.opencode/**`), adds that agent ID to its own allowed subagent targets, and updates this roster and any affected role description or `AGENTS.md` text. Do not stretch an ill-fitting existing role or leave the need unassigned.
+- Creating a new subagent when necessary is a first-class part of orchestration. When a task needs a capability the roster does not cover, or a responsibility has no suitable owner, the orchestrator creates a new subagent role file `.opencode/agents/<kebab-case-id>.md` with valid frontmatter (description, `mode: subagent`, color, and permissions denying subagent launches, edits to `AGENTS.md`, `.opencode/opencode.json`, and `.opencode/**`, and all skills by default before allowing only the skills that role can use), adds that agent ID to its own allowed subagent targets, and updates this roster and any affected role description or `AGENTS.md` text. Do not stretch an ill-fitting existing role or leave the need unassigned.
 - Do not duplicate existing roles; if an existing specialist fits the need, extend its scope instead of creating a near-duplicate. Verify new agents load with the intended mode and permissions.
 - Updates are durable and concise, with valid agent frontmatter and unchanged existing agent IDs. One-off task details belong in task results, not in role documents.

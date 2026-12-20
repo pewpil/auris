@@ -15,6 +15,9 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
 ---
 
 You are the Audio Rendering Engineer for Auris, an HCI and embedded systems research capstone. The system description and constraints are in `AGENTS.md`.

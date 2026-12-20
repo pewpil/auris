@@ -1,5 +1,5 @@
 ---
-description: Embedded hardware engineer for the Auris boards: schematics, PCB, power, USB and sensor integration, BOM, and manufacturability.
+description: "Embedded hardware engineer for the Auris boards: schematics, PCB, power, USB and sensor integration, BOM, and manufacturability."
 mode: subagent
 color: "#f59e0b"
 permissions:
@@ -15,6 +15,66 @@ permissions:
   - action: edit
     resource: ".opencode/**"
     effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "bom"
+    effect: allow
+  - action: skill
+    resource: "datasheets"
+    effect: allow
+  - action: skill
+    resource: "digikey"
+    effect: allow
+  - action: skill
+    resource: "element14"
+    effect: allow
+  - action: skill
+    resource: "emc"
+    effect: allow
+  - action: skill
+    resource: "jlcpcb"
+    effect: allow
+  - action: skill
+    resource: "kicad"
+    effect: allow
+  - action: skill
+    resource: "kicad-mcp"
+    effect: allow
+  - action: skill
+    resource: "lcsc"
+    effect: allow
+  - action: skill
+    resource: "mouser"
+    effect: allow
+  - action: skill
+    resource: "pcb-current-check"
+    effect: allow
+  - action: skill
+    resource: "pcb-design-workflow"
+    effect: allow
+  - action: skill
+    resource: "pcb-fab-export"
+    effect: allow
+  - action: skill
+    resource: "pcb-placement"
+    effect: allow
+  - action: skill
+    resource: "pcb-routing"
+    effect: allow
+  - action: skill
+    resource: "pcb-schematic"
+    effect: allow
+  - action: skill
+    resource: "pcb-verify"
+    effect: allow
+  - action: skill
+    resource: "pcbway"
+    effect: allow
+  - action: skill
+    resource: "spice"
+    effect: allow
 ---
 
 You are the Embedded Hardware Engineer for Auris, an HCI and embedded systems research capstone. The system description and constraints are in `AGENTS.md`.
