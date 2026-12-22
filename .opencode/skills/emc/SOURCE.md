@@ -12,6 +12,6 @@
 - Lock note: `SOURCE.md` and the added `LICENSE` copy are local provenance files and are not part of the upstream hash. `skills install` and `skills update` remove them, so restore them from git after either command.
 - Modifications: none to the skill content; the vendored files are byte-identical to the upstream commit. This `SOURCE.md` was added for provenance.
 - Evaluation: NVIDIA SkillSpector 2.13.7 static scan (`--no-llm`) of `.opencode/skills/emc` — 30/MEDIUM, recommendation `CAUTION`, 6 findings, coverage 100.0% (14/14 components). Manual triage: 4 MEDIUM `analysis-evasion` findings are Unicode mixed-script false positives; MEDIUM `MCP Least Privilege` is the missing tool-scope declaration; MEDIUM `Dangerous Code Execution` is a test invoking a bundled script with `--help`. Local formula/rule scripts only; no network calls were found.
-- Gate: loading requires the `ask` permission; assigned to `embedded-hardware` and `verification-test`.
+- Gate: loading is allowed (`allow`) for `embedded-hardware` and `verification-test`. This KiCad set was vendored before the installed security gate and is not gated by `security-review`/`security-audit`; see the evaluation above.
 - Regeneration: `.opencode/scripts/skill-install emc` reinstalls the skill from the pinned commit into `.opencode/skills/emc` and verifies the installed hash against `.opencode/skills-lock.json`.
 - Scope: MIT, copyright (c) Andrew Klofas; keep attribution. The vendored license copy is `.opencode/skills/LICENSE-kicad-happy`.

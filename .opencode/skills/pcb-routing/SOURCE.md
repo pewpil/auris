@@ -12,6 +12,6 @@
 - Lock note: `SOURCE.md` and the added `LICENSE` copy are local provenance files and are not part of the upstream hash. `skills install` and `skills update` remove them, so restore them from git after either command.
 - Modifications: none to the skill content; the vendored files are byte-identical to the upstream commit. This `SOURCE.md` was added for provenance.
 - Evaluation: NVIDIA SkillSpector 2.13.7 static scan (`--no-llm`) of `.opencode/skills/pcb-routing` — 0/LOW, recommendation `SAFE`, 0 findings, coverage 100.0% (2/2 components). Manual triage: No findings; Markdown-only skill.
-- Gate: loading requires the `ask` permission; assigned to `embedded-hardware`.
+- Gate: loading is allowed (`allow`) for `embedded-hardware`. This KiCad set was vendored before the installed security gate and is not gated by `security-review`/`security-audit`; see the evaluation above.
 - Regeneration: `.opencode/scripts/skill-install pcb-routing` reinstalls the skill from the pinned commit into `.opencode/skills/pcb-routing` and verifies the installed hash against `.opencode/skills-lock.json`.
 - Scope: MIT, copyright (c) hminhphi; keep attribution. The vendored license copy is `.opencode/skills/LICENSE-kicad-pcb-workflow`.

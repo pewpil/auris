@@ -172,6 +172,126 @@
     },
     {
       "action": "skill",
+      "resource": "threejs-animation",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-asset-pipeline",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-audio",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-exporters",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-fundamentals",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-geometry",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-interaction",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-labels",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-lighting",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-loaders",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-materials",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-performance",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-physics",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-postprocessing",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-shaders",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-textures",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-webxr",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-accessibility",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-debugging",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-scene",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-spatial-data",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-testing",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-upgrade",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "threejs-web",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
       "resource": "*",
       "effect": "deny"
     },

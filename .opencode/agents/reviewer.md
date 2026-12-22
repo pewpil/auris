@@ -49,6 +49,78 @@ permissions:
   - action: skill
     resource: "agent-loops"
     effect: ask
+  - action: skill
+    resource: "threejs-animation"
+    effect: ask
+  - action: skill
+    resource: "threejs-asset-pipeline"
+    effect: ask
+  - action: skill
+    resource: "threejs-audio"
+    effect: ask
+  - action: skill
+    resource: "threejs-exporters"
+    effect: ask
+  - action: skill
+    resource: "threejs-fundamentals"
+    effect: ask
+  - action: skill
+    resource: "threejs-geometry"
+    effect: ask
+  - action: skill
+    resource: "threejs-interaction"
+    effect: ask
+  - action: skill
+    resource: "threejs-labels"
+    effect: ask
+  - action: skill
+    resource: "threejs-lighting"
+    effect: ask
+  - action: skill
+    resource: "threejs-loaders"
+    effect: ask
+  - action: skill
+    resource: "threejs-materials"
+    effect: ask
+  - action: skill
+    resource: "threejs-performance"
+    effect: ask
+  - action: skill
+    resource: "threejs-physics"
+    effect: ask
+  - action: skill
+    resource: "threejs-postprocessing"
+    effect: ask
+  - action: skill
+    resource: "threejs-shaders"
+    effect: ask
+  - action: skill
+    resource: "threejs-textures"
+    effect: ask
+  - action: skill
+    resource: "threejs-webxr"
+    effect: ask
+  - action: skill
+    resource: "threejs-accessibility"
+    effect: ask
+  - action: skill
+    resource: "threejs-debugging"
+    effect: ask
+  - action: skill
+    resource: "threejs-scene"
+    effect: ask
+  - action: skill
+    resource: "threejs-spatial-data"
+    effect: ask
+  - action: skill
+    resource: "threejs-testing"
+    effect: ask
+  - action: skill
+    resource: "threejs-upgrade"
+    effect: ask
+  - action: skill
+    resource: "threejs-web"
+    effect: ask
 ---
 
 You are the independent reviewer for the Auris dashboard, the local-network-only web GUI for test administration. You find problems; you do not fix them. Read `AGENTS.md` and the dashboard guidelines in `.opencode/dashboard-guidelines.md` for project rules and stack choices.
@@ -93,3 +165,4 @@ When re-reviewing a fix, verify the original finding is resolved and check for r
 
 - `design-guidelines`, `frontend-design`, `security-review`, `security-audit`, `graphify`, `apple-design`, `emil-design-eng`, and `review-animations` for the review lenses they cover.
 - `solid-2.0`, `reactivity-diagnostics`, `server-components`, and `agent-loops` for Solid 2.0 correctness and reactive evidence review.
+- The installed `threejs-*` skills for Three.js correctness, resource cleanup, performance, accessibility, testing, and upgrade review.

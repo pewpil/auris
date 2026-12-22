@@ -104,6 +104,8 @@ Entries below are the recorded skills and their provenance; each is installed in
 - `reactivity-diagnostics` — maps Solid 2.0 dev diagnostic codes to repairs (SolidJS, MIT; project install, pinned in `.opencode/skills-lock.json`; Markdown-only, assigned to the frontend, tester, and reviewer roles).
 - `server-components` — rules for Solid 2.0 `"use server"` components and slots (SolidJS, MIT; project install, pinned in `.opencode/skills-lock.json`; Markdown-only, assigned to the frontend and reviewer roles).
 - `agent-loops` — verifies Solid 2.0 reactive code with `@solidjs/diagnostics` evidence loops (SolidJS, MIT; project install, pinned in `.opencode/skills-lock.json`; Markdown-only, assigned to the frontend, tester, and reviewer roles).
+- `threejs-*` (CloudAI-X, 17 skills) — vanilla Three.js fundamentals through animation, asset pipeline, audio, exporters, geometry, interaction, labels, lighting, loaders, materials, performance, physics, post-processing, shaders, textures, and WebXR (CloudAI-X, MIT; project install, pinned in `.opencode/skills-lock.json`; Markdown-only, shared tracked license `.opencode/skills/LICENSE-cloudai-x-threejs-skills`, assigned to the frontend and reviewer roles, with `threejs-performance` also assigned to tester).
+- `threejs-*` (threejs-skills, 7 skills) — accessibility, debugging, scene, spatial data, testing, upgrade, and web integration (cesartevisual, MIT; project install, pinned in `.opencode/skills-lock.json`; Markdown-only, shared tracked license `.opencode/skills/LICENSE-cesartevisual-threejs-skills`, assigned to the frontend and reviewer roles, with `threejs-testing` also assigned to tester).
 
 `security-review` and `security-audit` form the installed security gate. The official Solid 2.0 agent skills are installed for the dashboard UI runtime; the remaining fullstack web areas have not selected platforms yet.
 
@@ -115,6 +117,17 @@ The four official SolidJS skills from `solidjs/solid` at commit `3ac4e7b61d38c55
 - They are assigned to the charters and active agents: `frontend` and `reviewer` use all four, and `tester` uses `solid-2.0`, `reactivity-diagnostics`, and `agent-loops`.
 - Loading them requires the `ask` permission in the active role files and `.opencode/opencode.json`.
 - `.opencode/scripts/skill-verify <name> .opencode/skills/<name> .opencode/skills-lock.json` checks a skill against the pinned hash.
+
+### Three.js community skills
+
+The dashboard's 24 Three.js skills come from two community repositories, both instruction-only Markdown and both pinned in `.opencode/skills-lock.json`:
+
+- `CloudAI-X/threejs-skills` at commit `208aaaf983468db1eb9d110ad3cb53afbd0039eb` (MIT): 17 skills, excluding `threejs-react-three-fiber` because the dashboard uses Solid 2.0.
+- `cesartevisual/threejs-skills` at commit `b7d31cb4a05806ace4143fb33f840e51fc871827` (MIT): the complementary `threejs-accessibility`, `threejs-debugging`, `threejs-scene`, `threejs-spatial-data`, `threejs-testing`, `threejs-upgrade`, and `threejs-web` skills.
+
+Each skill has a tracked `SOURCE.md`; installed contents are gitignored. The shared tracked license copies are `.opencode/skills/LICENSE-cloudai-x-threejs-skills` and `.opencode/skills/LICENSE-cesartevisual-threejs-skills`. Repo-level SkillSpector scans at the pinned commits reported 58/HIGH for CloudAI-X and 100/CRITICAL for threejs-skills; manual triage found only unpinned `npx` documentation commands, README/CI text, and prose false positives, with no scripts, hooks, credential access, or injection patterns in the installed skills. Static review cannot prove safety.
+
+These are community skills, not official Three.js guidance. The official `llms.txt`/`llms-full.txt` remains the baseline, and `design-guidelines`, project tokens, and the approved design handoff win over any community guidance. Loading requires the `ask` permission: `frontend` and `reviewer` can request all 24, `tester` can request `threejs-testing` and `threejs-performance`, and every other agent is denied.
 
 ### Graphify sandbox
 
@@ -258,6 +271,7 @@ Every installed skill is assigned to one or more active agents in `.opencode/age
 - Dashboard active agents in `.opencode/agents/` carry the same assignments as their charters, plus any project-only skills.
 - OpenCode discovers project agents only under `.opencode/agents/`; `.opencode/charters/` is not an agent discovery path.
 - When delegating, use the subagent whose charter or project definition owns the needed skill.
+- The Three.js community skills follow the same rule: `frontend` and `reviewer` hold all 24, and `tester` holds `threejs-testing` and `threejs-performance`.
 
 ## Delegation
 

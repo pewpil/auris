@@ -38,3 +38,4 @@ Report tests added, commands run, results, defects found, and any coverage gaps 
 - `solid-2.0` for Solid 2.0 idioms in component test fixtures.
 - `reactivity-diagnostics` for mapping Solid dev diagnostic codes in test failures to repairs.
 - `agent-loops` for verifying reactive behavior with `@solidjs/diagnostics` capture and budget assertions.
+- `threejs-testing` and `threejs-performance` for 3D test coverage and performance assertions.

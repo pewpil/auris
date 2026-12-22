@@ -12,6 +12,6 @@
 - Lock note: `SOURCE.md` and the added `LICENSE` copy are local provenance files and are not part of the upstream hash. `skills install` and `skills update` remove them, so restore them from git after either command.
 - Modifications: none to the skill content; the vendored files are byte-identical to the upstream commit. This `SOURCE.md` was added for provenance.
 - Evaluation: NVIDIA SkillSpector 2.13.7 static scan (`--no-llm`) of `.opencode/skills/pcb-current-check` — 7/LOW, recommendation `SAFE`, 1 findings, coverage 100.0% (4/4 components). Manual triage: MEDIUM `MCP Least Privilege` is the missing tool-scope declaration (detected file write capability); Python scripts compute current from netlist and pad data.
-- Gate: loading requires the `ask` permission; assigned to `embedded-hardware` and `verification-test`.
+- Gate: loading is allowed (`allow`) for `embedded-hardware` and `verification-test`. This KiCad set was vendored before the installed security gate and is not gated by `security-review`/`security-audit`; see the evaluation above.
 - Regeneration: `.opencode/scripts/skill-install pcb-current-check` reinstalls the skill from the pinned commit into `.opencode/skills/pcb-current-check` and verifies the installed hash against `.opencode/skills-lock.json`.
 - Scope: MIT, copyright (c) hminhphi; keep attribution. The vendored license copy is `.opencode/skills/LICENSE-kicad-pcb-workflow`.

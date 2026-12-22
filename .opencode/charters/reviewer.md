@@ -46,3 +46,4 @@ When re-reviewing a fix, verify the original finding is resolved and check for r
 - `reactivity-diagnostics` for reviewing Solid diagnostic-caused failures and repairs.
 - `server-components` for Solid `"use server"` component and slot review.
 - `agent-loops` for checking reactive evidence loops and budgets.
+- The installed `threejs-*` skills for 3D rendering correctness, resource cleanup, performance, accessibility, testing, and upgrade review.

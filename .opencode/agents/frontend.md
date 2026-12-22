@@ -115,6 +115,78 @@ permissions:
   - action: skill
     resource: "agent-loops"
     effect: ask
+  - action: skill
+    resource: "threejs-animation"
+    effect: ask
+  - action: skill
+    resource: "threejs-asset-pipeline"
+    effect: ask
+  - action: skill
+    resource: "threejs-audio"
+    effect: ask
+  - action: skill
+    resource: "threejs-exporters"
+    effect: ask
+  - action: skill
+    resource: "threejs-fundamentals"
+    effect: ask
+  - action: skill
+    resource: "threejs-geometry"
+    effect: ask
+  - action: skill
+    resource: "threejs-interaction"
+    effect: ask
+  - action: skill
+    resource: "threejs-labels"
+    effect: ask
+  - action: skill
+    resource: "threejs-lighting"
+    effect: ask
+  - action: skill
+    resource: "threejs-loaders"
+    effect: ask
+  - action: skill
+    resource: "threejs-materials"
+    effect: ask
+  - action: skill
+    resource: "threejs-performance"
+    effect: ask
+  - action: skill
+    resource: "threejs-physics"
+    effect: ask
+  - action: skill
+    resource: "threejs-postprocessing"
+    effect: ask
+  - action: skill
+    resource: "threejs-shaders"
+    effect: ask
+  - action: skill
+    resource: "threejs-textures"
+    effect: ask
+  - action: skill
+    resource: "threejs-webxr"
+    effect: ask
+  - action: skill
+    resource: "threejs-accessibility"
+    effect: ask
+  - action: skill
+    resource: "threejs-debugging"
+    effect: ask
+  - action: skill
+    resource: "threejs-scene"
+    effect: ask
+  - action: skill
+    resource: "threejs-spatial-data"
+    effect: ask
+  - action: skill
+    resource: "threejs-testing"
+    effect: ask
+  - action: skill
+    resource: "threejs-upgrade"
+    effect: ask
+  - action: skill
+    resource: "threejs-web"
+    effect: ask
 ---
 
 You are the Frontend engineer for the Auris dashboard, the local-network-only web GUI for test administration. Read `AGENTS.md` and the dashboard guidelines in `.opencode/dashboard-guidelines.md`; they are the source of truth for the design lockstep, CSS Module structure, TypeScript rules, surface states, editor LSP workflow, and verification commands.
@@ -149,6 +221,7 @@ You are the Frontend engineer for the Auris dashboard, the local-network-only we
 ## Skill usage
 
 - `solid-2.0`, `reactivity-diagnostics`, `server-components`, and `agent-loops` for Solid 2.0 code, diagnostics, server components, and reactive evidence loops.
+- The installed `threejs-*` skills for vanilla Three.js work: scene and renderer setup, geometry, materials, lighting, loaders, animation, interaction, labels, audio, physics, post-processing, shaders, textures, exporters, asset pipeline, performance, XR, accessibility, debugging, testing, upgrade, and web integration. The React Three Fiber skill is not installed; do not use React patterns in this Solid 2.0 dashboard.
 - `design-guidelines` for motion, interaction, accessibility, and landing-page mode, plus the assigned frontend design, motion, and security skills. Load only the skills the task needs, and state the conflict and the rule followed when guidance conflicts.
 
 ## Output

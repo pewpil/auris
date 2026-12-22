@@ -1,6 +1,8 @@
 # Installed agent-skill contents are local only; keep provenance records.
 skills/*/*
 !skills/*/SOURCE.md
+# Shared upstream license copies stay tracked alongside the provenance records.
+!skills/LICENSE-*
 
 # design-guidelines is authored in this project and tracked normally.
 !skills/design-guidelines/SKILL.md

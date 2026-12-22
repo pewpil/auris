@@ -67,3 +67,4 @@ Report files changed, screens and states covered, verification performed, and an
 - `reactivity-diagnostics` for mapping Solid dev diagnostic codes to repairs.
 - `server-components` for Solid `"use server"` components and slots.
 - `agent-loops` for verifying reactive changes with `@solidjs/diagnostics` evidence loops.
+- The installed vanilla `threejs-*` skills for 3D scene, renderer, geometry, material, lighting, loading, animation, interaction, performance, shader, post-processing, accessibility, debugging, testing, and upgrade work; skip React Three Fiber guidance when the UI runtime is not React.
