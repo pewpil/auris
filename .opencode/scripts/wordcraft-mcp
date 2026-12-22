@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Start WordCraft's stdio MCP server headlessly, confined to the thesis directory.
+# wordcraft-cli is extracted from the installed WordCraft AppImage and cached.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+READ_ROOT="${WORDCRAFT_READ_ROOT:-$ROOT/thesis}"
+WRITE_ROOT="${WORDCRAFT_WRITE_ROOT:-$ROOT/thesis}"
+
+APPIMAGE="${WORDCRAFT_APPIMAGE:-}"
+if [[ -z "$APPIMAGE" ]]; then
+  APPIMAGE="$(ls -1t "$HOME"/Applications/wordcraft-*.AppImage 2>/dev/null | head -n 1 || true)"
+fi
+if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
+  echo "wordcraft-mcp: no executable WordCraft AppImage found in ~/Applications (set WORDCRAFT_APPIMAGE)" >&2
+  exit 1
+fi
+
+CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/auris/wordcraft-mcp"
+STAMP="$(printf '%s\n%s\n%s\n' "$APPIMAGE" "$(stat -c '%s' "$APPIMAGE")" "$(stat -c '%Y' "$APPIMAGE")" | sha256sum | cut -d' ' -f1)"
+CACHE_DIR="$CACHE_BASE/$STAMP"
+CLI="$CACHE_DIR/squashfs-root/usr/bin/wordcraft-cli"
+
+if [[ ! -x "$CLI" ]]; then
+  TMP="$(mktemp -d "${TMPDIR:-/tmp}/wordcraft-mcp.XXXXXX")"
+  trap 'rm -rf "$TMP"' EXIT
+  (cd "$TMP" && "$APPIMAGE" --appimage-extract 'usr/bin/wordcraft-cli' >/dev/null 2>&1)
+  mkdir -p "$CACHE_BASE"
+  rm -rf "$CACHE_DIR"
+  mkdir -p "$CACHE_DIR"
+  mv "$TMP/squashfs-root" "$CACHE_DIR/squashfs-root"
+  rm -rf "$TMP"
+  trap - EXIT
+fi
+
+if [[ ! -x "$CLI" ]]; then
+  echo "wordcraft-mcp: failed to extract wordcraft-cli from $APPIMAGE" >&2
+  exit 1
+fi
+
+export WORDCRAFT_NO_PREFS="${WORDCRAFT_NO_PREFS:-1}"
+exec "$CLI" mcp --headless \
+  --automation-read-root "$READ_ROOT" \
+  --automation-write-root "$WRITE_ROOT" \
+  "$@"

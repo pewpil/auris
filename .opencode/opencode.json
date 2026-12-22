@@ -292,6 +292,41 @@
     },
     {
       "action": "skill",
+      "resource": "academic-humanizer",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-manuscript",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-outreach",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-process",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-proposals",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-prose",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "sciwrite-publish",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
       "resource": "*",
       "effect": "deny"
     },
@@ -515,6 +550,24 @@
         "timeout": {
           "startup": 240000,
           "catalog": 120000,
+          "execution": 3600000
+        }
+      },
+      "wordcraft": {
+        "type": "local",
+        "command": [
+          "bash",
+          ".opencode/scripts/wordcraft-mcp"
+        ],
+        "cwd": ".",
+        "environment": {
+          "WORDCRAFT_NO_PREFS": "1"
+        },
+        "disabled": false,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 120000,
+          "catalog": 60000,
           "execution": 3600000
         }
       }

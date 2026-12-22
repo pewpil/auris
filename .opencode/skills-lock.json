@@ -1,5 +1,14 @@
 {
   "skills": {
+    "academic-humanizer": {
+      "commit": "4055cde3ef36c60e2deffde5eb73a50bc0d27c64",
+      "computedHash": "e9bd0f0ac02a511dd01298f636bacfd71a2b99bd2b03146b5cd704b5eec57c45",
+      "installMode": "copy",
+      "ref": "4055cde3ef36c60e2deffde5eb73a50bc0d27c64",
+      "skillPath": "SKILL.md",
+      "source": "AIScientists-Dev/academic-humanizer",
+      "sourceType": "github"
+    },
     "agent-loops": {
       "commit": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
       "computedHash": "8577c82ea98108b32b88ade02aaecbddb21a278166638eac2e679c6855574412",
@@ -403,6 +412,60 @@
       "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "skillPath": "skills/review-animations/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "sciwrite-manuscript": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "7e53d5b18997ccef1c11976b5056da36737ae82aea618ea5d2b1de0185c6249b",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-manuscript/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
+      "sourceType": "github"
+    },
+    "sciwrite-outreach": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "003d32d4970456fe58b80a69b2e4a072b14b88b4a881e02ade11a9bcfc86caf7",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-outreach/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
+      "sourceType": "github"
+    },
+    "sciwrite-process": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "c95076251aae262b72324cbca3591252b385d70b5d77c4966d8d6e9be9747364",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-process/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
+      "sourceType": "github"
+    },
+    "sciwrite-proposals": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "5530a7e82719f14aa032331b30e65433616423cf120119aceab39a0dd8aee3bd",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-proposals/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
+      "sourceType": "github"
+    },
+    "sciwrite-prose": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "4db53328bd6b30d5e65d43ef91ad8fda5917d611aca37db6ac32c8aa15e59461",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-prose/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
+      "sourceType": "github"
+    },
+    "sciwrite-publish": {
+      "commit": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "computedHash": "0ec2e1f72051ba99756aef7d9421a373145b668cbd3730e1fb9c5e27391123bb",
+      "installMode": "copy",
+      "ref": "2eb42c9afb4c9edd4ad5c3a4ae9351e139bae0a0",
+      "skillPath": "skills/sciwrite-publish/SKILL.md",
+      "source": "dvdsosa/scientific-writing-skills",
       "sourceType": "github"
     },
     "security-audit": {

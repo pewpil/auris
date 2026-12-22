@@ -11,9 +11,15 @@ read -r SOURCE COMMIT TREE_PATH < <(node -e '
   const lock = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   const entry = lock.skills && lock.skills[process.argv[2]];
   if (!entry || !entry.commit || !entry.source || !entry.skillPath) process.exit(1);
-  const tree = entry.skillPath.replace(/\/SKILL\.md$/, "");
+  const tree = entry.skillPath === "SKILL.md" ? "" : entry.skillPath.replace(/\/SKILL\.md$/, "");
   process.stdout.write(`${entry.source} ${entry.commit} ${tree}\n`);
 ' "$LOCK" "$NAME")
+
+if [[ -n "$TREE_PATH" ]]; then
+  TARGET="https://github.com/$SOURCE/tree/$COMMIT/$TREE_PATH"
+else
+  TARGET="https://github.com/$SOURCE/tree/$COMMIT"
+fi
 
 SKILL_DIR="$ROOT/.opencode/skills/$NAME"
 SOURCE_BACKUP=""
@@ -35,7 +41,7 @@ cleanup() {
 trap cleanup EXIT
 
 (cd "$STAGE" && npx --yes "skills@$SKILLS_CLI_VERSION" add \
-  "https://github.com/$SOURCE/tree/$COMMIT/$TREE_PATH" \
+  "$TARGET" \
   --copy -y --agent opencode >/dev/null)
 
 INSTALLED="$(dirname "$(find "$STAGE" -path "*/skills/$NAME/SKILL.md" -print -quit)")"
