@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LOCK="$ROOT/.opencode/skills-lock.json"
+SKILLS_CLI_VERSION="${SKILLS_CLI_VERSION:-1.10.1}"
+NAME="${1:?usage: skill-install <lock-key>}"
+
+read -r SOURCE COMMIT TREE_PATH < <(node -e '
+  const fs = require("fs");
+  const lock = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  const entry = lock.skills && lock.skills[process.argv[2]];
+  if (!entry || !entry.commit || !entry.source || !entry.skillPath) process.exit(1);
+  const tree = entry.skillPath.replace(/\/SKILL\.md$/, "");
+  process.stdout.write(`${entry.source} ${entry.commit} ${tree}\n`);
+' "$LOCK" "$NAME")
+
+SKILL_DIR="$ROOT/.opencode/skills/$NAME"
+SOURCE_BACKUP=""
+if [[ -f "$SKILL_DIR/SOURCE.md" ]]; then
+  SOURCE_BACKUP="$(mktemp)"
+  cp "$SKILL_DIR/SOURCE.md" "$SOURCE_BACKUP"
+fi
+
+# The skills CLI installs into the universal .agents/skills directory and writes
+# a repository-root skills-lock.json. Stage the download outside the project and
+# copy the skill into the project's .opencode/skills tree instead.
+STAGE="$(mktemp -d)"
+cleanup() {
+  rm -rf "$STAGE"
+  if [[ -n "$SOURCE_BACKUP" ]]; then
+    rm -f "$SOURCE_BACKUP"
+  fi
+}
+trap cleanup EXIT
+
+(cd "$STAGE" && npx --yes "skills@$SKILLS_CLI_VERSION" add \
+  "https://github.com/$SOURCE/tree/$COMMIT/$TREE_PATH" \
+  --copy -y --agent opencode >/dev/null)
+
+INSTALLED="$(dirname "$(find "$STAGE" -path "*/skills/$NAME/SKILL.md" -print -quit)")"
+if [[ ! -f "$INSTALLED/SKILL.md" ]]; then
+  echo "skill-install: $NAME was not installed from $SOURCE@$COMMIT" >&2
+  exit 1
+fi
+
+if [[ -d "$SKILL_DIR" ]]; then
+  find "$SKILL_DIR" -mindepth 1 -maxdepth 1 ! -name SOURCE.md -exec rm -rf {} +
+else
+  mkdir -p "$SKILL_DIR"
+fi
+cp -a "$INSTALLED/." "$SKILL_DIR/"
+
+test -f "$SKILL_DIR/SKILL.md"
+"$ROOT/.opencode/scripts/skill-verify" "$NAME" "$SKILL_DIR" "$LOCK"
+
+if [[ -n "$SOURCE_BACKUP" ]]; then
+  cp "$SOURCE_BACKUP" "$SKILL_DIR/SOURCE.md"
+elif git -C "$ROOT" cat-file -e "HEAD:.opencode/skills/$NAME/SOURCE.md" 2>/dev/null; then
+  git -C "$ROOT" checkout -- ".opencode/skills/$NAME/SOURCE.md"
+else
+  echo "warning: SOURCE.md for $NAME is not tracked yet; restore it before using the skill." >&2
+fi
+
+if [[ ! -f "$SKILL_DIR/LICENSE" && ! -f "$SKILL_DIR/LICENSE.txt" ]]; then
+  curl -fsSL "https://raw.githubusercontent.com/$SOURCE/$COMMIT/LICENSE" -o "$SKILL_DIR/LICENSE"
+fi
+
+echo "$NAME installed from $SOURCE@$COMMIT"

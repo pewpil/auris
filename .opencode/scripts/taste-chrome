@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Chrome shim for the taste sandbox: runs the pinned Chromium without its own
+# sandbox, because bubblewrap is the isolation boundary here.
+: "${TASTE_REAL_CHROME:?TASTE_REAL_CHROME is required}"
+exec "$TASTE_REAL_CHROME" --no-sandbox --disable-dev-shm-usage "$@"

@@ -1,11 +1,374 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "chat",
+  "default_agent": "orchestrator",
+  "instructions": [
+    ".opencode/dashboard-guidelines.md"
+  ],
   "permissions": [
+    {
+      "action": "skill",
+      "resource": "graphify",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "design-taste-frontend",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "impeccable",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "frontend-design",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "unslop",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "security-review",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "security-audit",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "agent-loops",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "reactivity-diagnostics",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "server-components",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "solid-2.0",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "animate",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "animate-expo",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "animation-performance",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "animation-vocabulary",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "apple-design",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "ask-emil",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "ask-sonner",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "break-ui",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "choreograph",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "emil-design-eng",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "find-animation-opportunities",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "fix-layout-shift",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "gestures",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "improve-animations",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "interrupt-ui",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "learn-taste",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "mobile-native",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "pick-ui-library",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "prototype",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "remove-animations",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "review-animations",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "write-swift",
+      "effect": "ask"
+    },
     {
       "action": "skill",
       "resource": "*",
       "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*uv tool install*graphify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*pip install*graphify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*uv tool run*graphifyy*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/graphify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/requirements.lock*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "graphify *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*graphify-out/.graphify_python*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*from graphify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*import graphify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/taste*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/impeccable*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*npx*impeccable*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*skills/impeccable/scripts/impeccable*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*skills/*/scripts/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*skills/security-audit/*.cjs*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/graphify-sandbox*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/graphify-sandbox-setup*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/graphify-skill-install*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/graphify-skill-verify*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/taste-sandbox*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/taste-sandbox-setup*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/impeccable-sandbox-setup*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/impeccable-sandbox *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/skill-verify*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*scripts/impeccable-sandbox*--approve=*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/opencode.json",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/skills-lock.json",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/scripts/graphify-*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/scripts/taste-*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/scripts/impeccable-*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/scripts/skill-*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/scripts/requirements.lock",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/skills/graphify/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/skills/design-taste-frontend/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/skills/impeccable/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/commands/impeccable.md",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".sandbox/graphify/venv/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".sandbox/taste/browsers/*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": ".sandbox/impeccable/*",
+      "effect": "ask"
     }
   ],
   "mcp": {
@@ -35,6 +398,14 @@
           "execution": 3600000
         }
       }
+    }
+  },
+  "agents": {
+    "general": {
+      "model": "opencode-go/subq-savant-1.4-free"
+    },
+    "explore": {
+      "model": "opencode-go/subq-savant-1.4-free"
     }
   }
 }

@@ -1,6 +1,7 @@
 ---
 description: "Embedded hardware engineer for the Auris boards: schematics, PCB, power, USB and sensor integration, BOM, and manufacturability."
 mode: subagent
+model: opencode-go/subq-savant-1.4-free
 color: "#f59e0b"
 permissions:
   - action: subagent

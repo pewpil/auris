@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${TASTE_SANDBOX_DIR:-$ROOT/.sandbox/taste}"
+BROWSERS="$SANDBOX/browsers"
+SANDBOX_OUT="$SANDBOX/out"
+SKILL_DIR="$ROOT/.opencode/skills/design-taste-frontend"
+INNER="$ROOT/.opencode/scripts/taste-sandbox-inner"
+VERIFY_OUTPUT="$ROOT/.opencode/scripts/taste-sandbox-verify-output"
+TARGET="${TASTE_SANDBOX_TARGET:-$ROOT}"
+ALLOWED_ROOT_INPUT="${TASTE_SANDBOX_ALLOWED_ROOT:-}"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --target)
+      [[ $# -ge 2 ]] || { echo "usage: .opencode/scripts/taste-sandbox [--allowed-root <root>] [--target <path>] <script> [args...]" >&2; exit 2; }
+      TARGET="$2"
+      shift 2
+      ;;
+    --allowed-root)
+      [[ $# -ge 2 ]] || { echo "usage: .opencode/scripts/taste-sandbox [--allowed-root <root>] [--target <path>] <script> [args...]" >&2; exit 2; }
+      ALLOWED_ROOT_INPUT="$2"
+      shift 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+SCRIPT="${1:-}"
+case "$SCRIPT" in
+  gate|shoot|start|consistency|copy-lint|moments|effects|icons|perf|photos) shift ;;
+  *)
+    echo "taste sandbox: choose one of gate, shoot, start, consistency, copy-lint, moments, effects, icons, perf, photos" >&2
+    exit 2
+    ;;
+esac
+
+for arg in "$@"; do
+  if [[ "$arg" =~ ^https?:// ]]; then
+    case "$arg" in
+      http://127.0.0.1[:/]*|http://localhost[:/]*|http://\[::1\][:/]*|\
+      https://127.0.0.1[:/]*|https://localhost[:/]*|https://\[::1\][:/]*) ;;
+      *) echo "taste sandbox: only local URLs are permitted: $arg" >&2; exit 2 ;;
+    esac
+  fi
+done
+
+for command in bwrap realpath node; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "$command is required for the taste sandbox." >&2
+    exit 1
+  fi
+done
+if [[ ! -f "$SKILL_DIR/SKILL.md" ]]; then
+  echo "taste skill is not installed: $SKILL_DIR" >&2
+  exit 1
+fi
+CHROME_BIN="$(find "$BROWSERS" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+if [[ -z "$CHROME_BIN" ]]; then
+  echo "taste sandbox is not provisioned. Run: $ROOT/.opencode/scripts/taste-sandbox-setup" >&2
+  exit 1
+fi
+
+NODE_DIR="$(dirname "$(dirname "$(command -v node)")")"
+VERIFY_PYTHON="$(readlink -f "$(command -v python3)")"
+
+TARGET_REAL="$(realpath "$TARGET")"
+ROOT_REAL="$(realpath "$ROOT")"
+SANDBOX_REAL="$(realpath -m "$SANDBOX")"
+case "$SANDBOX_REAL" in
+  "$ROOT_REAL"/*) ;;
+  *) echo "taste sandbox directory must stay inside the project root" >&2; exit 1 ;;
+esac
+if [[ -L "$SANDBOX" || -L "$SANDBOX_OUT" ]]; then
+  echo "taste sandbox directories must not be symlinks" >&2
+  exit 1
+fi
+ALLOWED_ROOT="$(realpath "${ALLOWED_ROOT_INPUT:-$ROOT_REAL}")"
+if [[ ! -d "$TARGET_REAL" ]]; then
+  echo "taste sandbox target is not a directory: $TARGET_REAL" >&2
+  exit 1
+fi
+case "$TARGET_REAL" in
+  "$ALLOWED_ROOT"|"$ALLOWED_ROOT"/*) ;;
+  *) echo "taste sandbox target is outside the allowed root: $ALLOWED_ROOT" >&2; exit 1 ;;
+esac
+case "$TARGET_REAL" in
+  "$ROOT_REAL/.sandbox"|"$ROOT_REAL/.sandbox"/*)
+    echo "taste sandbox target cannot be the sandbox directory itself" >&2
+    exit 1
+    ;;
+esac
+
+mkdir -p "$SANDBOX_OUT"
+chmod 700 "$SANDBOX" "$SANDBOX_OUT"
+find "$SANDBOX_OUT" -mindepth 1 -maxdepth 1 ! -name .taste-skill ! -name taste-out -exec rm -rf -- {} +
+
+bwrap \
+  --die-with-parent \
+  --new-session \
+  --unshare-all \
+  --unshare-net \
+  --cap-drop ALL \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind-try /usr/lib /usr/lib \
+  --ro-bind-try /usr/lib64 /usr/lib64 \
+  --ro-bind-try /usr/share/fonts /usr/share/fonts \
+  --ro-bind /bin /bin \
+  --ro-bind-try /lib /lib \
+  --ro-bind-try /lib64 /lib64 \
+  --ro-bind-try /etc/fonts /etc/fonts \
+  --ro-bind-try /etc/hosts /etc/hosts \
+  --ro-bind /etc/passwd /etc/passwd \
+  --ro-bind /etc/group /etc/group \
+  --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf \
+  --proc /proc \
+  --dev /dev \
+  --size 1073741824 \
+  --tmpfs /tmp \
+  --size 2147483648 \
+  --tmpfs /work \
+  --size 268435456 \
+  --tmpfs /home-sandbox \
+  --size 268435456 \
+  --tmpfs /cache \
+  --tmpfs /taste-bin \
+  --ro-bind "$TARGET_REAL" /target \
+  --ro-bind "$NODE_DIR" /node \
+  --ro-bind "$SKILL_DIR" /skill \
+  --ro-bind "$BROWSERS" /browsers \
+  --ro-bind "$ROOT/.opencode/scripts/taste-chrome" /taste-bin/chrome \
+  --ro-bind "$INNER" "$INNER" \
+  --ro-bind "$VERIFY_OUTPUT" "$VERIFY_OUTPUT" \
+  --bind "$SANDBOX_OUT" /out \
+  --clearenv \
+  --setenv HOME /home-sandbox \
+  --setenv XDG_CACHE_HOME /cache \
+  --setenv TMPDIR /tmp \
+  --setenv PATH "/node/bin:/taste-bin:/usr/bin:/bin" \
+  --setenv CHROME_PATH /taste-bin/chrome \
+  --setenv TASTE_REAL_CHROME "/browsers/${CHROME_BIN#"$BROWSERS/"}" \
+  --setenv TASTE_SKILL_DIR /skill \
+  --setenv TASTE_SKILL_TMP /work/.taste-skill-tmp \
+  --setenv VERIFY_OUTPUT "$VERIFY_OUTPUT" \
+  --setenv VERIFY_PYTHON "$VERIFY_PYTHON" \
+  --chdir /work \
+  /bin/bash "$INNER" /target /out "$SCRIPT" "$@"
+
+if [[ -d "$SANDBOX_OUT/taste-out" ]]; then
+  echo "sandbox output: $SANDBOX_OUT/taste-out" >&2
+fi

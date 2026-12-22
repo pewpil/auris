@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${GRAPHIFY_SANDBOX_DIR:-$ROOT/.sandbox/graphify}"
+VENV="$SANDBOX/venv"
+UV_HOME="$SANDBOX/uv-home"
+UV_CACHE="$SANDBOX/uv-cache"
+UV_TOOLS="$SANDBOX/uv-tools"
+REQUIREMENTS="$ROOT/.opencode/scripts/requirements.lock"
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "uv is required to provision the graphify sandbox." >&2
+  exit 1
+fi
+if [[ ! -f "$REQUIREMENTS" ]]; then
+  echo "missing pinned requirements: $REQUIREMENTS" >&2
+  exit 1
+fi
+
+mkdir -p "$UV_HOME" "$UV_CACHE" "$UV_TOOLS"
+chmod 700 "$SANDBOX" "$UV_HOME" "$UV_CACHE" "$UV_TOOLS"
+if [[ ! -x "$VENV/bin/python" ]]; then
+  uv venv "$VENV" --python 3.14
+fi
+
+HOME="$UV_HOME" \
+XDG_CACHE_HOME="$UV_CACHE" \
+UV_CACHE_DIR="$UV_CACHE" \
+UV_TOOL_DIR="$UV_TOOLS" \
+uv pip sync --python "$VENV/bin/python" --require-hashes "$REQUIREMENTS"
+
+rm -f "$VENV/bin/gfy"
+rm -rf "$SANDBOX/bin"
+"$VENV/bin/python" "$ROOT/.opencode/scripts/graphify-sandbox-verify-env"

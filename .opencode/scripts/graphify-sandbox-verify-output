@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Promote only safe graphify output files from the sandbox."""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ALLOWED = {"graph.json", "manifest.json", "GRAPH_REPORT.md"}
+MAX_FILE_BYTES = 20 * 1024 * 1024
+MAX_TOTAL_BYTES = 50 * 1024 * 1024
+
+SECRET_PATTERNS = [
+    re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    re.compile(r"(?i)\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*[\"'][^\"']{8,}[\"']"),
+]
+PATH_PATTERNS = [
+    re.compile(r"(?<![\w.])/(?:home|Users|root)/"),
+    re.compile(r"[A-Za-z]:\\Users\\"),
+    re.compile(r"/tmp/opencode/"),
+]
+ACTIVE_PATTERNS = [
+    re.compile(r"(?i)<script\b"),
+    re.compile(r"(?i)javascript:"),
+    re.compile(r"(?i)\bon[a-z]+\s*="),
+]
+
+
+def unsafe_reason(text: str) -> str | None:
+    for pattern in SECRET_PATTERNS:
+        if pattern.search(text):
+            return f"secret pattern {pattern.pattern!r}"
+    for pattern in PATH_PATTERNS:
+        if pattern.search(text):
+            return f"host path pattern {pattern.pattern!r}"
+    for pattern in ACTIVE_PATTERNS:
+        if pattern.search(text):
+            return f"active content pattern {pattern.pattern!r}"
+    return None
+
+
+def replace_dir(dst: Path) -> None:
+    if dst.is_symlink() or (dst.exists() and not dst.is_dir()):
+        dst.unlink()
+    elif dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True, mode=0o700)
+
+
+def main() -> int:
+    clean_root = "--clean-root" in sys.argv[1:]
+    args = [arg for arg in sys.argv[1:] if arg != "--clean-root"]
+    if len(args) != 2:
+        print("usage: graphify-sandbox-verify-output [--clean-root] <src> <dst>", file=sys.stderr)
+        return 2
+    src = Path(args[0])
+    dst = Path(args[1])
+    if src.is_symlink() or not src.is_dir():
+        print("output verifier: source is not a real directory", file=sys.stderr)
+        return 1
+    if clean_root:
+        if dst.parent != Path("/out"):
+            print("output verifier: --clean-root is only allowed for /out", file=sys.stderr)
+            return 1
+        for child in dst.parent.iterdir():
+            if child.name == dst.name:
+                continue
+            if child.is_symlink() or child.is_file():
+                child.unlink()
+            elif child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+
+    files: list[tuple[Path, bytes]] = []
+    total = 0
+    for path in sorted(src.iterdir()):
+        if path.is_symlink():
+            print(f"output verifier: symlink rejected: {path}", file=sys.stderr)
+            return 1
+        if not path.is_file():
+            continue
+        if path.name not in ALLOWED:
+            continue
+        size = path.stat().st_size
+        if size > MAX_FILE_BYTES:
+            print(f"output verifier: file too large: {path}", file=sys.stderr)
+            return 1
+        data = path.read_bytes()
+        if b"\x00" in data:
+            print(f"output verifier: binary output rejected: {path}", file=sys.stderr)
+            return 1
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            print(f"output verifier: non-UTF-8 output rejected: {path}", file=sys.stderr)
+            return 1
+        reason = unsafe_reason(text)
+        if reason is not None:
+            print(f"output verifier: {reason} in {path}", file=sys.stderr)
+            return 1
+        total += size
+        if total > MAX_TOTAL_BYTES:
+            print("output verifier: output exceeds the total size limit", file=sys.stderr)
+            return 1
+        files.append((path.relative_to(src), data))
+
+    if not files:
+        print("output verifier: no allowed output files were produced", file=sys.stderr)
+        return 1
+
+    replace_dir(dst)
+    for relative, data in files:
+        target = dst / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        os.chmod(target, 0o600)
+    print(f"output verifier: promoted {len(files)} safe file(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

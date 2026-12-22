@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+"use strict";
+
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const EXCLUDED_NAMES = new Set(["SOURCE.md", "LICENSE", "metadata.json"]);
+const EXCLUDED_WITH_BUNDLED_LICENSE = new Set(["SOURCE.md", "metadata.json"]);
+const EXCLUDED_DIRS = new Set([".git", "__pycache__", "__pypackages__"]);
+
+function files(root, excludedNames, relative = "") {
+  const result = [];
+  for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
+    if (EXCLUDED_DIRS.has(entry.name)) continue;
+    const next = relative ? `${relative}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      result.push(...files(root, excludedNames, next));
+    } else if (entry.isFile() && !excludedNames.has(entry.name)) {
+      result.push(next);
+    }
+  }
+  return result;
+}
+
+function digest(root, excludedNames) {
+  const names = files(root, excludedNames).sort((a, b) =>
+    Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8")),
+  );
+  const hash = crypto.createHash("sha256");
+  for (const file of names) {
+    const data = fs.readFileSync(path.join(root, file));
+    const text = data.includes(0) ? data : Buffer.from(data.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    hash.update(file, "utf8");
+    hash.update(Buffer.from([0]));
+    hash.update(String(text.length), "utf8");
+    hash.update(Buffer.from([0]));
+    hash.update(text);
+  }
+  return hash.digest("hex");
+}
+
+function main() {
+  const [name, skillDir, lockPath] = process.argv.slice(2);
+  if (!name || !skillDir || !lockPath) {
+    console.error("usage: skill-verify <name> <skill-dir> <skills-lock.json>");
+    process.exit(2);
+  }
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+  const expected = lock.skills && lock.skills[name] && lock.skills[name].computedHash;
+  if (!expected) {
+    console.error(`skill-verify: no ${name} computedHash in the lock`);
+    process.exit(1);
+  }
+
+  const actual = digest(skillDir, EXCLUDED_NAMES);
+  if (actual === expected) {
+    console.log(`${name} skill integrity ok (${actual})`);
+    return;
+  }
+
+  const withBundledLicense = digest(skillDir, EXCLUDED_WITH_BUNDLED_LICENSE);
+  if (withBundledLicense === expected) {
+    console.log(`${name} skill integrity ok (${withBundledLicense}, bundled LICENSE included)`);
+    return;
+  }
+
+  console.error(
+    `skill-verify: ${name} hash mismatch (expected ${expected}, got ${actual} without LICENSE or ${withBundledLicense} with bundled LICENSE)`,
+  );
+  process.exit(1);
+}
+
+main();

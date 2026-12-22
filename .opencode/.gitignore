@@ -1,0 +1,6 @@
+# Installed agent-skill contents are local only; keep provenance records.
+skills/*/*
+!skills/*/SOURCE.md
+
+# design-guidelines is authored in this project and tracked normally.
+!skills/design-guidelines/SKILL.md

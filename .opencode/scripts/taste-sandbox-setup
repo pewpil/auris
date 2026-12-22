@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${TASTE_SANDBOX_DIR:-$ROOT/.sandbox/taste}"
+BROWSERS="$SANDBOX/browsers"
+NPM_CACHE="$SANDBOX/npm-cache"
+PLAYWRIGHT_VERSION="1.66.0"
+
+mkdir -p "$BROWSERS" "$NPM_CACHE"
+chmod 700 "$SANDBOX" "$BROWSERS" "$NPM_CACHE"
+
+if ! find "$BROWSERS" -path '*/chrome-linux64/chrome' -type f | grep -q .; then
+  PLAYWRIGHT_BROWSERS_PATH="$BROWSERS" \
+  npm_config_cache="$NPM_CACHE" \
+  npx --yes "playwright@$PLAYWRIGHT_VERSION" install chromium --no-shell
+fi
+
+CHROME_BIN="$(find "$BROWSERS" -path '*/chrome-linux64/chrome' -type f | head -1)"
+"$CHROME_BIN" --version
+echo "chromium: $CHROME_BIN"

@@ -1,0 +1,473 @@
+{
+  "skills": {
+    "agent-loops": {
+      "commit": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "computedHash": "8577c82ea98108b32b88ade02aaecbddb21a278166638eac2e679c6855574412",
+      "installMode": "copy",
+      "ref": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "skillPath": "packages/diagnostics/skills/agent-loops/SKILL.md",
+      "source": "solidjs/solid",
+      "sourceType": "github"
+    },
+    "animate": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "5aaabe90aed10d2d3b0863e55aa97771454848e14ec9b6963923332facb06f5f",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animate-expo": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "a827c4dbec6d7975f9ab86f94df0807ecc84c2976e8f87bfcedc5d1572709d1e",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/animate-expo/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-performance": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "c22e5445bae87fb9ff6d22541552dcb40b4e36bc819689da7c1af9adfbc36a7a",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/animation-performance/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-vocabulary": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "739710f32d704ecacd7fa639ded7cdc725db290c4e9fcca60b7fc9d6e6cfdc5a",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/animation-vocabulary/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "apple-design": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ask-emil": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "d76ad03fadcd6af036664bc38574c928278f136c85ad8201b42dcb14c6952098",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/ask-emil/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ask-sonner": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "edecb2b9a86288e52f54a95ac2887297be1c2f024822762a95da1d32fc979347",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/ask-sonner/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "bom": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "089b7196adb5b1db7573cff4b25a980fd0c471fcd485abec051758d5bdf767cf",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/bom/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "break-ui": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "4ce1a737ed6910504c4288d89229c1c55e2d14ee0928fa64f872bace1498a04f",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "choreograph": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "7eb86416124baac7f749e444f34cf40235a5172fc221d74a71c1b0927e5802d6",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/choreograph/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "datasheets": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "60730b8a43832a316dd7beaeccd84bd109410c6ce3b5406a428ce7d2c918240f",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/datasheets/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "installMode": "copy",
+      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "digikey": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "09f040e4887152df6849ef8de2006f7dd69a0ec2f334c4318aae1c94949e1ec8",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/digikey/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "element14": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "5ce9e80ceaa9c39e92bbdc9a2d97dcbd138eec327a7d2c0fc33074c9f52441f7",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/element14/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "emc": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "ea2a3ca7f09b0623935bb968c782e5f1cec28c9354e9b44f5b1fb7180af68e93",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/emc/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "emil-design-eng": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "04a0079d8c7ffa2223872da7ec4422608ceefa5e07b714355ed9b7000c028b3d",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "find-animation-opportunities": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "0228c6280d442bb76e7c7cd6bfe294cee853f163376261825cb4c51c70081fe5",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/find-animation-opportunities/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "fix-layout-shift": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "57a1f1741c907424a0ffe759b4385dfa1b92521c1516e79cfda9412a62846564",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "ref": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "gestures": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "f0303491e662d2a3795a8115e986f876ce84c6c324feba20937c5008579730b9",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/gestures/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "graphify": {
+      "commit": "27692ddcecec0e183315329e8f418a7c1ff62244",
+      "computedHash": "452a6b2af2a109876bf2cb246579e09fe6f4d55e19cfc011a77134558f11b30e",
+      "installMode": "copy",
+      "ref": "27692ddcecec0e183315329e8f418a7c1ff62244",
+      "skillPath": "skills/graphify/SKILL.md",
+      "source": "Graphify-Labs/graphify",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "a5e851836e762f73cd00282c20e4311ac059303f",
+      "computedHash": "6e3b9d43d71722f1934fa01b31dff356f65260d81577f24f41416fd5488521d1",
+      "installMode": "copy",
+      "ref": "a5e851836e762f73cd00282c20e4311ac059303f",
+      "skillPath": ".opencode/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "improve-animations": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "5fb3007c566b8cb3cae7b1e4a03e359f7773a52a281d018f598d95cdbb0d5a35",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "interrupt-ui": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "8a61bd5d47d4270cd559a3d9d5aa2316300a300bca9c71adb36ebd111305b702",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/interrupt-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "jlcpcb": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "a03f514c00b6b40d288ad62e7c73e69b40664df0c94398ab1d7816f9af341981",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/jlcpcb/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "kicad": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "aacfb82f4d83f1a48f6ed2671aae0ca66ec46b1c0c7537b27e06cbe507f4b6f9",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/kicad/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "kicad-mcp": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "d5a78314341fe39be84ba283ce359f71c64957e0fc1bfdadb900520cc5132a15",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/kicad-mcp/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "lcsc": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "d29df04d97a0150bcade1e3bd5bee20fdcf8c46813cdbca2e900eb6dc0131fb2",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/lcsc/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "learn-taste": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "0aab0d9315aa10e211c3a43b66d8bf5924257777767e483773f2409576ccab83",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/learn-taste/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "5a0abd703e9dbe3fa2da28e839097454bafeaac60a6d804be372af5c92f72768",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mouser": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "62bbfd247e22d613bad2c870280b29715e9ca54d905a0d4b446366904dca9d83",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/mouser/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "pcb-current-check": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "59b7f2398c68a893d5888242e475e601f73c2d35fbcddda896d5a8c6856f3dbe",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-current-check/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-design-workflow": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "dde6c033bf9d8f28f3d3889d5df631818bbe54a112044d55980f4c52d9cb57df",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-design-workflow/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-fab-export": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "c6ac1caa3b200b726bafb6cd292744ec636025d23439628278fa6e325b0bc568",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-fab-export/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-placement": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "3f315e64dbcd4aa06559c456ba5da34171c6600816b9288c412d7dfb594ab2fe",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-placement/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-routing": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "f68b3697e940f03531f4886a0637f9bc54ba953f7af906c2ea10ccd77d974dca",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-routing/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-schematic": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "f48a81bb3c779df135ceff834e910e8ed97bab4ac1e5d2def7c5d44585ff75fe",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-schematic/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcb-verify": {
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "computedHash": "362cc821e2b915a1df53fd756088c1d5895c47e9ce4409ea4f3c9de525939680",
+      "installMode": "copy",
+      "ref": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "skillPath": "skills/pcb-verify/SKILL.md",
+      "source": "hminhphi/kicad-pcb-workflow",
+      "sourceType": "github"
+    },
+    "pcbway": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "3e2a26b13d4298c5264de52052c976bf9db73c8de4153ef6bc9fbdb04ddb4088",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/pcbway/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "pick-ui-library": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "d2664d0251f9999baa0476119184c5dc2bdc8fb1b9173cfff87eee62e3967a13",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/pick-ui-library/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "prototype": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "b8eca0ce8c383c942935963a91444bf35be8cf5e853eabf5f92e34ad0cba07c6",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/prototype/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "reactivity-diagnostics": {
+      "commit": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "computedHash": "c7971ef7dbc5ca1b417f80177e2f36bc6e039afe460a4a48ab37147dcc845550",
+      "installMode": "copy",
+      "ref": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "skillPath": "packages/solid/skills/reactivity-diagnostics/SKILL.md",
+      "source": "solidjs/solid",
+      "sourceType": "github"
+    },
+    "remove-animations": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "99fa68631dfe1a1d7356ff8a7614eec8b371dea4145d344a64a54da6e20f455a",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/remove-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "review-animations": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "8215466a2b0eda64c03974209488d6e084623e7e867d59180f63cc4f0f794338",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "security-audit": {
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",
+      "installMode": "copy",
+      "ref": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github"
+    },
+    "security-review": {
+      "commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "computedHash": "4af8c6b37142b46cbbca40d5f5e6c505699b8785486a7306faf1b79dcce7ff47",
+      "installMode": "copy",
+      "ref": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "skillPath": "skills/security-review/SKILL.md",
+      "source": "getsentry/skills",
+      "sourceType": "github"
+    },
+    "server-components": {
+      "commit": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "computedHash": "3fea3c3443b4c56a0e405e50626c576b7f9398a19599c1b2dc54843ce02c49b0",
+      "installMode": "copy",
+      "ref": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "skillPath": "packages/web/skills/server-components/SKILL.md",
+      "source": "solidjs/solid",
+      "sourceType": "github"
+    },
+    "solid-2.0": {
+      "commit": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "computedHash": "78419b4ce9dc2c12163c825ca532a05887cc8ddc2ca9a40cad3381828d64d0d4",
+      "installMode": "copy",
+      "ref": "3ac4e7b61d38c55b619c376e537a11aa40d619d6",
+      "skillPath": "packages/solid/skills/solid-2.0/SKILL.md",
+      "source": "solidjs/solid",
+      "sourceType": "github"
+    },
+    "spice": {
+      "commit": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "computedHash": "5a075730442a89bad984e7d7a1d0b344f6d45fed478a7f8523e747540dd9f7c2",
+      "installMode": "copy",
+      "ref": "6b9767e19979cdef91631573753b1547efdbeab9",
+      "skillPath": "skills/spice/SKILL.md",
+      "source": "aklofas/kicad-happy",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "8091f22aaf303843caf45528541f746b4767e3de",
+      "computedHash": "304629915f4c8a94e67a467c3b4d2bfe25d092de900a08441aacf0737b7db604",
+      "installMode": "copy",
+      "ref": "8091f22aaf303843caf45528541f746b4767e3de",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    },
+    "write-swift": {
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "749d1f94b66456cf3e985fe01a75afd70cceb238872a0eccc6ae25104ea9234a",
+      "installMode": "copy",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "skillPath": "skills/write-swift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

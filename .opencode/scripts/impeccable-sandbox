@@ -1,0 +1,453 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${IMPECCABLE_SANDBOX_DIR:-$ROOT/.sandbox/impeccable}"
+SANDBOX_OUT="$SANDBOX/out"
+HOME_DIR="$SANDBOX/home"
+SKILL_DIR="$ROOT/.opencode/skills/impeccable"
+INNER="$ROOT/.opencode/scripts/impeccable-sandbox-inner"
+VERIFY_OUTPUT="$ROOT/.opencode/scripts/impeccable-sandbox-verify-output"
+CHROME_SHIM="$ROOT/.opencode/scripts/impeccable-chrome"
+TARGET="${IMPECCABLE_SANDBOX_TARGET:-$ROOT}"
+ALLOWED_ROOT_INPUT="${IMPECCABLE_SANDBOX_ALLOWED_ROOT:-}"
+APPROVALS=" "
+
+usage() {
+  echo "usage: .opencode/scripts/impeccable-sandbox [--allowed-root <root>] [--target <path>] [--approve=<live|hooks|account|image|network|local|write>]... <verb> [args...]" >&2
+}
+
+add_approval() {
+  case " $APPROVALS " in
+    *" $1 "*) ;;
+    *) APPROVALS="$APPROVALS$1 " ;;
+  esac
+}
+
+approved() {
+  case " $APPROVALS " in
+    *" $1 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+require_approval() {
+  local category="$1" reason="$2"
+  if approved "$category"; then
+    return 0
+  fi
+  echo "impeccable sandbox: '$VERB' requires explicit approval ($category): $reason" >&2
+  echo "Ask the user, then rerun with --approve=$category." >&2
+  exit 2
+}
+
+output_outside_impeccable() {
+  local expect=0 arg value=""
+  for arg in "$@"; do
+    if [[ $expect -eq 1 ]]; then
+      expect=0
+      value="$arg"
+      case "$value" in
+        .impeccable/*|./.impeccable/*) ;;
+        *) return 0 ;;
+      esac
+      continue
+    fi
+    case "$arg" in
+      --out|--out-dir) expect=1 ;;
+      --out=*|--out-dir=*)
+        value="${arg#*=}"
+        case "$value" in
+          .impeccable/*|./.impeccable/*) ;;
+          *) return 0 ;;
+        esac
+        ;;
+    esac
+  done
+  if [[ $expect -eq 1 ]]; then
+    return 0
+  fi
+  return 1
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --target)
+      if [[ $# -lt 2 ]]; then usage; exit 2; fi
+      TARGET="$2"
+      shift 2
+      ;;
+    --allowed-root)
+      if [[ $# -lt 2 ]]; then usage; exit 2; fi
+      ALLOWED_ROOT_INPUT="$2"
+      shift 2
+      ;;
+    --approve=*)
+      value="${1#--approve=}"
+      if [[ -z "$value" ]]; then
+        echo "impeccable sandbox: --approve= needs at least one category" >&2
+        exit 2
+      fi
+      IFS=',' read -ra categories <<< "$value"
+      for category in "${categories[@]}"; do
+        case "$category" in
+          live|hooks|account|image|network|local|write) add_approval "$category" ;;
+          *)
+            echo "impeccable sandbox: unknown approval category: $category" >&2
+            exit 2
+            ;;
+        esac
+      done
+      shift
+      ;;
+    --help|-h|--version|-v)
+      break
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "impeccable sandbox: unknown option: $1" >&2
+      usage
+      exit 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+VERB="${1:-}"
+if [[ -z "$VERB" ]]; then
+  usage
+  exit 2
+fi
+shift
+ARGS=("$@")
+
+case "$VERB" in
+  install|update|link|check|skills)
+    echo "impeccable sandbox: '$VERB' is not permitted; use .opencode/scripts/skill-install impeccable for pinned installs and updates." >&2
+    exit 2
+    ;;
+  live*)
+    require_approval live "live/generate source writes and the persistent live helper server"
+    ;;
+  serve-question)
+    require_approval local "local browser question server"
+    ;;
+  generate-image)
+    require_approval image "OpenAI image generation with outbound network access"
+    ;;
+  hooks|hook-admin|hook|hook-before-edit)
+    require_approval hooks "design hook administration and manifests"
+    ;;
+  font-fetch)
+    require_approval network "Google Fonts download and project font writes"
+    ;;
+  embed-prompt)
+    require_approval write "project image/asset prompt embedding writes"
+    ;;
+  login|logout|whoami|status|setup|setup-report|pro|world|journeys|critiques|critiques-refresh|critique-frames|design-refresh|design-file-refresh|pro-refresh|sign-in-offer-refresh|plan-refresh|loop|designer|designer-hook|switches|switches-refresh|walkthrough|mcp|agents|agent-lines|agent-lines-refresh|taste|taste-refresh)
+    require_approval account "account, Pro, Loop, MCP, and designer verbs"
+    ;;
+esac
+
+if [[ "$VERB" == "detect" ]]; then
+  for arg in "${ARGS[@]}"; do
+    case "$arg" in
+      --fix|--fix=*)
+        require_approval write "detect --fix writes project source files"
+        break
+        ;;
+    esac
+  done
+fi
+
+if [[ "$VERB" == "detect" || "$VERB" == "shot" ]]; then
+  for arg in "${ARGS[@]}"; do
+    if [[ "$arg" =~ ^https?:// ]]; then
+      if ! approved network && ! approved local; then
+        echo "impeccable sandbox: URL targets require --approve=network (or --approve=local for localhost only); host network is shared for them." >&2
+        exit 2
+      fi
+      break
+    fi
+  done
+fi
+
+if [[ "$VERB" == "shot" || "$VERB" == "comp-spec" ]]; then
+  if output_outside_impeccable "${ARGS[@]}"; then
+    require_approval write "output paths outside .impeccable/ write into the project"
+  fi
+fi
+
+HAS_APPROVAL=0
+if [[ "$APPROVALS" != " " ]]; then
+  HAS_APPROVAL=1
+fi
+HOST_NET=0
+for approval in live local network account image; do
+  if approved "$approval"; then HOST_NET=1; fi
+done
+OFFLINE=1
+for approval in network account image; do
+  if approved "$approval"; then OFFLINE=0; fi
+done
+MODE="copy"
+if [[ $HAS_APPROVAL -eq 1 ]]; then
+  MODE="rw"
+fi
+PERSISTENT=0
+case "$VERB" in
+  live*|serve-question) PERSISTENT=1 ;;
+esac
+
+for required in "$ROOT/.opencode/scripts/skill-verify" "$INNER" "$VERIFY_OUTPUT" "$CHROME_SHIM" "$SKILL_DIR/SKILL.md" "$SKILL_DIR/scripts/VERSION" "$SKILL_DIR/scripts/engine-checksums.txt"; do
+  if [[ ! -e "$required" ]]; then
+    echo "impeccable sandbox is not provisioned: missing $required" >&2
+    echo "Run: $ROOT/.opencode/scripts/skill-install impeccable && $ROOT/.opencode/scripts/impeccable-sandbox-setup" >&2
+    exit 1
+  fi
+done
+for command in bwrap realpath sha256sum python3; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "$command is required for the impeccable sandbox." >&2
+    exit 1
+  fi
+done
+
+for dir in "$SANDBOX" "$SANDBOX_OUT" "$SANDBOX/bin" "$HOME_DIR"; do
+  if [[ -L "$dir" ]]; then
+    echo "impeccable sandbox directory must not be a symlink: $dir" >&2
+    exit 1
+  fi
+done
+for file in "$INNER" "$VERIFY_OUTPUT" "$CHROME_SHIM" "$ROOT/.opencode/scripts/skill-verify"; do
+  if [[ -L "$file" ]]; then
+    echo "impeccable sandbox trusted file must not be a symlink: $file" >&2
+    exit 1
+  fi
+done
+
+TARGET_REAL="$(realpath "$TARGET")"
+ROOT_REAL="$(realpath "$ROOT")"
+SANDBOX_REAL="$(realpath -m "$SANDBOX")"
+case "$SANDBOX_REAL" in
+  "$ROOT_REAL"/*) ;;
+  *) echo "impeccable sandbox directory must stay inside the project root" >&2; exit 1 ;;
+esac
+ALLOWED_ROOT="$(realpath "${ALLOWED_ROOT_INPUT:-$ROOT_REAL}")"
+if [[ ! -d "$TARGET_REAL" ]]; then
+  echo "impeccable sandbox target is not a directory: $TARGET_REAL" >&2
+  exit 1
+fi
+case "$TARGET_REAL" in
+  "$ALLOWED_ROOT"|"$ALLOWED_ROOT"/*) ;;
+  *) echo "impeccable sandbox target is outside the allowed root: $ALLOWED_ROOT" >&2; exit 1 ;;
+esac
+case "$TARGET_REAL" in
+  "$ROOT_REAL/.sandbox"|"$ROOT_REAL/.sandbox"/*|"$SANDBOX_REAL"|"$SANDBOX_REAL"/*)
+    echo "impeccable sandbox target cannot be the sandbox directory itself" >&2
+    exit 1
+    ;;
+esac
+
+VERSION="$(tr -d '[:space:]' < "$SKILL_DIR/scripts/VERSION")"
+case "${OS:-}" in
+  Windows_NT) sys_os="Windows_NT"; sys_arch="${PROCESSOR_ARCHITECTURE:-unknown}" ;;
+  *) sys_os="$(uname -s)"; sys_arch="$(uname -m)" ;;
+esac
+case "$sys_os" in
+  Linux) os=linux ;;
+  Darwin) os=darwin ;;
+  MINGW*|MSYS*|CYGWIN*|Windows_NT) os=windows ;;
+  *) echo "unsupported platform for the impeccable engine: $sys_os" >&2; exit 1 ;;
+esac
+case "$sys_arch" in
+  arm64|aarch64|ARM64) arch=arm64 ;;
+  x86_64|amd64|AMD64) arch=x64 ;;
+  *) echo "unsupported architecture for the impeccable engine: $sys_arch" >&2; exit 1 ;;
+esac
+asset="impeccable-$os-$arch"
+if [[ "$os" == "windows" ]]; then
+  asset="$asset.exe"
+fi
+EXPECTED="$(awk -v version="$VERSION" -v asset="$asset" '$1 == version && $2 == asset { print $3; exit }' "$SKILL_DIR/scripts/engine-checksums.txt")"
+ENGINE_BIN="$SANDBOX/bin/$VERSION/impeccable"
+if [[ "$os" == "windows" ]]; then ENGINE_BIN="$ENGINE_BIN.exe"; fi
+if [[ -z "$EXPECTED" ]]; then
+  echo "no pinned checksum for engine $VERSION ($asset) in $SKILL_DIR/scripts/engine-checksums.txt" >&2
+  exit 1
+fi
+if [[ ! -x "$ENGINE_BIN" ]]; then
+  echo "impeccable engine $VERSION is not provisioned at $ENGINE_BIN" >&2
+  echo "Run: $ROOT/.opencode/scripts/impeccable-sandbox-setup" >&2
+  exit 1
+fi
+ACTUAL="$(sha256sum "$ENGINE_BIN" | awk '{print $1}')"
+if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+  echo "impeccable engine checksum mismatch for $ENGINE_BIN (expected $EXPECTED, got $ACTUAL)" >&2
+  echo "Run: $ROOT/.opencode/scripts/impeccable-sandbox-setup" >&2
+  exit 1
+fi
+
+CHROME_BIN="$(find "$SANDBOX/browsers" "$ROOT/.sandbox/taste/browsers" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+if [[ -z "$CHROME_BIN" ]]; then
+  echo "pinned Chromium is not provisioned for the impeccable sandbox" >&2
+  echo "Run: $ROOT/.opencode/scripts/impeccable-sandbox-setup" >&2
+  exit 1
+fi
+CHROME_DIR="$(dirname "$(realpath "$CHROME_BIN")")"
+PYTHON_BIN="$(realpath "$(command -v python3)")"
+case "$PYTHON_BIN" in
+  /usr/bin/*|/bin/*) ;;
+  *)
+    echo "python3 must live under /usr/bin or /bin for the impeccable sandbox: $PYTHON_BIN" >&2
+    exit 1
+    ;;
+esac
+
+NODE_DIR=""
+if command -v node >/dev/null 2>&1; then
+  node_real="$(realpath "$(command -v node)")"
+  node_dir="$(dirname "$(dirname "$node_real")")"
+  if [[ -d "$node_dir/bin" && "$node_dir" != "/usr" && "$node_dir" != "/" ]]; then
+    NODE_DIR="$node_dir"
+  fi
+fi
+
+mkdir -p "$SANDBOX_OUT" "$HOME_DIR"
+chmod 700 "$SANDBOX" "$SANDBOX_OUT" "$HOME_DIR"
+if [[ "$MODE" == "rw" ]]; then
+  rm -rf "$SANDBOX_OUT/.impeccable"
+fi
+
+TARGET_MASK=()
+if [[ "$MODE" == "rw" ]]; then
+  if [[ -d "$TARGET_REAL/.git" && ! -L "$TARGET_REAL/.git" ]]; then
+    TARGET_MASK+=(--ro-bind "$TARGET_REAL/.git" /work/.git)
+  fi
+  for hidden in .sandbox .ssh .aws .azure .gnupg .kube .docker .password-store; do
+    if [[ -e "$TARGET_REAL/$hidden" && ! -L "$TARGET_REAL/$hidden" ]]; then
+      TARGET_MASK+=(--tmpfs "/work/$hidden")
+    fi
+  done
+  while IFS= read -r -d '' rel; do
+    TARGET_MASK+=(--ro-bind /dev/null "/work/$rel")
+  done < <(cd "$TARGET_REAL" && find . \( -path ./.git -o -path ./.sandbox -o -path ./node_modules \) -prune -o -type f \( -name '.env' -o -name '.env.*' -o -name '.envrc' -o -name '*.pem' -o -name '*.key' -o -name 'id_rsa*' -o -name 'credentials.json' -o -name 'secrets.json' -o -name '.npmrc' -o -name '.pypirc' -o -name '.netrc' -o -name '.git-credentials' \) -printf '%P\0')
+fi
+
+BWRAP=(bwrap --cap-drop ALL)
+if [[ $PERSISTENT -eq 1 ]]; then
+  BWRAP+=(--unshare-user --unshare-uts --unshare-ipc --unshare-cgroup-try)
+  if [[ $HOST_NET -eq 0 ]]; then
+    BWRAP+=(--unshare-net)
+  fi
+else
+  BWRAP+=(--die-with-parent --new-session --unshare-all)
+  if [[ $HOST_NET -eq 1 ]]; then
+    BWRAP+=(--share-net)
+  else
+    BWRAP+=(--unshare-net)
+  fi
+fi
+
+BWRAP+=(
+  --ro-bind /usr/bin /usr/bin
+  --ro-bind-try /usr/lib /usr/lib
+  --ro-bind-try /usr/lib64 /usr/lib64
+  --ro-bind /bin /bin
+  --ro-bind-try /lib /lib
+  --ro-bind-try /lib64 /lib64
+  --ro-bind-try /usr/share/fonts /usr/share/fonts
+  --ro-bind-try /etc/fonts /etc/fonts
+  --ro-bind-try /etc/hosts /etc/hosts
+  --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf
+  --ro-bind-try /etc/resolv.conf /etc/resolv.conf
+  --ro-bind-try /etc/ssl /etc/ssl
+  --ro-bind-try /etc/ca-certificates /etc/ca-certificates
+  --ro-bind-try /usr/share/ca-certificates /usr/share/ca-certificates
+  --ro-bind /etc/passwd /etc/passwd
+  --ro-bind /etc/group /etc/group
+  --proc /proc
+  --dev /dev
+  --size 1073741824 --tmpfs /tmp
+  --size 268435456 --tmpfs /cache
+  --bind "$HOME_DIR" /home-sandbox
+  --ro-bind "$SKILL_DIR" /skill
+  --size 16777216 --tmpfs /engine
+  --ro-bind "$ENGINE_BIN" /engine/impeccable
+  --ro-bind "$INNER" /inner
+  --ro-bind "$VERIFY_OUTPUT" /verify-output
+  --size 16777216 --tmpfs /impeccable-bin
+  --ro-bind "$CHROME_SHIM" /impeccable-bin/chrome
+  --ro-bind "$CHROME_DIR" /browsers-chrome
+)
+
+if [[ -n "$NODE_DIR" ]]; then
+  BWRAP+=(--ro-bind "$NODE_DIR" /node)
+fi
+if [[ "$MODE" == "copy" ]]; then
+  BWRAP+=(--ro-bind "$TARGET_REAL" /target --size 2147483648 --tmpfs /work --bind "$SANDBOX_OUT" /out)
+else
+  BWRAP+=(--bind "$TARGET_REAL" /work)
+  if [[ ${#TARGET_MASK[@]} -gt 0 ]]; then
+    BWRAP+=("${TARGET_MASK[@]}")
+  fi
+fi
+
+BWRAP+=(
+  --clearenv
+  --setenv HOME /home-sandbox
+  --setenv XDG_CACHE_HOME /cache
+  --setenv XDG_CONFIG_HOME /home-sandbox/.config
+  --setenv TMPDIR /tmp
+  --setenv PATH "/node/bin:/impeccable-bin:/usr/bin:/bin"
+  --setenv IMPECCABLE_HOME /home-sandbox/.impeccable
+  --setenv IMPECCABLE_SKILL_DIR /skill
+  --setenv IMPECCABLE_PROVIDER_ID opencode
+  --setenv IMPECCABLE_SELF "$ROOT/.opencode/scripts/impeccable-sandbox"
+  --setenv IMPECCABLE_SANDBOX_MODE "$MODE"
+  --setenv VERIFY_OUTPUT /verify-output
+  --setenv VERIFY_PYTHON "$PYTHON_BIN"
+  --setenv IMPECCABLE_NO_TELEMETRY 1
+  --setenv DO_NOT_TRACK 1
+  --setenv IMPECCABLE_NO_UPDATE_CHECK 1
+  --setenv CHROME_PATH /impeccable-bin/chrome
+  --setenv IMPECCABLE_REAL_CHROME /browsers-chrome/chrome
+)
+if [[ $OFFLINE -eq 1 ]]; then
+  BWRAP+=(--setenv IMPECCABLE_OFFLINE 1)
+fi
+if approved image; then
+  if [[ -n "${OPENAI_API_KEY:-}" ]]; then
+    BWRAP+=(--setenv OPENAI_API_KEY "$OPENAI_API_KEY")
+  fi
+  if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+    BWRAP+=(--setenv OPENAI_BASE_URL "$OPENAI_BASE_URL")
+  fi
+fi
+
+if approved hooks; then
+  case "$VERB" in
+    hooks|hook-admin)
+      echo "impeccable sandbox: hooks approval granted; OpenCode has no hook target. Manifests written for other harnesses run outside this sandbox." >&2
+      ;;
+  esac
+fi
+
+BWRAP+=(--chdir /work /bin/bash /inner "$VERB" "${ARGS[@]}")
+
+set +e
+"${BWRAP[@]}"
+status=$?
+set -e
+
+if [[ "$MODE" == "copy" && ( "$status" -eq 0 || "$status" -eq 2 ) && -d "$SANDBOX_OUT/.impeccable" ]]; then
+  echo "sandbox output: $SANDBOX_OUT/.impeccable" >&2
+fi
+
+exit "$status"

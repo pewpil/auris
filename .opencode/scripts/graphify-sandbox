@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${GRAPHIFY_SANDBOX_DIR:-$ROOT/.sandbox/graphify}"
+VENV="$SANDBOX/venv"
+SANDBOX_OUT="$SANDBOX/out"
+TARGET="${GRAPHIFY_SANDBOX_TARGET:-$ROOT}"
+INNER="$ROOT/.opencode/scripts/graphify-sandbox-inner"
+VERIFY_ENV="$ROOT/.opencode/scripts/graphify-sandbox-verify-env"
+VERIFY_OUTPUT="$ROOT/.opencode/scripts/graphify-sandbox-verify-output"
+ALLOWED_ROOT_INPUT="${GRAPHIFY_SANDBOX_ALLOWED_ROOT:-}"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --target)
+      if [[ $# -lt 2 ]]; then
+        echo "usage: .opencode/scripts/graphify-sandbox [--allowed-root <root>] [--target <path>] <command> [args...]" >&2
+        exit 2
+      fi
+      TARGET="$2"
+      shift 2
+      ;;
+    --allowed-root)
+      if [[ $# -lt 2 ]]; then
+        echo "usage: .opencode/scripts/graphify-sandbox [--allowed-root <root>] [--target <path>] <command> [args...]" >&2
+        exit 2
+      fi
+      ALLOWED_ROOT_INPUT="$2"
+      shift 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+for required in "$ROOT/.opencode/scripts/graphify-cli" "$INNER" "$VERIFY_ENV" "$VERIFY_OUTPUT"; do
+  if [[ ! -e "$required" ]]; then
+    echo "graphify sandbox is not provisioned: missing $required" >&2
+    echo "Run: $ROOT/.opencode/scripts/graphify-sandbox-setup" >&2
+    exit 1
+  fi
+done
+for command in bwrap realpath; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "$command is required for the graphify sandbox." >&2
+    exit 1
+  fi
+done
+
+TARGET_REAL="$(realpath "$TARGET")"
+ROOT_REAL="$(realpath "$ROOT")"
+SANDBOX_REAL="$(realpath -m "$SANDBOX")"
+case "$SANDBOX_REAL" in
+  "$ROOT_REAL"/*) ;;
+  *) echo "graphify sandbox directory must stay inside the project root" >&2; exit 1 ;;
+esac
+if [[ -L "$SANDBOX" || -L "$SANDBOX_OUT" || -L "$VENV" ]]; then
+  echo "graphify sandbox directories and tool cache must not be symlinks" >&2
+  exit 1
+fi
+for trusted_file in "$ROOT/.opencode/scripts/graphify-cli" "$INNER" "$VERIFY_ENV" "$VERIFY_OUTPUT"; do
+  if [[ -L "$trusted_file" ]]; then
+    echo "graphify sandbox trusted file must not be a symlink: $trusted_file" >&2
+    exit 1
+  fi
+done
+ALLOWED_ROOT="$(realpath "${ALLOWED_ROOT_INPUT:-$ROOT_REAL}")"
+if [[ ! -d "$TARGET_REAL" ]]; then
+  echo "graphify sandbox target is not a directory: $TARGET_REAL" >&2
+  exit 1
+fi
+case "$TARGET_REAL" in
+  "$ALLOWED_ROOT"|"$ALLOWED_ROOT"/*) ;;
+  *) echo "graphify sandbox target is outside the allowed root: $ALLOWED_ROOT" >&2; exit 1 ;;
+esac
+case "$TARGET_REAL" in
+  "$ROOT_REAL/.sandbox"|"$ROOT_REAL/.sandbox"/*)
+    echo "graphify sandbox target cannot be the sandbox directory itself" >&2
+    exit 1
+    ;;
+esac
+
+sub="${1:-}"
+if [[ "$sub" != "gfy" ]]; then
+  echo "graphify sandbox: only the gfy entrypoint is allowed" >&2
+  exit 2
+fi
+sub="${2:-}"
+case "$sub" in
+  install|uninstall|hook|add|clone|watch|mcp|serve|prs|export|label|cluster-only)
+    echo "graphify sandbox: '$sub' is not permitted" >&2
+    exit 2
+    ;;
+  extract)
+    case " $* " in
+      *" --code-only "*|*" --code-only ") ;;
+      *) echo "graphify sandbox: extract requires --code-only" >&2; exit 2 ;;
+    esac
+    case " $* " in
+      *" --backend"*|*" --model"*|*" --api-"*|*" --google-workspace"*|*" --out"*|*" --output"* \
+      |*" --mcp"*|*" --watch"*|*" --serve"*|*" --neo4j"*|*" --falkordb"*|*" --svg"* \
+      |*" --graphml"*|*" --wiki"*|*" --obsidian"*|*" --push"*|*" --url"*|*" --branch"* \
+      |*" --add"*|*" --transcribe"*|*" --dedup-llm"*|*" --llm"*)
+        echo "graphify sandbox: LLM/network/export flags are not permitted" >&2
+        exit 2
+        ;;
+    esac
+    ;;
+esac
+
+mkdir -p "$SANDBOX_OUT"
+chmod 700 "$SANDBOX" "$SANDBOX_OUT"
+find "$SANDBOX_OUT" -mindepth 1 -maxdepth 1 ! -name graphify-out -exec rm -rf -- {} +
+"$VENV/bin/python" "$VERIFY_ENV" >/dev/null
+
+bwrap \
+  --die-with-parent \
+  --new-session \
+  --unshare-all \
+  --unshare-net \
+  --cap-drop ALL \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind-try /usr/lib /usr/lib \
+  --ro-bind-try /usr/lib64 /usr/lib64 \
+  --ro-bind /bin /bin \
+  --ro-bind-try /lib /lib \
+  --ro-bind-try /lib64 /lib64 \
+  --proc /proc \
+  --dev /dev \
+  --size 1073741824 \
+  --tmpfs /tmp \
+  --size 2147483648 \
+  --tmpfs /work \
+  --size 268435456 \
+  --tmpfs /home-sandbox \
+  --size 268435456 \
+  --tmpfs /cache \
+  --tmpfs /gfy-bin \
+  --ro-bind "$TARGET_REAL" /target \
+  --ro-bind "$VENV" "$VENV" \
+  --ro-bind "$ROOT/.opencode/scripts/graphify-cli" /gfy-bin/gfy \
+  --ro-bind "$INNER" "$INNER" \
+  --ro-bind "$VERIFY_ENV" "$VERIFY_ENV" \
+  --ro-bind "$VERIFY_OUTPUT" "$VERIFY_OUTPUT" \
+  --bind "$SANDBOX_OUT" /out \
+  --clearenv \
+  --setenv HOME /home-sandbox \
+  --setenv XDG_CACHE_HOME /cache \
+  --setenv TMPDIR /tmp \
+  --setenv PATH "/gfy-bin:/usr/bin:/bin" \
+  --setenv GRAPHIFY_VENV "$VENV" \
+  --setenv VERIFY_ENV "$VERIFY_ENV" \
+  --setenv VERIFY_PYTHON "$VENV/bin/python" \
+  --setenv VERIFY_OUTPUT "$VERIFY_OUTPUT" \
+  --setenv GRAPHIFY_NO_AUTO_REFRESH 1 \
+  --setenv GRAPHIFY_QUERY_LOG_DISABLE 1 \
+  --setenv GRAPHIFY_BACKEND none \
+  --setenv UV_OFFLINE 1 \
+  --chdir /work \
+  /bin/bash "$INNER" /target /out "$@"
+
+if [[ -f "$SANDBOX_OUT/graphify-out/graph.json" ]]; then
+  echo "sandbox output: $SANDBOX_OUT/graphify-out" >&2
+fi

@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+TARGET="${1:?target is required}"
+OUT="${2:?output is required}"
+SCRIPT="${3:?script is required}"
+shift 3
+
+SKILL_DIR="${TASTE_SKILL_DIR:?TASTE_SKILL_DIR is required}"
+VERIFY_OUTPUT="${VERIFY_OUTPUT:?VERIFY_OUTPUT is required}"
+VERIFY_PYTHON="${VERIFY_PYTHON:?VERIFY_PYTHON is required}"
+
+mkdir -p /work /home-sandbox /cache /tmp
+
+tar -C "$TARGET" -cf - \
+  --exclude='./.git' \
+  --exclude='./.sandbox' \
+  --exclude='./node_modules' \
+  --exclude='./.env' \
+  --exclude='./.env.*' \
+  --exclude='*.pem' \
+  --exclude='*.key' \
+  --exclude='./.ssh' \
+  --exclude='./.aws' \
+  --exclude='./.gnupg' \
+  --exclude='./.kube' \
+  --exclude='./.docker' \
+  . | tar -C /work -xf -
+
+find /work -type l -delete
+find /work ! -type f ! -type d -delete
+find /work -type d \( \
+  -name '.git' -o -name '.direnv' -o -name '.ssh' -o -name '.aws' -o -name '.azure' -o -name '.gnupg' \
+  -o -name '.kube' -o -name '.docker' -o -name '.password-store' \
+\) -prune -exec rm -rf -- {} +
+find /work -type f \( \
+  -name '.env' -o -name '.env.*' -o -name '.envrc' -o -name '*.pem' -o -name '*.key' \
+  -o -name 'id_rsa*' -o -name 'credentials.json' -o -name 'secrets.json' \
+  -o -name '.npmrc' -o -name '.pypirc' -o -name '.netrc' -o -name '.git-credentials' \
+\) -delete
+
+# Reuse earlier sanitized output: page markers and shots.
+for dir in .taste-skill taste-out; do
+  if [[ -d "$OUT/$dir" ]]; then
+    mkdir -p "/work/$dir"
+    cp -a "$OUT/$dir/." "/work/$dir/"
+  fi
+done
+mkdir -p /work/.taste-skill /work/taste-out /work/.taste-skill-tmp
+
+cd /work
+set +e
+if command -v setsid >/dev/null 2>&1; then
+  setsid node "$SKILL_DIR/scripts/$SCRIPT.mjs" "$@" &
+  cmdpid=$!
+  wait "$cmdpid"
+  status=$?
+  kill -TERM -- "-$cmdpid" 2>/dev/null || true
+else
+  node "$SKILL_DIR/scripts/$SCRIPT.mjs" "$@"
+  status=$?
+fi
+set -e
+
+if [[ $status -eq 0 ]]; then
+  rm -rf "$OUT/.taste-skill" "$OUT/taste-out"
+  "$VERIFY_PYTHON" "$VERIFY_OUTPUT" --flat /work/.taste-skill "$OUT/.taste-skill"
+  "$VERIFY_PYTHON" "$VERIFY_OUTPUT" /work/taste-out "$OUT/taste-out"
+fi
+
+exit "$status"

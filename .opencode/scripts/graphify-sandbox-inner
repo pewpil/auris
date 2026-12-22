@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+TARGET="${1:?target is required}"
+OUT="${2:?output is required}"
+shift 2
+sub="${2:-}"
+
+mkdir -p /work /home-sandbox /cache
+"$VERIFY_PYTHON" "$VERIFY_ENV"
+
+tar -C "$TARGET" -cf - \
+  --exclude='./.git' \
+  --exclude='./.sandbox' \
+  --exclude='./node_modules' \
+  --exclude='./.opencode/skills' \
+  --exclude='./.agents/skills' \
+  --exclude='./.env' \
+  --exclude='./.env.*' \
+  --exclude='*.pem' \
+  --exclude='*.key' \
+  --exclude='./.ssh' \
+  --exclude='./.aws' \
+  --exclude='./.gnupg' \
+  --exclude='./.kube' \
+  --exclude='./.docker' \
+  . | tar -C /work -xf -
+
+find /work -type l -delete
+find /work ! -type f ! -type d -delete
+find /work -type d \( \
+  -name '.git' -o -name '.direnv' -o -name '.ssh' -o -name '.aws' -o -name '.azure' -o -name '.gnupg' \
+  -o -name '.kube' -o -name '.docker' -o -name '.password-store' \
+\) -prune -exec rm -rf -- {} +
+find /work -type f \( \
+  -name '.env' -o -name '.env.*' -o -name '.envrc' -o -name '*.pem' -o -name '*.key' \
+  -o -name 'id_rsa*' -o -name 'credentials.json' -o -name 'secrets.json' \
+  -o -name '.npmrc' -o -name '.pypirc' -o -name '.netrc' -o -name '.git-credentials' \
+\) -delete
+find /work -type f \( \
+  -name '*.md' -o -name '*.mdx' -o -name '*.markdown' -o -name '*.rst' -o -name '*.txt' \
+  -o -name '*.pdf' -o -name '*.docx' -o -name '*.pptx' -o -name '*.xlsx' \
+  -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.gif' -o -name '*.webp' -o -name '*.avif' -o -name '*.svg' \
+  -o -name '*.mp4' -o -name '*.mov' -o -name '*.webm' -o -name '*.mp3' -o -name '*.wav' -o -name '*.m4a' -o -name '*.ogg' -o -name '*.flac' \
+\) -delete
+
+if [[ -d "$OUT/graphify-out" ]]; then
+  find "$OUT/graphify-out" -type l -delete
+  find "$OUT/graphify-out" ! -type f ! -type d -delete
+  mkdir -p /work/graphify-out
+  cp -a "$OUT/graphify-out/." /work/graphify-out/
+fi
+
+cd /work
+set +e
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$@" &
+  cmdpid=$!
+  wait "$cmdpid"
+  status=$?
+  kill -TERM -- "-$cmdpid" 2>/dev/null || true
+else
+  "$@"
+  status=$?
+fi
+set -e
+
+if [[ $status -eq 0 && -d /work/graphify-out ]]; then
+  "$VERIFY_PYTHON" "$VERIFY_OUTPUT" --clean-root /work/graphify-out "$OUT/graphify-out"
+  status=$?
+elif [[ $status -ne 0 && ( "$sub" == "extract" || "$sub" == "update" ) ]]; then
+  find "$OUT" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+fi
+
+exit "$status"

@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SANDBOX="${IMPECCABLE_SANDBOX_DIR:-$ROOT/.sandbox/impeccable}"
+SANDBOX_OUT="$SANDBOX/out"
+HOME_DIR="$SANDBOX/home"
+NPM_CACHE="$SANDBOX/npm-cache"
+BROWSERS="${IMPECCABLE_SANDBOX_BROWSERS:-}"
+SKILL_DIR="$ROOT/.opencode/skills/impeccable"
+PLAYWRIGHT_VERSION="1.66.0"
+
+if [[ ! -f "$SKILL_DIR/SKILL.md" || ! -f "$SKILL_DIR/scripts/engine-checksums.txt" || ! -f "$SKILL_DIR/scripts/VERSION" ]]; then
+  echo "impeccable skill is not installed: $SKILL_DIR" >&2
+  echo "Run: $ROOT/.opencode/scripts/skill-install impeccable" >&2
+  exit 1
+fi
+if ! command -v bwrap >/dev/null 2>&1; then
+  echo "bwrap is required for the impeccable sandbox." >&2
+  exit 1
+fi
+
+"$ROOT/.opencode/scripts/skill-verify" impeccable "$SKILL_DIR" "$ROOT/.opencode/skills-lock.json"
+
+VERSION="$(tr -d '[:space:]' < "$SKILL_DIR/scripts/VERSION")"
+case "${OS:-}" in
+  Windows_NT) sys_os="Windows_NT"; sys_arch="${PROCESSOR_ARCHITECTURE:-unknown}" ;;
+  *) sys_os="$(uname -s)"; sys_arch="$(uname -m)" ;;
+esac
+case "$sys_os" in
+  Linux) os=linux ;;
+  Darwin) os=darwin ;;
+  MINGW*|MSYS*|CYGWIN*|Windows_NT) os=windows ;;
+  *) echo "unsupported platform for the impeccable engine: $sys_os" >&2; exit 1 ;;
+esac
+case "$sys_arch" in
+  arm64|aarch64|ARM64) arch=arm64 ;;
+  x86_64|amd64|AMD64) arch=x64 ;;
+  *) echo "unsupported architecture for the impeccable engine: $sys_arch" >&2; exit 1 ;;
+esac
+asset="impeccable-$os-$arch"
+if [[ "$os" == "windows" ]]; then
+  asset="$asset.exe"
+fi
+expected="$(awk -v version="$VERSION" -v asset="$asset" '$1 == version && $2 == asset { print $3; exit }' "$SKILL_DIR/scripts/engine-checksums.txt")"
+if [[ -z "$expected" ]]; then
+  echo "no pinned checksum for engine $VERSION ($asset) in $SKILL_DIR/scripts/engine-checksums.txt" >&2
+  exit 1
+fi
+if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1; then
+  echo "sha256sum or shasum is required to verify the impeccable engine." >&2
+  exit 1
+fi
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+mkdir -p "$SANDBOX" "$SANDBOX/bin/$VERSION" "$SANDBOX_OUT" "$HOME_DIR" "$NPM_CACHE"
+chmod 700 "$SANDBOX" "$SANDBOX/bin" "$SANDBOX/bin/$VERSION" "$SANDBOX_OUT" "$HOME_DIR" "$NPM_CACHE"
+
+engine_name="impeccable"
+if [[ "$os" == "windows" ]]; then
+  engine_name="impeccable.exe"
+fi
+engine="$SANDBOX/bin/$VERSION/$engine_name"
+if [[ -x "$engine" ]]; then
+  actual="$(sha256_of "$engine")"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "impeccable engine checksum mismatch for $engine (expected $expected, got $actual); re-downloading" >&2
+    rm -f "$engine"
+  fi
+fi
+if [[ ! -x "$engine" ]]; then
+  url="${IMPECCABLE_DOWNLOAD_BASE:-https://github.com/pbakaus/impeccable/releases/download}/engine-v$VERSION/$asset"
+  tmp="$(mktemp "$SANDBOX/bin/$VERSION/.impeccable.part.XXXXXX")"
+  cleanup() { rm -f "$tmp" 2>/dev/null || true; }
+  trap cleanup EXIT HUP INT TERM
+  if ! curl -fsSL --retry 2 -o "$tmp" "$url"; then
+    cleanup
+    trap - EXIT HUP INT TERM
+    echo "could not download the pinned impeccable engine: $url" >&2
+    exit 1
+  fi
+  actual="$(sha256_of "$tmp")"
+  if [[ "$actual" != "$expected" ]]; then
+    cleanup
+    trap - EXIT HUP INT TERM
+    echo "impeccable engine checksum mismatch downloading $url (expected $expected, got $actual)" >&2
+    exit 1
+  fi
+  chmod 700 "$tmp"
+  mv -f "$tmp" "$engine"
+  trap - EXIT HUP INT TERM
+fi
+
+actual="$(sha256_of "$engine")"
+if [[ "$actual" != "$expected" ]]; then
+  echo "impeccable engine checksum mismatch after provisioning: $engine" >&2
+  exit 1
+fi
+probe="$("$engine" engine-probe 2>/dev/null || true)"
+if [[ "$probe" != "impeccable-engine $VERSION" ]]; then
+  echo "impeccable engine probe failed: got '$probe', expected 'impeccable-engine $VERSION'" >&2
+  exit 1
+fi
+
+chrome_bin=""
+if [[ -n "$BROWSERS" ]]; then
+  chrome_bin="$(find "$BROWSERS" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "$chrome_bin" ]]; then
+  chrome_bin="$(find "$ROOT/.sandbox/impeccable/browsers" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "$chrome_bin" ]]; then
+  chrome_bin="$(find "$ROOT/.sandbox/taste/browsers" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "$chrome_bin" ]]; then
+  if ! command -v npx >/dev/null 2>&1; then
+    echo "npx is required to provision the pinned Chromium for the impeccable sandbox." >&2
+    exit 1
+  fi
+  mkdir -p "$SANDBOX/browsers"
+  chmod 700 "$SANDBOX/browsers"
+  PLAYWRIGHT_BROWSERS_PATH="$SANDBOX/browsers" \
+  npm_config_cache="$NPM_CACHE" \
+  npx --yes "playwright@$PLAYWRIGHT_VERSION" install chromium --no-shell
+  chrome_bin="$(find "$SANDBOX/browsers" -path '*/chrome-linux64/chrome' -type f 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "$chrome_bin" ]]; then
+  echo "could not find the pinned Chromium for the impeccable sandbox." >&2
+  exit 1
+fi
+
+echo "engine: $engine"
+echo "engine sha256: $actual"
+echo "chromium: $chrome_bin"

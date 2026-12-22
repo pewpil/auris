@@ -1,6 +1,7 @@
 ---
 description: Verification and test engineer and independent reviewer for acceptance criteria, review of tasks and processes, bench and HIL tests, measurements, and reproducibility.
 mode: subagent
+model: opencode-go/subq-savant-1.4-free
 color: "#94a3b8"
 permissions:
   - action: subagent

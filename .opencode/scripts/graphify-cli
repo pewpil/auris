@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# -I isolates the interpreter: no PYTHON* environment, no user site, and no
+# current-directory entry on sys.path, so a target copy cannot shadow the
+# installed graphify package.
+exec "${GRAPHIFY_VENV:?GRAPHIFY_VENV is required}/bin/python" -I -m graphify "$@"

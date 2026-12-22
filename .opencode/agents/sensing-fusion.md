@@ -1,6 +1,7 @@
 ---
 description: Sensing and fusion engineer for coordinate frames, calibration, ArUco and inertial processing, time synchronization, and landing-point estimation.
 mode: subagent
+model: opencode-go/subq-savant-1.4-free
 color: "#34d399"
 permissions:
   - action: subagent

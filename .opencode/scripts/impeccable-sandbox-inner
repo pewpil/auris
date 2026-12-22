@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+MODE="${IMPECCABLE_SANDBOX_MODE:?IMPECCABLE_SANDBOX_MODE is required}"
+ENGINE="/engine/impeccable"
+
+if [[ "$MODE" == "copy" ]]; then
+  mkdir -p /work /cache
+  tar -C /target -cf - \
+    --exclude='./.git' \
+    --exclude='./.sandbox' \
+    --exclude='./node_modules' \
+    --exclude='./.agents/skills' \
+    --exclude='./.opencode/skills' \
+    --exclude='./.env' \
+    --exclude='./.env.*' \
+    --exclude='*.pem' \
+    --exclude='*.key' \
+    --exclude='./.ssh' \
+    --exclude='./.aws' \
+    --exclude='./.gnupg' \
+    --exclude='./.kube' \
+    --exclude='./.docker' \
+    . | tar -C /work -xf -
+
+  find /work -type l -delete
+  find /work ! -type f ! -type d -delete
+  find /work -type d \( \
+    -name '.git' -o -name '.direnv' -o -name '.ssh' -o -name '.aws' -o -name '.azure' -o -name '.gnupg' \
+    -o -name '.kube' -o -name '.docker' -o -name '.password-store' \
+  \) -prune -exec rm -rf -- {} +
+  find /work -type f \( \
+    -name '.env' -o -name '.env.*' -o -name '.envrc' -o -name '*.pem' -o -name '*.key' \
+    -o -name 'id_rsa*' -o -name 'credentials.json' -o -name 'secrets.json' \
+    -o -name '.npmrc' -o -name '.pypirc' -o -name '.netrc' -o -name '.git-credentials' \
+  \) -delete
+
+  # Reuse earlier verified .impeccable state so build/front-end sessions carry on.
+  if [[ -d /out/.impeccable ]]; then
+    mkdir -p /work/.impeccable
+    cp -a /out/.impeccable/. /work/.impeccable/
+    find /work/.impeccable -type l -delete
+    find /work/.impeccable ! -type f ! -type d -delete
+  fi
+elif [[ "$MODE" == "rw" ]]; then
+  mkdir -p /cache
+else
+  echo "impeccable sandbox-inner: unknown mode $MODE" >&2
+  exit 2
+fi
+
+cd /work
+set +e
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$ENGINE" "$@" &
+  cmdpid=$!
+  wait "$cmdpid"
+  status=$?
+  kill -TERM -- "-$cmdpid" 2>/dev/null || true
+else
+  "$ENGINE" "$@"
+  status=$?
+fi
+set -e
+
+if [[ "$MODE" == "copy" && ( "$status" -eq 0 || "$status" -eq 2 ) && -d /work/.impeccable ]]; then
+  "$VERIFY_PYTHON" "$VERIFY_OUTPUT" /work/.impeccable /out/.impeccable
+fi
+
+exit "$status"

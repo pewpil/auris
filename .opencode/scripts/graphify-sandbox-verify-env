@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Verify the pinned graphifyy installation and its RECORD hashes."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import importlib.metadata as metadata
+import site
+import sys
+from pathlib import Path
+
+EXPECTED_VERSION = "0.9.130"
+ALLOWED_SITE_FILES = {"_virtualenv.pth"}
+
+
+def check_site_packages() -> bool:
+    ok = True
+    for directory in site.getsitepackages():
+        root = Path(directory)
+        if not root.is_dir():
+            continue
+        for name in (".pth", ".py"):
+            for path in root.glob(f"*{name}"):
+                if name == ".pth" and path.name in ALLOWED_SITE_FILES:
+                    continue
+                if name == ".py" and path.name not in ("sitecustomize.py", "usercustomize.py"):
+                    continue
+                print(f"graphify sandbox: unexpected startup file: {path}", file=sys.stderr)
+                ok = False
+    return ok
+
+
+def main() -> int:
+    dist = metadata.distribution("graphifyy")
+    if dist.version != EXPECTED_VERSION:
+        print(
+            f"graphify sandbox: expected graphifyy {EXPECTED_VERSION}, found {dist.version}",
+            file=sys.stderr,
+        )
+        return 1
+
+    for item in dist.files or []:
+        file_hash = item.hash
+        if file_hash is None or file_hash.mode != "sha256":
+            continue
+        path = dist.locate_file(item)
+        if not path.is_file():
+            continue
+        digest = hashlib.sha256(path.read_bytes()).digest()
+        actual = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+        if actual != file_hash.value:
+            print(f"graphify sandbox: modified package file: {item}", file=sys.stderr)
+            return 1
+
+    if not check_site_packages():
+        return 1
+
+    print(f"graphifyy {EXPECTED_VERSION} integrity ok")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
