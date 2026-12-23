@@ -13,10 +13,10 @@ interface ReadoutRow {
 
 /** The eight rows are fixed: this readout is the non-3D equivalent of the stage. */
 const READOUT_ROWS: readonly ReadoutRow[] = [
-  { term: "Board", value: "160 × 55 mm handheld pointer", swatch: "board" },
+  { term: "Board", value: "160 × 55 mm handheld pointer · 166 × 61 mm casing", swatch: "board" },
   { term: "Beam emitter", value: "U3 · VL53L1X (CJMCU-531) · back left", swatch: "tof" },
-  { term: "Beam", value: "Amber cone out the back face (normal)", swatch: "beam" },
-  { term: "Thumb button", value: "SW1 · left of the ESP32; grip below" },
+  { term: "Beam", value: "Amber cone out the back face (normal) · Ø5 mm case hole", swatch: "beam" },
+  { term: "Thumb button", value: "SW1 · left of the ESP32; case plunger and grip below" },
   { term: "Controller", value: "ESP32 DevKit V1 · front right, USB edge" },
   { term: "Sensors", value: "MPU6050 + HMC5883L · front left", swatch: "front" },
   { term: "Passives", value: "C4, R1, R2 top-right above ESP32; C1–C3 near sensors" },
@@ -58,7 +58,8 @@ export function ModelReadout(): JSX.Element {
       </dl>
       <p class={style.readoutNote}>
         Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip,
-        with clear board below for support. Positions can change.
+        with clear board below for support. Two bolted shells (4× M2.5 hex bolts) enclose the board;
+        the ToF beam exits through a Ø5 mm hole in the back shell. Positions can change.
       </p>
     </aside>
   );

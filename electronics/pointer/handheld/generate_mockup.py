@@ -247,6 +247,16 @@ def draw_board(ox: float, oy: float, layout: dict, *, view: str) -> None:
             text_c(ox + cx, oy + cyy, label, 2.5 if main else 2.0, anchor="middle",
                    fill=BLUE if c["side"] == "B" else INK)
 
+    # NPTH mounting holes for the casing hex bolts (H1-H4): open hole with a ring
+    for mh in layout.get("mounting_holes", []):
+        hx, hy = mh["origin"]
+        circle(ox + hx, oy + hy, mh["drill"] / 2 + 0.35, stroke=INK, sw=0.3)
+        circle(ox + hx, oy + hy, mh["drill"] / 2, fill="#fbfbf6", stroke=INK, sw=0.4,
+               ident=f"{view}-mount-{mh['ref']}")
+        left = hx < BOARD_W / 2
+        text_c(ox + hx + (2.6 if left else -2.6), oy + hy, mh["ref"], 2.0,
+               anchor="start" if left else "end", fill=INK)
+
     # ToF aperture: beam exits along the board normal, out of the back face (-z).
     # In this plan view the beam is out of the page, so it is drawn as the
     # standard out-of-page symbol (circle with a dot), not an in-plane cone.
@@ -256,11 +266,9 @@ def draw_board(ox: float, oy: float, layout: dict, *, view: str) -> None:
         circle(ox + ax, oy + ay, 3.2, fill="#ffffff", stroke=BLUE, sw=0.4,
                ident="back-aperture-out-of-page")
         circle(ox + ax, oy + ay, 1.0, fill=BLUE, stroke=BLUE, sw=0.1)
-        text(ox + 2.0, oy + 41.0,
-             f"ToF APERTURE at ({beam['origin'][0]:g}, {beam['origin'][1]:g})", 2.1, fill=BLUE)
-        text(ox + 2.0, oy + 44.4, "beam exits the back-side aperture,", 2.1, fill=BLUE)
-        text(ox + 2.0, oy + 47.8, "normal to the board (out of page)", 2.1, fill=BLUE)
-        text(ox + 2.0, oy + 51.2, "(circle+dot = out of page)", 1.8, fill=BLUE)
+        text(ox + 2.0, oy + 38.0,
+             f"ToF APERTURE at ({beam['origin'][0]:g}, {beam['origin'][1]:g}): beam exits the back side,", 1.9, fill=BLUE)
+        text(ox + 2.0, oy + 41.0, "normal to the board (out of page); circle+dot = aperture", 1.9, fill=BLUE)
 
     # ergonomic dimensions (front view)
     if view == "front":
@@ -375,6 +383,7 @@ def build_svg(layout: dict) -> str:
     gap_mm = layout["ergonomics"]["button_to_esp32_gap"]["value"]
     text(14, 106.8, f"Front: button SW1 is LEFT of the ESP32 ({gap_mm:g} mm gap); thumb reaches left from the grip;", 2.6)
     text(14, 110.4, f"{layout['ergonomics']['bottom_edge_margin']['value']:.1f} mm of clear board below the button for hand support; ESP32 at the grip, USB at +x.", 2.6)
+    text(14, 113.8, "H1-H4: Ø2.8 mm NPTH mounting holes for the M2.5 hex bolts of the two-shell casing (Ø4.4 bosses).", 2.3)
 
     # back view
     bx, by = VIEW_BACK

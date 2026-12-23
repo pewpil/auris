@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type {
   BeamStageGeometry,
+  CasingBox,
+  CasingStageBounds,
   HeightRange,
   PointerComponent,
+  PointerMountingHole,
   PointerSide,
   PointerZone,
   PointerZoneId,
@@ -15,14 +18,19 @@ import {
   POINTER_BOARD,
   POINTER_BOARD_CENTER,
   POINTER_BUTTON_CAP,
+  POINTER_CASING,
+  POINTER_CASING_STAGE_BOUNDS,
   POINTER_COMPONENTS,
   POINTER_COMPONENTS_BY_REF,
   POINTER_ERGONOMICS,
+  POINTER_MOUNTING_HOLES,
   POINTER_TOF_APERTURE,
   POINTER_USB,
   POINTER_ZONES,
+  casingStageBounds,
   pointerBeamStageGeometry,
   pointerComponent,
+  pointerShellStageBounds,
   toStageDirection,
   toStagePoint,
 } from "./pointer-model";
@@ -97,6 +105,112 @@ const LayoutErgonomicsSchema = z.object({
   tof_beam: LayoutBeamSchema,
 });
 
+const LayoutPairSchema = z.tuple([z.number(), z.number()]);
+
+const LayoutMountingHoleSchema = z.object({
+  ref: z.string(),
+  origin: LayoutPairSchema,
+  drill: z.number(),
+  type: z.literal("NPTH"),
+  purpose: z.string(),
+});
+
+const LayoutCasingBoxSchema = z.object({
+  x1: z.number(),
+  y1: z.number(),
+  x2: z.number(),
+  y2: z.number(),
+  z1: z.number(),
+  z2: z.number(),
+});
+
+const LayoutCasingShellSchema = z.object({
+  z1: z.number(),
+  z2: z.number(),
+  cavity_z1: z.number(),
+  cavity_z2: z.number(),
+});
+
+const LayoutTofBeamHoleSchema = z.object({
+  center: LayoutPairSchema,
+  solidcraft_center: LayoutPairSchema,
+  diameter: z.number(),
+  z: LayoutPairSchema,
+  beam_model: z.object({
+    aperture_plane_z: z.number(),
+    aperture_radius: z.number(),
+    half_angle_deg: z.number(),
+    radius_at_wall_inner_face: z.number(),
+    radius_at_wall_outer_face: z.number(),
+  }),
+});
+
+const LayoutUsbOpeningSchema = z.object({
+  shell: z.literal("front"),
+  wall: z.literal("+x"),
+  x: LayoutPairSchema,
+  y: LayoutPairSchema,
+  z: LayoutPairSchema,
+});
+
+const LayoutButtonOpeningSchema = z.object({
+  shell: z.literal("front"),
+  wall: z.string(),
+  center: LayoutPairSchema,
+  diameter: z.number(),
+  z: LayoutPairSchema,
+});
+
+const LayoutButtonPlungerSchema = z.object({
+  center: LayoutPairSchema,
+  diameter: z.number(),
+  z: LayoutPairSchema,
+});
+
+const LayoutBossesSchema = z.object({
+  count: z.number(),
+  refs: z.array(z.string()),
+  diameter: z.number(),
+  through_hole: z.number(),
+  front_z: LayoutPairSchema,
+  back_z: LayoutPairSchema,
+});
+
+const LayoutFastenersSchema = z.object({
+  type: z.literal("hex_bolts"),
+  count: z.number(),
+  bolt: z.object({
+    head_height: z.number(),
+    across_flats: z.number(),
+    across_corners: z.number(),
+    shank_diameter: z.number(),
+    length: z.number(),
+    shank_needed: z.number(),
+    head_face_z: LayoutPairSchema,
+  }),
+  nut: z.object({
+    across_flats: z.number(),
+    height: z.number(),
+    face_z: LayoutPairSchema,
+  }),
+});
+
+const LayoutCasingSchema = z.object({
+  split_plane_z: z.number(),
+  wall_thickness: z.number(),
+  board_edge_clearance: z.number(),
+  inner_cavity: LayoutCasingBoxSchema,
+  outer_shell: LayoutCasingBoxSchema,
+  front_shell: LayoutCasingShellSchema,
+  back_shell: LayoutCasingShellSchema,
+  tof_beam_hole: LayoutTofBeamHoleSchema,
+  usb_opening: LayoutUsbOpeningSchema,
+  button_opening: LayoutButtonOpeningSchema,
+  button_plunger: LayoutButtonPlungerSchema,
+  bosses: LayoutBossesSchema,
+  fasteners: LayoutFastenersSchema,
+});
+
 const HandheldLayoutSchema = z.object({
   schema: z.string(),
   board: LayoutBoardSchema,
@@ -107,6 +221,8 @@ const HandheldLayoutSchema = z.object({
   }),
   ergonomics: LayoutErgonomicsSchema,
   components: z.array(LayoutComponentSchema),
+  mounting_holes: z.array(LayoutMountingHoleSchema),
+  casing: LayoutCasingSchema,
 });
 
 type LayoutRect = z.infer<typeof LayoutRectSchema>;
@@ -115,6 +231,8 @@ type LayoutOffsets = z.infer<typeof LayoutOffsetsSchema>;
 type LayoutComponent = z.infer<typeof LayoutComponentSchema>;
 type LayoutBeam = z.infer<typeof LayoutBeamSchema>;
 type LayoutErgonomics = z.infer<typeof LayoutErgonomicsSchema>;
+type LayoutMountingHole = z.infer<typeof LayoutMountingHoleSchema>;
+type LayoutCasing = z.infer<typeof LayoutCasingSchema>;
 type HandheldLayout = z.infer<typeof HandheldLayoutSchema>;
 
 const parsedLayout: unknown = JSON.parse(readFileSync(LAYOUT_PATH, "utf8"));
@@ -434,6 +552,317 @@ describe("pointer model lockstep with the handheld layout", () => {
   });
 });
 
+describe("pointer casing and mounting-hole lockstep with the handheld layout", () => {
+  it("matches every canonical mounting hole", () => {
+    expect(POINTER_MOUNTING_HOLES.map((hole: PointerMountingHole): string => hole.ref)).toEqual(
+      LAYOUT.mounting_holes.map((hole: LayoutMountingHole): string => hole.ref),
+    );
+    for (const expected of LAYOUT.mounting_holes) {
+      const actual: PointerMountingHole = mountingHoleByRef(expected.ref);
+      expect(actual.origin, `${expected.ref} origin`).toEqual(pointOf(expected.origin));
+      expect(actual.drill, `${expected.ref} drill`).toBe(expected.drill);
+      expect(actual.type, `${expected.ref} type`).toBe(expected.type);
+      expect(actual.bossDiameter, `${expected.ref} boss envelope`).toBe(
+        LAYOUT.casing.bosses.diameter,
+      );
+      expect(expected.purpose.length, `${expected.ref} purpose`).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps every mounting hole inside the board and clear of the others", () => {
+    for (const hole of POINTER_MOUNTING_HOLES) {
+      const radius: number = hole.drill / 2;
+      expect(hole.origin.x, `${hole.ref} x`).toBeGreaterThanOrEqual(radius);
+      expect(hole.origin.x, `${hole.ref} x`).toBeLessThanOrEqual(POINTER_BOARD.width - radius);
+      expect(hole.origin.y, `${hole.ref} y`).toBeGreaterThanOrEqual(radius);
+      expect(hole.origin.y, `${hole.ref} y`).toBeLessThanOrEqual(POINTER_BOARD.height - radius);
+      for (const other of POINTER_MOUNTING_HOLES) {
+        if (other.ref === hole.ref) {
+          continue;
+        }
+        expect(
+          Math.hypot(hole.origin.x - other.origin.x, hole.origin.y - other.origin.y),
+          `${hole.ref}/${other.ref} spacing`,
+        ).toBeGreaterThan(hole.drill);
+      }
+    }
+  });
+
+  it("matches the canonical casing envelope, split plane and wall", () => {
+    const casing: LayoutCasing = LAYOUT.casing;
+    expect(POINTER_CASING.splitPlaneZ).toBe(casing.split_plane_z);
+    expect(POINTER_CASING.wallThickness).toBe(casing.wall_thickness);
+    expect(POINTER_CASING.boardEdgeClearance).toBe(casing.board_edge_clearance);
+    expect(POINTER_CASING.innerCavity).toEqual(boxOf(casing.inner_cavity));
+    expect(POINTER_CASING.outerShell).toEqual(boxOf(casing.outer_shell));
+
+    // The split is the PCB midplane, and both shells meet there.
+    expect(POINTER_CASING.splitPlaneZ).toBe(POINTER_BOARD.thickness / 2);
+    expect(POINTER_CASING.frontShell.z.min).toBe(POINTER_CASING.splitPlaneZ);
+    expect(POINTER_CASING.backShell.z.max).toBe(POINTER_CASING.splitPlaneZ);
+  });
+
+  it("derives the cavity and both shell cavities from the envelope and wall", () => {
+    const outer: CasingBox = POINTER_CASING.outerShell;
+    const wall: number = POINTER_CASING.wallThickness;
+    expect(POINTER_CASING.innerCavity).toEqual({
+      rect: {
+        x1: outer.rect.x1 + wall,
+        y1: outer.rect.y1 + wall,
+        x2: outer.rect.x2 - wall,
+        y2: outer.rect.y2 - wall,
+      },
+      z: { min: outer.z.min + wall, max: outer.z.max - wall },
+    });
+    expect(POINTER_CASING.frontShell.cavityZ).toEqual({
+      min: POINTER_CASING.frontShell.z.min,
+      max: POINTER_CASING.frontShell.z.max - wall,
+    });
+    expect(POINTER_CASING.backShell.cavityZ).toEqual({
+      min: POINTER_CASING.backShell.z.min + wall,
+      max: POINTER_CASING.backShell.z.max,
+    });
+  });
+
+  it("matches the canonical shell z spans and cavities", () => {
+    const casing: LayoutCasing = LAYOUT.casing;
+    expect(POINTER_CASING.frontShell).toEqual({
+      z: rangeOf([casing.front_shell.z1, casing.front_shell.z2]),
+      cavityZ: rangeOf([casing.front_shell.cavity_z1, casing.front_shell.cavity_z2]),
+    });
+    expect(POINTER_CASING.backShell).toEqual({
+      z: rangeOf([casing.back_shell.z1, casing.back_shell.z2]),
+      cavityZ: rangeOf([casing.back_shell.cavity_z1, casing.back_shell.cavity_z2]),
+    });
+  });
+
+  it("matches the canonical ToF beam hole and its beam model", () => {
+    const hole = LAYOUT.casing.tof_beam_hole;
+    expect(POINTER_CASING.tofBeamHole.center).toEqual(pointOf(hole.center));
+    expect(POINTER_CASING.tofBeamHole.solidcraftCenter).toEqual(
+      pointOf(hole.solidcraft_center),
+    );
+    expect(POINTER_CASING.tofBeamHole.diameter).toBe(hole.diameter);
+    expect(POINTER_CASING.tofBeamHole.z).toEqual(rangeOf(hole.z));
+
+    // The hole is centred on the ToF aperture's beam axis, and the beam radius
+    // at both wall faces follows the aperture-cone formula.
+    expect(POINTER_CASING.tofBeamHole.center).toEqual(POINTER_ERGONOMICS.beam.origin);
+    expect(hole.beam_model.half_angle_deg).toBe(POINTER_ERGONOMICS.beam.halfAngleDeg);
+    const tanHalfAngle: number = Math.tan(
+      (hole.beam_model.half_angle_deg * Math.PI) / 180,
+    );
+    const radiusAt = (z: number): number =>
+      hole.beam_model.aperture_radius + (hole.beam_model.aperture_plane_z - z) * tanHalfAngle;
+    expect(hole.beam_model.radius_at_wall_inner_face).toBeCloseTo(
+      radiusAt(POINTER_CASING.tofBeamHole.z.max),
+      3,
+    );
+    expect(hole.beam_model.radius_at_wall_outer_face).toBeCloseTo(
+      radiusAt(POINTER_CASING.tofBeamHole.z.min),
+      3,
+    );
+    // The cone clears the Ø5 hole at its tightest point.
+    expect(hole.beam_model.radius_at_wall_outer_face).toBeLessThan(
+      POINTER_CASING.tofBeamHole.diameter / 2,
+    );
+
+    // SolidCraft frame: X is stage X, Y mirrors the board's downward y.
+    expect(POINTER_CASING.tofBeamHole.solidcraftCenter).toEqual({
+      x: POINTER_CASING.tofBeamHole.center.x - POINTER_BOARD_CENTER.x,
+      y: POINTER_BOARD_CENTER.y - POINTER_CASING.tofBeamHole.center.y,
+    });
+  });
+
+  it("keeps the rendered beam cone inside the back-shell ToF hole", () => {
+    const hole = LAYOUT.casing.tof_beam_hole;
+    const geometry: BeamStageGeometry = pointerBeamStageGeometry();
+    const beam = POINTER_ERGONOMICS.beam;
+
+    // The rendered cone starts on the casing record's aperture plane, with the
+    // record's aperture radius: both records describe the same optical origin.
+    expect(POINTER_TOF_APERTURE.height.min).toBe(hole.beam_model.aperture_plane_z);
+    expect(geometry.start.y).toBe(hole.beam_model.aperture_plane_z);
+    expect(geometry.startRadius).toBe(hole.beam_model.aperture_radius);
+
+    // Cone radius at any stage Y, from the geometry the scene actually renders.
+    // The beam points along -Y, so a lower stage Y is further along the cone.
+    const tanHalfAngle: number =
+      (geometry.endRadius - geometry.startRadius) / beam.length;
+    expect(tanHalfAngle).toBeCloseTo(Math.tan((beam.halfAngleDeg * Math.PI) / 180), 12);
+    const radiusAtStageY = (stageY: number): number =>
+      geometry.startRadius + (geometry.start.y - stageY) * tanHalfAngle;
+
+    // The back wall spans stage Y -12 (outer face) to -10 (inner face); the
+    // cone must clear the Ø5 hole at both, and match the casing record's model.
+    const holeRadius: number = POINTER_CASING.tofBeamHole.diameter / 2;
+    expect(radiusAtStageY(POINTER_CASING.tofBeamHole.z.min)).toBeLessThan(holeRadius);
+    expect(radiusAtStageY(POINTER_CASING.tofBeamHole.z.max)).toBeLessThan(holeRadius);
+    expect(radiusAtStageY(POINTER_CASING.tofBeamHole.z.min)).toBeCloseTo(
+      hole.beam_model.radius_at_wall_outer_face,
+      3,
+    );
+    expect(radiusAtStageY(POINTER_CASING.tofBeamHole.z.max)).toBeCloseTo(
+      hole.beam_model.radius_at_wall_inner_face,
+      3,
+    );
+    // The cone narrows toward the aperture: the outer face is the tightest fit.
+    expect(radiusAtStageY(POINTER_CASING.tofBeamHole.z.max)).toBeLessThan(
+      radiusAtStageY(POINTER_CASING.tofBeamHole.z.min),
+    );
+  });
+
+  it("matches the canonical USB and button openings and the case plunger", () => {
+    const casing: LayoutCasing = LAYOUT.casing;
+    expect(POINTER_CASING.usbOpening).toEqual({
+      shell: casing.usb_opening.shell,
+      wall: casing.usb_opening.wall,
+      x: rangeOf(casing.usb_opening.x),
+      y: rangeOf(casing.usb_opening.y),
+      z: rangeOf(casing.usb_opening.z),
+    });
+    expect(POINTER_CASING.buttonOpening).toEqual({
+      center: pointOf(casing.button_opening.center),
+      diameter: casing.button_opening.diameter,
+      z: rangeOf(casing.button_opening.z),
+    });
+    expect(POINTER_CASING.buttonPlunger).toEqual({
+      center: pointOf(casing.button_plunger.center),
+      diameter: casing.button_plunger.diameter,
+      z: rangeOf(casing.button_plunger.z),
+    });
+
+    // The openings are sized around the parts they pass: the USB opening is the
+    // front +x wall beyond the board edge (the shell reaches the edge), and the
+    // plunger runs from the SW1 cap through the button opening, 2.0 mm proud
+    // of the front shell outer face (its top level with the nut tops).
+    expect(POINTER_CASING.usbOpening.x.min).toBe(POINTER_CASING.innerCavity.rect.x2);
+    expect(POINTER_CASING.usbOpening.x.max).toBe(POINTER_CASING.outerShell.rect.x2);
+    expect(POINTER_CASING.usbOpening.x.min).toBeGreaterThanOrEqual(POINTER_USB.rect.x2);
+    expect(POINTER_CASING.usbOpening.y.min).toBeLessThanOrEqual(POINTER_USB.rect.y1);
+    expect(POINTER_CASING.usbOpening.y.max).toBeGreaterThanOrEqual(POINTER_USB.rect.y2);
+    expect(POINTER_CASING.usbOpening.z.min).toBeLessThanOrEqual(POINTER_USB.height.min);
+    expect(POINTER_CASING.usbOpening.z.max).toBeGreaterThanOrEqual(POINTER_USB.height.max);
+    expect(POINTER_CASING.buttonOpening.center).toEqual(componentByRef("SW1").origin);
+    expect(POINTER_CASING.buttonPlunger.center).toEqual(POINTER_CASING.buttonOpening.center);
+    expect(POINTER_CASING.buttonPlunger.diameter).toBeLessThan(
+      POINTER_CASING.buttonOpening.diameter,
+    );
+    expect(POINTER_CASING.buttonPlunger.z.min).toBe(POINTER_BUTTON_CAP.height.max);
+    expect(POINTER_CASING.buttonOpening.z.max).toBe(POINTER_CASING.frontShell.z.max);
+    // The cap protrudes strictly beyond the shell, 2.0 mm past its outer face.
+    expect(POINTER_CASING.buttonPlunger.z.max).toBe(POINTER_CASING.buttonOpening.z.max + 2.0);
+    expect(POINTER_CASING.buttonPlunger.z.max).toBe(POINTER_CASING.outerShell.z.max + 2.0);
+    expect(POINTER_CASING.buttonPlunger.z.max).toBeGreaterThan(POINTER_CASING.outerShell.z.max);
+    expect(POINTER_CASING.buttonPlunger.z.max).toBe(17.6);
+  });
+
+  it("matches the canonical bosses and ties them to the mounting holes", () => {
+    const bosses = LAYOUT.casing.bosses;
+    expect(POINTER_CASING.bosses).toEqual({
+      count: bosses.count,
+      refs: bosses.refs,
+      diameter: bosses.diameter,
+      throughHole: bosses.through_hole,
+      frontZ: rangeOf(bosses.front_z),
+      backZ: rangeOf(bosses.back_z),
+    });
+    expect(POINTER_CASING.bosses.count).toBe(POINTER_MOUNTING_HOLES.length);
+    expect(POINTER_CASING.bosses.refs).toEqual(
+      POINTER_MOUNTING_HOLES.map((hole: PointerMountingHole): string => hole.ref),
+    );
+    for (const hole of POINTER_MOUNTING_HOLES) {
+      expect(hole.drill, `${hole.ref} through hole`).toBe(POINTER_CASING.bosses.throughHole);
+      expect(hole.bossDiameter, `${hole.ref} boss`).toBe(POINTER_CASING.bosses.diameter);
+    }
+    // Each boss runs from a PCB face to its outer wall.
+    expect(POINTER_CASING.bosses.frontZ.min).toBe(POINTER_BOARD.thickness);
+    expect(POINTER_CASING.bosses.frontZ.max).toBe(POINTER_CASING.outerShell.z.max);
+    expect(POINTER_CASING.bosses.backZ.min).toBe(POINTER_CASING.outerShell.z.min);
+    expect(POINTER_CASING.bosses.backZ.max).toBe(0);
+  });
+
+  it("matches the canonical hex bolts, nuts and their seats", () => {
+    const fasteners = LAYOUT.casing.fasteners;
+    expect(POINTER_CASING.fasteners).toEqual({
+      type: fasteners.type,
+      count: fasteners.count,
+      bolt: {
+        headHeight: fasteners.bolt.head_height,
+        acrossFlats: fasteners.bolt.across_flats,
+        acrossCorners: fasteners.bolt.across_corners,
+        shankDiameter: fasteners.bolt.shank_diameter,
+        length: fasteners.bolt.length,
+        shankNeeded: fasteners.bolt.shank_needed,
+        headFaceZ: rangeOf(fasteners.bolt.head_face_z),
+      },
+      nut: {
+        acrossFlats: fasteners.nut.across_flats,
+        height: fasteners.nut.height,
+        faceZ: rangeOf(fasteners.nut.face_z),
+      },
+    });
+
+    const bolt = POINTER_CASING.fasteners.bolt;
+    const nut = POINTER_CASING.fasteners.nut;
+    expect(POINTER_CASING.fasteners.count).toBe(POINTER_MOUNTING_HOLES.length);
+    // Hex geometry: across corners = 2/sqrt(3) * across flats.
+    expect(bolt.acrossCorners).toBeCloseTo((bolt.acrossFlats * 2) / Math.sqrt(3), 3);
+    expect(nut.acrossFlats).toBe(bolt.acrossFlats);
+    // The shank clears the PCB hole and spans back face -> PCB -> front face -> nut.
+    expect(bolt.shankDiameter).toBeLessThan(POINTER_CASING.bosses.throughHole);
+    expect(bolt.shankNeeded).toBeCloseTo(
+      POINTER_CASING.outerShell.z.max - POINTER_CASING.outerShell.z.min + nut.height,
+      6,
+    );
+    expect(bolt.length).toBeGreaterThan(bolt.shankNeeded);
+    // The head seats on the back outer face; the nut on the front outer face.
+    expect(bolt.headFaceZ.max).toBe(POINTER_CASING.outerShell.z.min);
+    expect(nut.faceZ.min).toBe(POINTER_CASING.outerShell.z.max);
+  });
+
+  it("maps the casing and fastener extents onto the stage frame", () => {
+    const outer: CasingStageBounds = casingStageBounds(POINTER_CASING.outerShell);
+    expect(outer).toEqual({
+      x: { min: -83, max: 83 },
+      y: { min: -12, max: 15.6 },
+      z: { min: -30.5, max: 30.5 },
+    });
+
+    const hardwareY: HeightRange = {
+      min: Math.min(
+        outer.y.min,
+        POINTER_CASING.fasteners.bolt.headFaceZ.min,
+        POINTER_CASING.fasteners.nut.faceZ.min,
+        POINTER_CASING.buttonPlunger.z.min,
+      ),
+      max: Math.max(
+        outer.y.max,
+        POINTER_CASING.fasteners.bolt.headFaceZ.max,
+        POINTER_CASING.fasteners.nut.faceZ.max,
+        POINTER_CASING.buttonPlunger.z.max,
+      ),
+    };
+    expect(POINTER_CASING_STAGE_BOUNDS).toEqual({ x: outer.x, y: hardwareY, z: outer.z });
+    expect(POINTER_CASING_STAGE_BOUNDS).toEqual({
+      x: { min: -83, max: 83 },
+      y: { min: -13.6, max: 17.6 },
+      z: { min: -30.5, max: 30.5 },
+    });
+
+    expect(pointerShellStageBounds("front")).toEqual({
+      x: outer.x,
+      y: POINTER_CASING.frontShell.z,
+      z: outer.z,
+    });
+    expect(pointerShellStageBounds("back")).toEqual({
+      x: outer.x,
+      y: POINTER_CASING.backShell.z,
+      z: outer.z,
+    });
+  });
+});
+
 function expectedZoneIds(): readonly PointerZoneId[] {
   return ["tof", "front", "antenna"];
 }
@@ -486,4 +915,32 @@ function expectRectClose(actual: LayoutRect, expected: LayoutRect, label: string
   expect(actual.y1, `${label} y1`).toBeCloseTo(expected.y1, 9);
   expect(actual.x2, `${label} x2`).toBeCloseTo(expected.x2, 9);
   expect(actual.y2, `${label} y2`).toBeCloseTo(expected.y2, 9);
+}
+
+function mountingHoleByRef(ref: string): PointerMountingHole {
+  const hole: PointerMountingHole | undefined = POINTER_MOUNTING_HOLES.find(
+    (candidate) => candidate.ref === ref,
+  );
+  if (hole === undefined) {
+    throw new Error(`missing pointer mounting hole ${ref}`);
+  }
+  return hole;
+}
+
+/** JSON [min, max] pair as the model's HeightRange. */
+function rangeOf(pair: readonly [number, number]): HeightRange {
+  return { min: pair[0], max: pair[1] };
+}
+
+/** JSON [x, y] point as the model's Point2 shape. */
+function pointOf(pair: readonly [number, number]): { readonly x: number; readonly y: number } {
+  return { x: pair[0], y: pair[1] };
+}
+
+/** JSON x/y/z1/z2 box as the model's CasingBox. */
+function boxOf(box: z.infer<typeof LayoutCasingBoxSchema>): CasingBox {
+  return {
+    rect: { x1: box.x1, y1: box.y1, x2: box.x2, y2: box.y2 },
+    z: { min: box.z1, max: box.z2 },
+  };
 }

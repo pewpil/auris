@@ -175,8 +175,20 @@ source the view switch is demonstrated by swapping three SVG groups in one viewB
 (`--stage-tof`, dashed) and draw **no** beam (the beam is normal to the page in those
 views); Back tilts the board (`rotate(-8 360 146)`) and draws the amber beam cone from the
 back-face aperture along its normal, out of the back face, not sideways along the board.
-The mobile breakpoint hides the illustration's text labels while the descriptions and
-readout retain every name.
+All three views draw the dashed ghost outline of the two-shell casing (166 × 61 mm; a
+`--stage-panel` fill behind the board face, dashed `--stage-muted` outline above the board
+periphery) and the four PCB mounting holes (Ø2.8 mm, `--stage-bg` fill) with hex fasteners
+(4 mm across flats): hex nuts on the front face in Front/Top and hex bolt heads on the back
+face in Back, inside the rotated board group. Front and Top add the front-zone fill/outline,
+the Ø7 mm casing button hole and amber-muted Ø5.5 mm case button cap/plunger around SW1,
+and the USB opening in the +x wall. The Ø5.5 mm cap/plunger protrudes 2.0 mm above the
+front shell outer face (z 8.1..17.6 mm, top level with the hex-nut tops; shown only as the
+concentric ring in plan art); Back adds a dashed casing ring around the Ø5 mm ToF hole and
+no front-shell button/USB opening. The Back ring is an intentional emphasis halo (20 px
+diameter, 6.67 mm, desktop; 10 px on the half-scale mobile art) concentric with the Ø5 mm
+(15 px) back-shell hole; the canonical casing hole and the live Three.js hole tube/rings
+are Ø5 mm (r=7.5 px at 3 px/mm). The mobile breakpoint hides the illustration's text labels
+while the descriptions and readout retain every name.
 
 **Implementation — Three.js scene and controls (from the implementation review).**
 `pointer-model.ts` reads the canonical provisional
@@ -187,9 +199,14 @@ use the same module look), zones, USB connector, thumb cap, ToF aperture and bea
 0.8 NDC margin (FOV 38), refitting on resize; the Back bounds include the beam, while
 Front and Top exclude it because the beam is normal to the page and not drawn. Back is a
 legible back-face view (direction 0.08, −0.86, −0.5; up input 0, 0, 1, effective camera up ≈ 0.046, −0.499, 0.865) with U3 far left
-and the beam cone aligned along the aperture normal. Front-only details (SW1 thumb cap and
-USB shell) hide in Back; front-side components ghost as dashed outlines and the USB shell
-is drawn as dashed through-board edges. The front zone has a
+and the beam cone aligned along the aperture normal. The Ø5.5 mm front case button
+cap/plunger height follows the casing record: it protrudes 2.0 mm above the front shell
+outer face (z 8.1..17.6 mm, top level with the hex-nut tops). Front-only details hide in Back: the
+SW1 thumb cap, USB shell and front-shell casing hardware (USB opening outline, button
+rings/plunger and front hex nuts/bores) show in Front/Top only; front-side components ghost
+as dashed outlines and the USB shell is drawn as dashed through-board edges. The
+two-shell casing outline, ToF hole/rings, back hex bolt heads and mounting holes stay
+visible in all views. The front zone has a
 `--stage-front-zone` fill beneath its dashed outline, and the back ToF zone is filled on
 Back and ghosted on Front/Top. Desktop labels (including `USB` on Front) are an
 `aria-hidden` HTML overlay positioned from projected `--label-x` / `--label-y` and chosen
@@ -204,14 +221,16 @@ behaviors.
 
 **State switching and reflow.** The three states share the stage bar, figure and readout in
 one auto-height column. Measured in the HTML design source: desktop stage 670.1×446.6 (bar
-73px, viewport 336px floor, caption 35.6px), readout 345.9×723.9, main column 1120×973.9
-(page head 106px); Loading and Unavailable keep those desktop sizes because the fallback
-fits inside the 336px floor and the readout column is taller than the stage. On mobile
-(simulated 390 viewport, 308px content in the HTML) the stage viewport hugs its content:
-Ready 365.7px tall and Loading 347.1px stay near the 13rem (208px) floor plus state
-content, while Unavailable grows to 544.2px (FigCraft mobile at 350 wide: Ready 346,
-Loading 346, Unavailable 509) and pushes the footer down. No hidden page-level variant is
-needed because each state lives in the same column.
+73px, viewport 336px floor, caption 35.6px), readout 345.9×847.8, main column
+1120×1097.7 (page head 106px); Loading keeps those desktop sizes, and Unavailable's stage
+grows to 670.1×454.3 as the longer fallback facts wrap past the 336px floor, while the
+readout column (847.8px) stays taller than the stage in every state so the page height is
+unchanged. On mobile (simulated 390 viewport, 308px content in the HTML) the stage
+viewport hugs its content: Ready 365.7px tall and Loading 347.1px stay near the 13rem
+(208px) floor plus state content, while Unavailable grows to 642.2px (FigCraft mobile at
+350 wide: Ready 346, Loading 346, Unavailable 609) and pushes the footer down; readout
+308×954.1. No hidden page-level variant is needed because each state lives in the same
+column.
 
 ## 5. Responsive behaviour
 
@@ -242,7 +261,7 @@ Named breakpoints are defined in `design-system.md` (§ Layout and breakpoints):
   mobile shell follows the scaffold convention (350px content width, 20px gutter); the HTML
   design source simulates a 390px viewport inside a wider browser window, so its `vw`-based
   gutter computes from the outer window and leaves a 308px content width (stage 308×365.7
-  Ready, 347.1 Loading, 544.2 Unavailable). At a real 390px viewport the gutter resolves to
+  Ready, 347.1 Loading, 642.2 Unavailable; readout 308×954.1). At a real 390px viewport the gutter resolves to
   16px and the stage fills the content width; readout spacing was verified at 320px.
 - **Layout width.** Content caps at `--layout-max` (70rem) with `--gutter`
   (`clamp(1rem, 4vw, 2.5rem)`). The design source emulates viewports with container queries
@@ -322,19 +341,19 @@ most likely to change with the real product voice; the rest are functional.
 | Loading body | `The 3D view is starting. The model notes stay available while it loads.` |
 | Unavailable title | `3D view unavailable` |
 | Unavailable body | `This browser couldn't start the interactive model. The essentials of the pointer layout:` |
-| Unavailable facts (five items, in order) | `Board 160 × 55 mm, handheld pointer` · `ToF emitter (U3) on the back side, far left; beam leaves the back face` · `Thumb button SW1 left of the ESP32, clear board below for grip` · `ESP32 DevKit V1 on the front right, USB at the edge` · `Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors` |
+| Unavailable facts (five items, in order) | `Board 160 × 55 mm in a 166 × 61 mm two-shell casing, 4× M2.5 hex bolts` · `ToF emitter (U3) on the back side, far left; beam exits the back shell through a Ø5 mm hole` · `Thumb button SW1 left of the ESP32, clear board below; case plunger through the front shell` · `ESP32 DevKit V1 on the front right, USB at the edge; USB opening in the front shell` · `Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors inside the front shell` |
 | Unavailable action | `Try again` |
 | Readout heading | `Model notes` |
-| Readout — Board | term `Board`; value `160 × 55 mm handheld pointer` (board swatch) |
+| Readout — Board | term `Board`; value `160 × 55 mm handheld pointer · 166 × 61 mm casing` (board swatch) |
 | Readout — Beam emitter | term `Beam emitter`; value `U3 · VL53L1X (CJMCU-531) · back left` (ToF swatch) |
-| Readout — Beam | term `Beam`; value `Amber cone out the back face (normal)` (beam swatch) |
-| Readout — Thumb button | term `Thumb button`; value `SW1 · left of the ESP32; grip below` |
+| Readout — Beam | term `Beam`; value `Amber cone out the back face (normal) · Ø5 mm case hole` (beam swatch) |
+| Readout — Thumb button | term `Thumb button`; value `SW1 · left of the ESP32; case plunger and grip below` |
 | Readout — Controller | term `Controller`; value `ESP32 DevKit V1 · front right, USB edge` |
 | Readout — Sensors | term `Sensors`; value `MPU6050 + HMC5883L · front left` (front swatch) |
 | Readout — Passives | term `Passives`; value `C4, R1, R2 top-right above ESP32; C1–C3 near sensors` |
 | Readout — Zones | term `Zones`; value `Blue: ToF back side · Red: front side` |
-| Readout note | `Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Positions can change.` |
-| Stage SVG title / descriptions | title `Pointer model`; Front/Back/Top descriptions as in the HTML `#frame-pointer` `desc` (`A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. … The layout is provisional.`; Back: "…tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. …"; Top: "…seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. …"). Used as the non-3D equivalent of the stage. |
+| Readout note | `Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Two bolted shells (4× M2.5 hex bolts) enclose the board; the ToF beam exits through a Ø5 mm hole in the back shell. Positions can change.` |
+| Stage SVG title / descriptions | title `Pointer model`; Front/Back/Top descriptions as in the HTML `#frame-pointer` `desc` (`A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. … The layout is provisional.`; Back: "…tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. …"; Top: "…seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. …"). Every Front/Back/Top description and summary ends with `A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.` Used as the non-3D equivalent of the stage. |
 | Illustration labels (desktop; hidden ≤720px) | `160 mm`, `55 mm`, `ESP32`, `ESP32 DevKit V1`, `ESP32 · front`, `USB`, `SW1`, `SW1 · front`, `grip area`, `C4`, `R1`, `R2`, `C1`, `C2`, `C3`, `MPU6050`, `HMC5883L`, `U3 · VL53L1X on back`, `ToF · back side`, `beam out the back face`, `normal to the board`, `Front side` (per-view labels differ; see HTML) |
 | Footer left / right | `Auris dashboard` / `Local network only` |
 
@@ -548,7 +567,7 @@ is a provisional model, not live hardware data.
 
 **Status.** `/pointer` frontend, backend and automated tester items are checked from the
 completed implementation review. Manual screen-reader/axe, 200% text-zoom and physical
-hardware checks remain open (unchecked). The automated run is verified: Vitest 161 passed
+hardware checks remain open (unchecked). The automated run is verified: Vitest 181 passed
 across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
 
 **Frontend**
@@ -691,13 +710,15 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
   the pointer stage and readout stack with a 16px gap; desktop stage/readout columns
   (`1040px` layout: stage `670.1px` + 24px gap + readout `345.9px`); footer moved down by
   taller mobile states; view switches change the SVG group and caption; presets disabled
-  outside Ready; fallback fits inside the desktop viewport floor.
-- Measured geometry (headless Chromium, `measure.mjs`): desktop stage 670.1×446.6 (bar
-  73, viewport 336, caption 35.6), readout 345.9×723.9, main 1120×973.9, page head 106;
-  mobile simulated 390: stage 308×365.7 Ready / 347.1 Loading / 544.2 Unavailable, readout
-  308×873.6, main 388, page head 155.6.
+  outside Ready; the fallback wraps past the desktop viewport floor (stage 454.3px) but the
+  readout column keeps the page height.
+- Measured geometry (headless Chromium, `measure2.mjs`): desktop stage 670.1×446.6
+  Ready/Loading and 670.1×454.3 Unavailable (bar 73, viewport 336 floor, caption 35.6),
+  readout 345.9×847.8, main 1120×1097.7, page head 106; mobile simulated 390: stage
+  308×365.7 Ready / 347.1 Loading / 642.2 Unavailable, readout 308×954.1, main 388
+  (heights 1595.4 / 1576.8 / 1871.8), page head 155.6.
 - **Implementation coverage (recorded from frontend/tester; test suite re-run after the
-  final pointer art fixes):** the live Three.js scene and the Loading/Unavailable/retry
+  final casing changes):** the live Three.js scene and the Loading/Unavailable/retry
   transitions pass. `fitCameraView` fits each view's oriented bounds to a 0.8 NDC margin
   (Back legible, beam along the aperture normal; Front/Top no beam), the front zone has a
   fill, the `USB` label is present on Front, overlay labels are placed by
@@ -708,7 +729,7 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
   stage heading (`Pointer model`, `tabindex="-1"`), a repeated failure moves focus to
   `Try again`, and `webglcontextlost` enters Unavailable. Geometry lockstep with the
   canonical handheld layout and SolidCraft blockout is asserted by unit tests; the
-  automated suites pass (Vitest 161 across 25 files, Playwright E2E 16; typecheck, lint
+  automated suites pass (Vitest 181 across 25 files, Playwright E2E 16; typecheck, lint
   and build pass).
 
 **What was not verified.**
@@ -784,8 +805,8 @@ use when editing components or composing new screens.
 
 | Page | Content | Layers |
 | --- | --- | --- |
-| `Design System` (page 1) | Root frame `Design System` (1280 wide, vertical auto layout, 15,713 tall): type specimens, colour specimens with bound swatches (43, including the 15 stage swatches in `Colour palette`), elevation, space/shape/motion specimens, the pointer stage and readout specimens, and the component gallery with live instances. | 1,988 layers: 521 frames, 220 instances, 568 text, 327 rectangles, 149 vectors, 78 ellipses, 19 sets, 106 components |
-| `Screens` (page 2) | Six route frames: `/login · Desktop 1280`, `/login · Mobile 390` (each 6 state frames), `/ · Desktop 1280`, `/ · Mobile 390` (each 4 state frames), `/pointer · Desktop 1280`, `/pointer · Mobile 390` (each 3 state frames). Default state is first in every route frame; all states are nested inside their route frame. | 1,548 layers: 536 frames, 286 instances, 445 text, 122 vectors, 30 ellipses, 129 rectangles |
+| `Design System` (page 1) | Root frame `Design System` (1280 wide, vertical auto layout, 15,713 tall): type specimens, colour specimens with bound swatches (43, including the 15 stage swatches in `Colour palette`), elevation, space/shape/motion specimens, the pointer stage and readout specimens, and the component gallery with live instances. | 2,088 layers: 521 frames, 220 instances, 568 text, 349 rectangles, 181 vectors, 124 ellipses, 19 sets, 106 components |
+| `Screens` (page 2) | Six route frames: `/login · Desktop 1280`, `/login · Mobile 390` (each 6 state frames), `/ · Desktop 1280`, `/ · Mobile 390` (each 4 state frames), `/pointer · Desktop 1280`, `/pointer · Mobile 390` (each 3 state frames). Default state is first in every route frame; all states are nested inside their route frame. | 1,574 layers: 536 frames, 286 instances, 445 text, 130 vectors, 42 ellipses, 135 rectangles |
 
 No orphaned instances, no hidden layers and no out-of-bounds instances remain (re-checked
 after adding `/pointer`; `node.find orphaned` returned none).
@@ -794,8 +815,8 @@ after adding `/pointer`; `node.find orphaned` returned none).
 
 | Frame | Size / position | State frames (top to bottom) |
 | --- | --- | --- |
-| `/pointer · Desktop 1280` (3509) | 1280×3477 at x3920, y0 | `Ready` 3510 (y0, h1095), `Loading` 3659 (y1191, h1095), `Unavailable` 3746 (y2382, h1095). Each composes `Layout/PointerShell` `Viewport=Desktop` with `Domain/PointerStage` + `Domain/PointerReadout` inserted into its `Content` slot (horizontal: stage 670×446, gap 24, readout 346×731). Desktop state heights match because the readout column is taller than the stage and the Unavailable fallback fits inside the 336px stage viewport. |
-| `/pointer · Mobile 390` (3853) | 390×4708 at x5340, y0 | `Ready` 3854 (y0, h1451), `Loading` 3985 (y1547, h1451), `Unavailable` 4070 (y3094, h1614). Each composes `Layout/PointerShell` `Viewport=Mobile` with `PointerStage` + `PointerReadout` inserted vertically (gap 16, 350 wide): stage 350×346 Ready/Loading, 350×509 Unavailable (taller, so the frame and downstream footer reflow). |
+| `/pointer · Desktop 1280` (3509) | 1280×3852 at x3920, y0 | `Ready` 3510 (y0, h1220), `Loading` 3659 (y1316, h1220), `Unavailable` 3746 (y2632, h1220). Each composes `Layout/PointerShell` `Viewport=Desktop` with `Domain/PointerStage` + `Domain/PointerReadout` inserted into its `Content` slot (horizontal: stage 670×446, gap 24, readout 346×856). Desktop state heights match because the readout column (856px) is taller than the stage; the 670×446 Unavailable stage holds the longer facts with the narrower local fonts (HTML grows that stage to 454.3px). |
+| `/pointer · Mobile 390` (3853) | 390×5183 at x5340, y0 | `Ready` 3854 (y0, h1576), `Loading` 3985 (y1672, h1576), `Unavailable` 4070 (y3344, h1839). Each composes `Layout/PointerShell` `Viewport=Mobile` with `PointerStage` + `PointerReadout` inserted vertically (gap 16, 350 wide): stage 350×346 Ready/Loading, 350×609 Unavailable (taller, so the frame and downstream footer reflow). |
 
 ### 14.2 Variables and styles
 
@@ -803,7 +824,8 @@ after adding `/pointer`; `node.find orphaned` returned none).
   plus 15 `color/stage-*` = 43 colour; 19 type; 12 space; 10 size; 4 radius; 5 duration;
   3 easing; 4 layout; 5 breakpoint; 3 font; 2 elevation). Colour variables are bound to the
   palette swatches (47 palette children: 43 swatches including the 15 stage swatches) and
-  to the pointer sets and route frames (282 bindings in the final pass, including stage
+  to the pointer sets and route frames (including the 126 stage-variable bindings on the
+  casing ghost art, holes, hex fasteners and openings; stage
   preset/preset-group/illustration literals); component layers otherwise carry the resolved
   values from §8. There is no dark mode or second collection.
 - **Text styles:** 13 (`Type/Display`, `Type/Page title`, `Type/Card title`,
@@ -835,10 +857,10 @@ after adding `/pointer`; `node.find orphaned` returned none).
 | `Layout/AppShell` | `Viewport=Desktop, Mobile` × `Auth=Active, Expired` | Header slot, main (title "Test sessions", lede, 1120px desktop / fill mobile, min-height 560 so shorter states pull the footer up), footer slot; named `Content` slot exposed for state content. |
 | `Core/LoginCard` | `Viewport=Desktop, Mobile` × `State=Default, Validation, Pending, AuthError, ServerError, Success` | Header, fields, alert, submit; desktop 400 wide / pad 32 / shadow, mobile 350 wide / pad 24 / no shadow. |
 | `Domain/LoginShell` | `Viewport=Desktop, Mobile` | `/login` page frame: masthead, display headline, lede, dial (desktop only), named `Panel` slot receiving the matching `LoginCard` state. |
-| `Draw/PointerStageArt` | `View=Front, Top, Back` × `Viewport=Desktop, Mobile` | 660×300 desktop and 330×150 mobile vector compositions. Front and Top ghost the back-side ToF zone (`--stage-tof`, dashed) and draw no beam; Back tilts the board (-8°) and draws the amber beam cone along the back-face aperture normal. Mobile variants omit illustration labels. |
+| `Draw/PointerStageArt` | `View=Front, Top, Back` × `Viewport=Desktop, Mobile` | 660×300 desktop and 330×150 mobile vector compositions. All views draw the dashed ghost outline of the 166 × 61 mm two-shell casing (`--stage-panel` fill behind the board face, dashed `--stage-muted` outline above the board periphery), four mounting holes (Ø2.8 mm) with hex fasteners (4 mm across flats): hex nuts on the front face in Front/Top, hex bolt heads on the back face in Back. Front and Top ghost the back-side ToF zone (`--stage-tof`, dashed), carry the front-zone fill/outline, the Ø7 mm button hole with amber-muted Ø5.5 mm case button cap/plunger at SW1 (protruding 2.0 mm above the front shell outer face, z 8.1..17.6 mm, top level with hex-nut tops; plan art shows no height), and the USB opening in the +x wall, and draw no beam; Back tilts the board (-8°), adds a dashed casing-ring halo (20 px Ø) around the Ø5 mm (15 px) ToF hole and draws the amber beam cone along the back-face aperture normal. Mobile variants omit illustration labels. |
 | `Core/StagePreset` | `State=Default, Hover, Active, Focus, Disabled, ActiveDisabled` | 40px high, 4px radius, stage tokens bound to fills, strokes and label; Focus is the 3px `--stage-beam` ring (drawn as an outline/ring), Disabled 0.55 opacity. |
-| `Domain/PointerStage` | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile` | Desktop 670×446; Mobile 350×346 (Ready, Loading) and 350×509 (Unavailable). Ready composes a `Draw/PointerStageArt` instance and four `Core/StagePreset` instances (Front Active, Back/Top/Reset Default). Loading composes spinner, two skeleton bars, status copy and four disabled presets. Unavailable composes the heading, body, five facts and a `Core/Button` Secondary "Try again" instance with disabled presets. |
-| `Domain/PointerReadout` | `Viewport=Desktop, Mobile` | 346×731 desktop (with card shadow) and 350×731 mobile (no shadow); eight rows, four swatches (Board, Beam emitter, Beam, Sensors) and the provisional note. |
+| `Domain/PointerStage` | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile` | Desktop 670×446; Mobile 350×346 (Ready, Loading) and 350×609 (Unavailable, the longer facts wrap). Ready composes a `Draw/PointerStageArt` instance and four `Core/StagePreset` instances (Front Active, Back/Top/Reset Default). Loading composes spinner, two skeleton bars, status copy and four disabled presets. Unavailable composes the heading, body, five facts and a `Core/Button` Secondary "Try again" instance with disabled presets. |
+| `Domain/PointerReadout` | `Viewport=Desktop, Mobile` | 346×856 desktop (with card shadow) and 350×856 mobile (no shadow), taller after the casing copy wraps to two lines and the note grows; eight rows, four swatches (Board, Beam emitter, Beam, Sensors) and the provisional note. |
 | `Layout/PointerShell` | `Viewport=Desktop, Mobile` | Light shell for `/pointer`: `Layout/AppHeader` `Action=Dashboard` instance, main with page head ("Pointer view" + lede) and a named `Content` slot, and `Layout/AppFooter` instance. Slot children are the `Domain/PointerStage` and `Domain/PointerReadout` instances. |
 
 Named slots: `Layout/AppShell` `Content`, `Domain/LoginShell` `Panel`, `Layout/PointerShell`
@@ -878,8 +900,9 @@ sideways beam) remain.
 1. **Fonts.** Local Georgia (serif), Noto Sans (sans) and Liberation Mono (mono) stand in
    for the CSS system stacks, since the file uses local fonts only. Text metrics can differ
    slightly from a given OS; the CSS token stacks in `design-system.md` remain authoritative.
-   The pointer readout height differs slightly from the HTML measurement (731px FigCraft vs
-   723.9px HTML) from line-height rounding.
+   The pointer readout height differs slightly from the HTML measurement (856px FigCraft vs
+   847.8px HTML) from local font metrics and wrapping; the desktop Unavailable stage stays
+   670×446 in FigCraft while the HTML stage grows to 454.3px from the wider wrapped facts.
 2. **Static interaction states.** Hover, focus, active, disabled, loading and success are
    drawn as variants (component sets) or state frames, not live pseudo-classes. Durations
    and easings exist as variables/variables specimens only; the file has no animation,
@@ -937,16 +960,18 @@ sideways beam) remain.
     (bound to `color/text-subtle` on the pointer shell and `/pointer` route frames), and
     `#9747FF` component-set outlines (FigCraft editor UI, not rendered content).
 14. **Static stage art boxes are illustrative approximations.** The HTML SVG and
-    `Draw/PointerStageArt` plan rectangles are hand-placed at the stage scale (3 px/mm) to
-    keep centres, sides and relative positions in lockstep with the canonical layout; they
-    are not mechanically derived from `handheld-layout.json`. Exact geometry and
-    wiring-driven placement live in `electronics/pointer/handheld/handheld-layout.json`
-    and the live Three.js scene (`src/lib/pointer-model.ts`).
+    `Draw/PointerStageArt` plan rectangles (including the two-shell casing ghost, mounting
+    holes, hex nuts/bolt heads, button hole/plunger, USB opening and ToF hole ring) are
+    hand-placed at the stage scale (3 px/mm) to keep centres, sides and relative positions
+    in lockstep with the canonical layout; they are not mechanically derived from
+    `handheld-layout.json`. Exact geometry, wiring-driven placement and the casing record
+    live in `electronics/pointer/handheld/handheld-layout.json` and the live Three.js scene
+    (`src/lib/pointer-model.ts`).
 
 ### 14.6 Verification of the FigCraft file
 
 - Inspected page trees and layer counts with FigCraft before and after saving; file saved
-  clean (`dirty: false`, 277,544 bytes, 110 variables) at the path above.
+  clean (`dirty: false`, 288,013 bytes, 110 variables) at the path above.
 - Rendered and inspected screenshots of every designed state at 1280 and 390, plus the
   component sets (Button, TextField, Alert, EmptyState, SessionGate, AppHeader, AppFooter,
   AppShell, LoginCard, SkeletonList, Dial, Wordmark, Spinner, Icons, PointerStageArt,
@@ -1064,9 +1089,11 @@ uses a two-column grid above 45rem container width (720px) and one column at or 
 stage then readout, 16px gap; stage viewport floor 13rem with 12px padding; illustration
 labels hidden (descriptions/readout carry them); fallback padding 16px; readout 24px
 padding without shadow. At 320px the stage, presets (wrapping) and readout fit the 16px
-gutter with no horizontal scroll. Measured HTML: desktop layout 1040px (stage 670.1×446.6,
-readout 345.9×723.9); FigCraft mobile 350px wide (stage 350×346 Ready/Loading, 350×509
-Unavailable; readout 350×731).
+gutter with no horizontal scroll. Measured HTML: desktop layout 1040px (stage 670.1×446.6
+Ready/Loading, 454.3 Unavailable, readout 345.9×847.8); mobile simulated 390 readout
+308×954.1 with stage 308×365.7 Ready / 347.1 Loading / 642.2 Unavailable. FigCraft mobile
+350px wide: stage 350×346 Ready/Loading, 350×609 Unavailable; readout 350×856; desktop
+readout 346×856; desktop Unavailable stage 670×446.
 
 ### 15.6 Accessibility and copy notes
 
@@ -1091,17 +1118,18 @@ modeled in data/tests only.
 | FigCraft element | Kind | Variants / props | Where used |
 | --- | --- | --- | --- |
 | `Layout/PointerShell` | component set | `Viewport=Desktop, Mobile`; named `Content` slot | 1 instance per `/pointer` state frame (6 route instances) |
-| `Domain/PointerStage` | component set | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile`; 670×446 desktop, 350×346/350×509 mobile | composed inside `PointerShell` Content slots and as specimens; 1 instance per route state |
-| `Domain/PointerReadout` | component set | `Viewport=Desktop, Mobile`; 346×731 / 350×731; 8 rows, 4 swatches, note; desktop shadow only | 1 per route state + specimen |
-| `Draw/PointerStageArt` | component set | `View=Front, Top, Back` × `Viewport=Desktop, Mobile`; 660×300 / 330×150 | Front desktop/mobile composed in `PointerStage` Ready variants and as specimens (2 each); Top and Back variants built with 0 instances (available for view-switch compositions) |
+| `Domain/PointerStage` | component set | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile`; 670×446 desktop, 350×346/350×609 mobile | composed inside `PointerShell` Content slots and as specimens; 1 instance per route state |
+| `Domain/PointerReadout` | component set | `Viewport=Desktop, Mobile`; 346×856 / 350×856; 8 rows, 4 swatches, note; desktop shadow only | 1 per route state + specimen |
+| `Draw/PointerStageArt` | component set | `View=Front, Top, Back` × `Viewport=Desktop, Mobile`; 660×300 / 330×150; all views carry the dashed two-shell casing ghost, 4 mounting holes and hex fasteners (nuts Front/Top, bolts Back), Front/Top the Ø7 mm button hole + Ø5.5 mm case button cap/plunger (2.0 mm proud of the front shell, z 8.1..17.6 mm, level with hex-nut tops; plan art shows no height) and USB opening, Back the Ø5 mm ToF hole ring/halo; 74 casing/mounting layers added this pass | Front desktop/mobile composed in `PointerStage` Ready variants and as specimens (2 each); Top and Back variants built with 0 instances (available for view-switch compositions) |
 | `Core/StagePreset` | component set | `State=Default, Hover, Active, Focus, Disabled, ActiveDisabled` | 4 per `PointerStage` variant (Front active; Back/Top/Reset default; disabled presets in Loading/Unavailable), also in route states: 4 per state × 6 states = 24, plus 24 in the 6 `PointerStage` variants/specimens = 48 total (Default 12, Active 4, Disabled 24, ActiveDisabled 8) |
 | `Layout/AppHeader` | existing set extended | added `Action=Dashboard` × `Descriptor`; home variants gained quiet `Pointer view` action | 1 per route state; `Pointer view` on home frames |
 | `Draw/Icon` | existing set extended | added `Icon=Pointer`, `Icon=ArrowLeft` | header actions |
 | `Core/Button` | existing set reused | Secondary Default for `Try again` in Unavailable; Quiet for header actions | 1 header instance per state; 2 in each Unavailable state (header + Try again) |
 
-Token bindings: 282 field bindings applied across `Draw/PointerStageArt` (16),
-`Core/StagePreset` (12), `Domain/PointerStage`, `Domain/PointerReadout` (64),
-`Layout/PointerShell` (6) and the pointer route frames (stage/readout), plus footer meta
+Token bindings: the pointer component layers and route frames bind their colours to the
+stage/light variables (Draw/PointerStageArt including 126 new bindings for the casing
+ghost, holes, hex fasteners and openings; Core/StagePreset 12; Domain/PointerStage;
+Domain/PointerReadout 64; Layout/PointerShell 6; pointer route frames), plus footer meta
 binding. Variables: 110 (95 light + 15 stage); palette 47 children. Intentional non-token
 literals remain only for `#000000` stage floor shadows, light footer meta, and editor set
 outlines (§14.5).
@@ -1115,7 +1143,7 @@ outlines (§14.5).
   visually; no beam in Front/Top, amber beam out the back face in Back; presets disabled
   in Loading/Unavailable.
 - **Implementation verified (recorded from the frontend/tester review; test suite re-run
-  after the final pointer art fixes):**
+  after the final casing changes):**
   the live Three.js scene renders from the canonical layout with per-view camera fitting
   (`fitCameraView`, FOV 38, 0.8 NDC margin, refit on resize); Loading is the initial stage
   state until the renderer is ready; WebGL/scene failures and `webglcontextlost` render the
@@ -1127,33 +1155,49 @@ outlines (§14.5).
   `electronics/pointer/handheld/handheld-layout.json` and SolidCraft blockout heights;
   unit tests (`PointerStage`, `StagePreset`, `ModelReadout`, `AppHeader`, route tests) and
   E2E (`tests/e2e/pointer.spec.ts`: gated chunk loading, WebGL failure + retry, 390/320
-  reflow) pass: Vitest 161 passed across 25 files, Playwright E2E 16 passed, and
-  typecheck, lint and build pass. The full suite (typecheck, lint, tests and build) was
-  re-run after the final pointer art fixes and passes.
-- **FigCraft verified:** saved clean (`dirty: false`, 277,544 bytes; 110 variables); all
-  six `/pointer` state frames present with correct sizes/positions and nested state frames
-  (desktop heights 1095 each; mobile 1451/1451/1614); slot children in `PointerShell`
-  content; copy checked across 225 text layers / 60 unique strings with no stale phrases
-  (SW1 only left of ESP32; no sideways beam); screenshots of desktop Ready/Unavailable and
-  mobile Ready/Loading/Unavailable; art variants and `StagePreset` states inspected;
-  orphaned instances none. FigCraft was **edited** after the pointer placement changed:
-  `Draw/PointerStageArt` was updated (Top includes the front zone, back aperture Ø5 mm),
-  and the file was saved clean and reopened; the runtime camera/label/retry behaviors
-  remain outside the static FigCraft model.
+  reflow) pass: Vitest 181 passed across 25 files, Playwright E2E 16 passed, and
+  typecheck, lint and build pass. The full suite (typecheck, lint, tests, E2E and browser
+  checks) was re-run after the final casing changes and passes.
+- **FigCraft verified:** saved clean (`dirty: false`, 288,013 bytes; 110 variables; 2,088
+  Design System layers / 1,574 Screens layers) and reopened without repairs; all six
+  `/pointer` state frames present with correct sizes/positions and nested state frames
+  (desktop heights 1220 each; mobile 1576/1576/1839; route frames 1280×3852 and 390×5183);
+  slot children in `PointerShell` content; copy checked across 225 text layers / 60 unique
+  strings with no stale phrases (readout values/note, fallback facts, casing copy; SW1 only
+  left of ESP32; no sideways beam); screenshots of desktop Ready/Unavailable and mobile
+  Unavailable; six art variants and `StagePreset` states inspected; orphaned instances
+  none. FigCraft was **edited** in the casing pass: `Draw/PointerStageArt` gained the
+  two-shell casing ghost outline, four mounting holes, hex nuts (Front/Top) / hex bolt
+  heads (Back), button hole + plunger and USB opening (Front/Top), and the back ToF hole
+  ring (74 new layers; 126 new stage-variable bindings), and the readout/fallback copy was
+  updated; the runtime camera/label/retry behaviors remain outside the static FigCraft
+  model.
 - **Deviations:** FigCraft Back/Top art variants are not composed into route frames (view
   switches are represented in the HTML and by the art variants + caption copy); FigCraft
   mobile shell uses 350px content/20px gutter/32px title vs the HTML's simulated-390
-  `vw`-derived 308px content and 44px title; readout height 731 vs 723.9px from line-height
-  rounding; fonts are local stand-ins for system stacks; stage is static vector art in
-  FigCraft and the HTML design source. DNP R1/R2 are modeled but not visually distinguished
-  in the live stage (no unexplained line-style encoding), and the ESP32 antenna keep-out
-  is modeled in layout data/tests but not visualized.
+  `vw`-derived 308px content and 44px title; readout height 856 vs 847.8px from local font
+  metrics/wrapping and the desktop Unavailable stage stays 670×446 vs HTML 454.3px;
+  fonts are local stand-ins for system stacks; stage is static vector art in FigCraft and
+  the HTML design source. The casing ghost outline, hex fasteners, mounting holes, button
+  hole/plunger, USB opening and ToF hole ring are hand-placed illustrative approximations
+  of the canonical casing (`handheld-layout.json` `casing`/`mounting_holes`), not
+  fabrication geometry; the Back-view dashed casing ring is an emphasis halo (20 px
+  diameter desktop / 10 px mobile, 6.67 mm) around the true Ø5 mm (15 px) back-shell hole,
+  which the live Three.js scene draws with its Ø5 mm hole tube/rings. The live scene
+  view-gates the front-shell casing hardware (USB opening outline, button rings/plunger and
+  front hex nuts/bores) to Front/Top, keeping the shell outline, ToF hole/rings, back hex
+  bolt heads and mounting holes visible in all views, matching the static art. The live
+  scene's Ø5.5 mm case button cap/plunger height follows the casing record: 2.0 mm proud
+  of the front shell outer face (z 8.1..17.6 mm, top level with the hex-nut tops). DNP
+  R1/R2 are modeled but not visually distinguished in the live
+  stage (no unexplained line-style encoding), and the ESP32 antenna keep-out is modeled in
+  layout data/tests but not visualized.
 - **Not verified / open (manual or outside this record pass):** real screen-reader run
   (NVDA/VoiceOver), automated axe audit and 200% text-zoom emulation remain manual/unverified
   (contrast pairs are measured; rem sizing and the 320px reflow were checked); physical
   hardware/electronics measurements and fabrication remain outside this pass (layout is
   `PROVISIONAL - not fabrication`); intermediate breakpoints 480/720/1024 not individually
   screenshot-checked; the live Three.js scene was not rendered in FigCraft (static art).
-  The automated counts are no longer pending: Vitest 161 passed across 25 files,
+  The automated counts are no longer pending: Vitest 181 passed across 25 files,
   Playwright E2E 16 passed, and typecheck, lint and build pass (re-run after the final
-  pointer art fixes).
+  casing changes).

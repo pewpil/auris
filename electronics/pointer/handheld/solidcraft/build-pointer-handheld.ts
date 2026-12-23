@@ -4,6 +4,9 @@
 // Front (KiCad F) = +Z side, back (KiCad B) = -Z side.
 const OX = 80, OY = 27.5, T = 1.6;
 let vol = 0;
+// PCB mounting holes H1..H4 (M2.5 clearance, 2.8 mm NPTH), layout (x,y) -> SolidCraft (x-80, 27.5-y).
+// Same centres the casing bosses/bolts use (electronics/pointer/handheld/solidcraft/build-pointer-casing.ts).
+const H = [[-70, 17.5], [70, 17.5], [-70, -17.5], [77.2, -24.7]]; // layout (10,10) (150,10) (10,45) (157.2,52.2)
 
 const boxS = (feature, body, X0, Y0, Z0, X1, Y1, Z1) => {
   solid.box({ length: X1 - X0, width: Y1 - Y0, height: Z1 - Z0, corner: [X0, Y0, Z0], operation: "new", body_name: body, name: feature });
@@ -16,6 +19,12 @@ const boxL = (feature, body, x1, y1, x2, y2, Z0, Z1) =>
 solid.box({ length: 160, width: 55, height: T, corner: [-80, -27.5, 0], operation: "new", body_name: "PCB", name: "PCB_f" },
   { expect: { bodies: 1, volume_mm3: 160 * 55 * T } });
 vol += 160 * 55 * T;
+
+// --- PCB mounting holes: 4x 2.8 mm NPTH through the board (M2.5 clearance) ---
+H.forEach(([x, y], i) => {
+  solid.cylinder({ diameter: 2.8, height: T + 1.0, base: [x, y, -0.5], operation: "cut", targets: ["PCB"], name: `PCB_Hole_H${i + 1}` });
+  vol -= Math.PI * 1.4 * 1.4 * T;
+});
 
 // --- front side (+Z), all from courtyard boxes in the layout JSON ---
 // Placement reflects the user-adjusted handheld layout (SW1 left of U1, sensor cluster shifted left, ToF group at x=23).

@@ -393,9 +393,10 @@ Layout tokens:
   the 1120px measure; the readout is 346px wide with 24px padding. The stage viewport has
   a content floor (`min-height: clamp(15rem, 34vw, 21rem)`) so Loading and Unavailable do
   not collapse the stage; mobile Unavailable grows past the floor to fit its facts, moving
-  the footer down. On desktop the (constant) 731px readout column is taller than the stage
-  in every state, so the page height stays driven by the readout rather than by a fixed
-  state height.
+  the footer down. On desktop the (constant, ≈848px with the current copy) readout column
+  is taller than the stage in every state, so the page height stays driven by the readout
+  rather than by a fixed state height (the Unavailable stage grows a few pixels as the
+  longer facts wrap past the 336px floor).
 
 ## Component rules
 
@@ -525,19 +526,43 @@ Each rule names the implementation component and the shape of its CSS Module.
   view description) filling the viewport. In the HTML and FigCraft design source Ready
   shows the static provisional illustration (`viewBox="0 0 660 300"`, max-width 46rem)
   with Front, Back and Top groups: Front and Top ghost the back-side ToF zone
-  (`--stage-tof`, dashed) and draw no beam; Back tilts the board (-8°) and draws the amber
-  beam cone perpendicular to the back face along the aperture normal, not sideways along
-  the board. The static illustration is the design reference, not the production geometry.
+  (`--stage-tof`, dashed), carry the front-zone fill/outline, and draw no beam; Back tilts
+  the board (-8°) and draws the amber beam cone perpendicular to the back face along the
+  aperture normal, not sideways along the board. All three views draw the dashed ghost
+  outline of the two-shell casing (166 × 61 mm outer shell, 498 × 183 px at 3 px/mm; a
+  `--stage-panel` fill behind the board face, dashed `--stage-muted` outline above the
+  board periphery), the four PCB mounting holes (Ø2.8 mm, `--stage-bg` with `--stage-muted`
+  stroke) and hex fasteners across flats 4 mm (`--stage-board-edge` with `--stage-muted`
+  stroke): hex nuts on the front face in Front/Top and hex bolt heads on the back face in
+  Back (rotated with the board). Front and Top add the Ø7 mm casing button hole and
+  amber-muted Ø5.5 mm case button cap/plunger around SW1, and the USB opening slot in the
+  +x wall (x 161–163 mm, y 31–39 mm). The Ø5.5 mm cap/plunger protrudes 2.0 mm above the
+  front shell outer face (z 8.1..17.6 mm, top level with the hex-nut tops; plan art shows
+  it only as the concentric ring, no height); Back adds a dashed casing ring around the
+  Ø5 mm ToF hole and no front-shell button or USB opening. The Back-view ring is an intentional emphasis halo
+  (20 px diameter, 6.67 mm, desktop; 10 px on the half-scale mobile art) concentric with
+  the Ø5 mm (15 px at 3 px/mm) back-shell hole for legibility; the canonical casing hole
+  and the live Three.js hole tube/rings are Ø5 mm (r=7.5 px at 3 px/mm). The static
+  illustration is the design reference, not the production geometry.
 - **Views and camera (Three.js).** Geometry comes from `src/lib/pointer-model.ts`, which
   reads the canonical provisional `electronics/pointer/handheld/handheld-layout.json`
   (wiring-driven placement; blockout heights from
   `electronics/pointer/handheld/solidcraft/`). The scene draws the board slab and edge,
   every fitted component block in `--stage-module` with edge lines (including DNP R1/R2
   with the same look), the SW1 thumb cap and U3 aperture cylinders, the USB connector block
-  at the +X edge, zones and, in Back only, the amber beam cone and rings oriented along the
-  beam direction. Front-only details (the SW1 thumb cap and USB connector shell) hide in
-  Back; the USB shell is drawn there as dashed through-board ghost edges, while front-side
-  components (including DNP R1/R2) ghost as dashed outlines. Each view has its own camera
+  at the +X edge, the two-shell casing ghost (166 × 61 mm outer shell, split at the PCB
+  midplane z = 0.8 mm) with its four mounting holes, hex nuts on the front / hex bolt
+  heads on the back, the front button opening and case button cap/plunger, the USB opening
+  and the back ToF hole ring, zones and, in Back only, the amber beam cone and rings
+  oriented along the beam direction. The Ø5.5 mm case button cap/plunger follows the casing
+  record, protruding 2.0 mm above the front shell outer face (z 8.1..17.6 mm, top level
+  with the hex-nut tops). Front-only details hide in Back: the SW1 thumb cap, the USB
+  connector shell and the front-shell casing hardware (USB opening outline, button
+  rings/plunger and front hex nuts/bores) are visible in Front and Top only; the USB shell
+  is drawn in Back as dashed through-board ghost edges, while front-side components
+  (including DNP R1/R2) ghost as dashed outlines. The two-shell casing outline, the ToF
+  hole/rings, the back hex bolt heads and the four mounting holes remain visible in all
+  views (Back included). Each view has its own camera
   orientation: Front raised from +Z; Back a legible back-face view from below and behind
   with a slight tilt (direction 0.08, −0.86, −0.5; +X stays screen-right so U3 stays far
   left and the beam points up-screen along its normal); Top looking straight down.
@@ -549,7 +574,9 @@ Each rule names the implementation component and the shape of its CSS Module.
 - **Zones, DNP and keep-out.** The front zone is filled with `--stage-front-zone` beneath
   its dashed `--stage-front` outline; the back ToF zone is filled with `--stage-tof-zone`
   on the Back face and ghosted dashed in `--stage-tof` on Front/Top; Back ghosts front-side
-  parts dashed. DNP R1/R2 exist in the model data and geometry but have no special visual
+  parts dashed. The casing ghost and its hardware marks (mounting holes, hex nuts/bolt
+  heads, button hole and plunger, USB opening, back ToF hole ring) are illustrative
+  silhouette marks, not PCB copper. DNP R1/R2 exist in the model data and geometry but have no special visual
   style (same module material/edge as other parts; no unexplained line-style encoding).
   The ESP32 antenna keep-out is modeled in the layout data and tests but is not drawn in
   the stage.
@@ -586,8 +613,8 @@ Each rule names the implementation component and the shape of its CSS Module.
   to Unavailable.
 - Loading and unavailable content is content-sized inside the viewport floor; when the
   fallback facts exceed the floor on mobile the stage grows and the footer follows. On
-  desktop the readout column (731px) is taller than the stage in every state, so the page
-  height tracks the readout rather than a fixed state height.
+  desktop the readout column (≈848px with the current copy) is taller than the stage in
+  every state, so the page height tracks the readout rather than a fixed state height.
 - Copy strings are listed verbatim in `handoff.md`; do not substitute generic state copy.
 
 ### StagePreset (`StagePreset.tsx` / `StagePreset.module.css`)
@@ -927,9 +954,14 @@ variables, styles and vectors only; token tables, states and handoff notes stay 
   `Layout/AppFooter` (2), `Layout/AppShell` (4), and the pointer sets:
   - `Draw/PointerStageArt` (6): `View=Front, Top, Back` × `Viewport=Desktop, Mobile`;
     660×300 desktop and 330×150 mobile vector compositions. Front and Top ghost the
-    back-side ToF zone and carry the front-zone fill and outline; Back tilts the board and
-    draws the amber cone perpendicular to the back face. Mobile variants omit illustration
-    labels, matching the HTML mobile rule.
+    back-side ToF zone and carry the front-zone fill and outline; all views carry the
+    dashed two-shell casing ghost outline, four mounting holes and hex fasteners (nuts on
+    Front/Top, bolt heads on Back; 74 casing/mounting layers added in the casing pass),
+    Front/Top the Ø7 mm button hole + Ø5.5 mm case button cap/plunger (2.0 mm proud of the
+    front shell, z 8.1..17.6 mm, level with hex-nut tops; plan art shows no height) and USB
+    opening, and Back a casing ring/halo around the Ø5 mm ToF hole; Back tilts the board and draws the amber cone
+    perpendicular to the back face. Mobile variants omit illustration labels, matching the
+    HTML mobile rule.
   - `Core/StagePreset` (6): `State=Default, Hover, Active, Focus, Disabled,
     ActiveDisabled`; 40px high, 4px radius, stage tokens bound to fills, strokes and label.
   - `Domain/PointerStage` (6): `State=Ready, Loading, Unavailable` ×
@@ -937,10 +969,10 @@ variables, styles and vectors only; token tables, states and handoff notes stay 
     and four `Core/StagePreset` instances (Front active); Loading composes spinner,
     skeleton bars and disabled presets; Unavailable composes fallback facts and a
     `Core/Button` secondary `Try again` instance with disabled presets. Sizes:
-    670×446 desktop; 350×346 mobile Ready/Loading; 350×509 mobile Unavailable.
-  - `Domain/PointerReadout` (2): `Viewport=Desktop, Mobile`; 346×731 desktop and 350×731
-    mobile, both with the eight rows, four swatches and note; desktop only has the card
-    shadow.
+    670×446 desktop; 350×346 mobile Ready/Loading; 350×609 mobile Unavailable.
+  - `Domain/PointerReadout` (2): `Viewport=Desktop, Mobile`; 346×856 desktop and 350×856
+    mobile (taller after the casing copy wraps and the note grows), both with the eight
+    rows, four swatches and note; desktop only has the card shadow.
   - `Layout/PointerShell` (2): `Viewport=Desktop, Mobile`; AppHeader `Action=Dashboard`
     instance, main with page head and named `Content` slot, and AppFooter instance.
   Named slots: `Layout/AppShell` `Content`, `Domain/LoginShell` `Panel`,
@@ -971,7 +1003,8 @@ variables, styles and vectors only; token tables, states and handoff notes stay 
   and 32px/36px page title from the scaffold's mobile shell convention; the HTML design
   source simulated inside a wider browser window derives gutter and title size from the
   outer window, and at a real 390px viewport uses a 16px gutter and 32px title. Readout
-  heights differ by a few pixels (731px FigCraft vs 723.9px HTML) from local font metrics.
+  heights differ by a few pixels (856px FigCraft vs 847.8px HTML) from local font metrics
+  and wrapping.
 - The empty-state dial instances are scaled from 120px to 64px (Row) and 48px (Stacked);
   strokes scale with the vector as they do in the HTML SVG.
 - The live stage's per-view camera fitting, projected HTML label overlay, data-only DNP and

@@ -28,6 +28,9 @@ import { Spinner } from "./Spinner";
 import { StagePreset } from "./StagePreset";
 import type {
   BeamStageGeometry,
+  CasingStageBounds,
+  CasingTofBeamHole,
+  CasingUsbOpening,
   HeightRange,
   PointerComponent,
   PointerView,
@@ -38,13 +41,17 @@ import type {
 import {
   POINTER_BOARD,
   POINTER_BUTTON_CAP,
+  POINTER_CASING,
+  POINTER_CASING_STAGE_BOUNDS,
   POINTER_COMPONENTS,
   POINTER_COMPONENTS_BY_REF,
   POINTER_ERGONOMICS,
+  POINTER_MOUNTING_HOLES,
   POINTER_TOF_APERTURE,
   POINTER_USB,
   POINTER_ZONES,
   pointerBeamStageGeometry,
+  pointerShellStageBounds,
   toStagePoint,
 } from "../lib/pointer-model";
 import style from "../styles/components/PointerStage.module.css";
@@ -72,21 +79,21 @@ const VIEW_LABEL: Record<PointerView, string> = {
 /** The stage's accessible description per view, equivalent to the design SVG desc. */
 const VIEW_DESCRIPTION: Record<PointerView, string> = {
   front:
-    "A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.",
+    "A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
   back:
-    "The same handheld pointer board tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. The ESP32, SW1, passives and sensor breakouts on the front side are dashed. The layout is provisional.",
+    "The same handheld pointer board tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. The ESP32, SW1, passives and sensor breakouts on the front side are dashed. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
   top:
-    "The handheld pointer board seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.",
+    "The handheld pointer board seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
 };
 
 /** Short figure summary, kept beside the readout as the non-3D equivalent. */
 const VIEW_SUMMARY: Record<PointerView, string> = {
   front:
-    "Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.",
+    "Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
   back:
-    "Handheld pointer model on a dark stage, shown from the back at a slight tilt. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face. Its amber beam cone projects perpendicularly out of the back face, along the aperture normal. The front-side parts, including SW1 left of the ESP32, passives C4, R1 and R2 in the top-right strip, and the HMC5883L and MPU6050 breakouts with decoupling caps C1 to C3, are dashed because they are on the other side. This is a provisional layout, not live hardware data.",
+    "Handheld pointer model on a dark stage, shown from the back at a slight tilt. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face. Its amber beam cone projects perpendicularly out of the back face, along the aperture normal. The front-side parts, including SW1 left of the ESP32, passives C4, R1 and R2 in the top-right strip, and the HMC5883L and MPU6050 breakouts with decoupling caps C1 to C3, are dashed because they are on the other side. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
   top:
-    "Handheld pointer model on a dark stage, shown in plan. The time-of-flight emitter U3 sits on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.",
+    "Handheld pointer model on a dark stage, shown in plan. The time-of-flight emitter U3 sits on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.",
 };
 
 type LabelTone = "default" | "tof" | "front" | "beam";
@@ -145,6 +152,8 @@ interface ViewOrientation {
 interface StagePalette {
   readonly board: string;
   readonly boardEdge: string;
+  readonly background: string;
+  readonly panel: string;
   readonly module: string;
   readonly border: string;
   readonly line: string;
@@ -235,10 +244,21 @@ function pushBeamPoints(points: StagePoint[], beam: BeamStageGeometry): void {
   }
 }
 
+function pushStageBoundsPoints(points: StagePoint[], bounds: CasingStageBounds): void {
+  for (const x of [bounds.x.min, bounds.x.max]) {
+    for (const y of [bounds.y.min, bounds.y.max]) {
+      for (const z of [bounds.z.min, bounds.z.max]) {
+        points.push({ x, y, z });
+      }
+    }
+  }
+}
+
 /** World-space bounds used to fit each camera view with a clear margin. */
 function modelBoundsPoints(includeBeam: boolean): readonly StagePoint[] {
   const points: StagePoint[] = [];
   pushBoxPoints(points, POINTER_BOARD.outline, { min: 0, max: POINTER_BOARD.thickness });
+  pushStageBoundsPoints(points, POINTER_CASING_STAGE_BOUNDS);
   for (const component of POINTER_COMPONENTS) {
     pushBoxPoints(points, component.courtyard, component.height);
   }
@@ -440,6 +460,8 @@ function readPalette(): StagePalette {
   return {
     board: token("--stage-board"),
     boardEdge: token("--stage-board-edge"),
+    background: token("--stage-bg"),
+    panel: token("--stage-panel"),
     module: token("--stage-module"),
     border: token("--stage-border"),
     line: token("--stage-line"),
@@ -844,6 +866,276 @@ function createPointerScene(
     modelGroup.add(usbGhostEdges);
     frontOnlyGhosts.push(usbGhostEdges);
 
+    // Casing: the canonical provisional two-shell enclosure in ghost lines and
+    // a very transparent fill, so the board and components stay readable.
+    const casingGroup: Group = new three.Group();
+    scene.add(casingGroup);
+    // Front-shell hardware (USB opening, button rings/plunger, front hex nuts)
+    // is hidden in Back view, where the design shows only the shell outline,
+    // the back-shell ToF hole and the back bolt heads.
+    const frontCasingGroup: Group = new three.Group();
+    casingGroup.add(frontCasingGroup);
+
+    const casingFillMaterial: MeshBasicMaterial = new three.MeshBasicMaterial({
+      color: new three.Color(palette.panel),
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: three.DoubleSide,
+    });
+    materials.push(casingFillMaterial);
+    const casingEdgeMaterial: LineDashedMaterial = new three.LineDashedMaterial({
+      color: new three.Color(palette.muted),
+      dashSize: 3,
+      gapSize: 2.4,
+      transparent: true,
+      opacity: 0.45,
+    });
+    materials.push(casingEdgeMaterial);
+    const casingOutlineMaterial: LineBasicMaterial = new three.LineBasicMaterial({
+      color: new three.Color(palette.muted),
+      transparent: true,
+      opacity: 0.8,
+    });
+    materials.push(casingOutlineMaterial);
+
+    /** A stage-frame box with a translucent fill and dashed outline edges. */
+    function addStageBox(bounds: CasingStageBounds): Mesh {
+      const geometry: BoxGeometry = new three.BoxGeometry(
+        bounds.x.max - bounds.x.min,
+        bounds.y.max - bounds.y.min,
+        bounds.z.max - bounds.z.min,
+      );
+      geometries.push(geometry);
+      const mesh: Mesh = new three.Mesh(geometry, casingFillMaterial);
+      mesh.position.set(
+        (bounds.x.min + bounds.x.max) / 2,
+        (bounds.y.min + bounds.y.max) / 2,
+        (bounds.z.min + bounds.z.max) / 2,
+      );
+      const edgeGeometry: EdgesGeometry = new three.EdgesGeometry(geometry);
+      geometries.push(edgeGeometry);
+      const edges: LineSegments = new three.LineSegments(edgeGeometry, casingEdgeMaterial);
+      edges.computeLineDistances();
+      mesh.add(edges);
+      casingGroup.add(mesh);
+      return mesh;
+    }
+
+    /** A flat ring outline in the stage X-Z plane at the ring's own Y. */
+    function addRing(
+      center: StagePoint,
+      radius: number,
+      material: Material,
+      segments: number,
+      parent: Group,
+    ): Line {
+      const ringPoints: Vector3[] = [];
+      for (let step: number = 0; step <= segments; step += 1) {
+        const angle: number = (step / segments) * Math.PI * 2;
+        ringPoints.push(
+          new three.Vector3(
+            center.x + Math.cos(angle) * radius,
+            center.y,
+            center.z + Math.sin(angle) * radius,
+          ),
+        );
+      }
+      const geometry: BufferGeometry = new three.BufferGeometry().setFromPoints(ringPoints);
+      geometries.push(geometry);
+      const ring: Line = new three.Line(geometry, material);
+      parent.add(ring);
+      return ring;
+    }
+
+    // Two shell envelopes meeting at the PCB midplane (split at stage Y = 0.8).
+    addStageBox(pointerShellStageBounds("front"));
+    addStageBox(pointerShellStageBounds("back"));
+
+    // ToF beam hole through the back wall: an open Ø5 tube and its two rings.
+    const tofHole: CasingTofBeamHole = POINTER_CASING.tofBeamHole;
+    const tofHoleRadius: number = tofHole.diameter / 2;
+    const tofHoleMaterial: MeshBasicMaterial = new three.MeshBasicMaterial({
+      color: new three.Color(palette.tof),
+      transparent: true,
+      opacity: 0.4,
+      side: three.DoubleSide,
+      depthWrite: false,
+    });
+    materials.push(tofHoleMaterial);
+    const tofHoleGeometry: CylinderGeometry = new three.CylinderGeometry(
+      tofHoleRadius,
+      tofHoleRadius,
+      tofHole.z.max - tofHole.z.min,
+      32,
+      1,
+      true,
+    );
+    geometries.push(tofHoleGeometry);
+    const tofHoleTube: Mesh = new three.Mesh(tofHoleGeometry, tofHoleMaterial);
+    const tofHoleCenter: StagePoint = toStagePoint(
+      tofHole.center.x,
+      tofHole.center.y,
+      (tofHole.z.min + tofHole.z.max) / 2,
+    );
+    tofHoleTube.position.set(tofHoleCenter.x, tofHoleCenter.y, tofHoleCenter.z);
+    casingGroup.add(tofHoleTube);
+
+    const tofRingMaterial: LineBasicMaterial = new three.LineBasicMaterial({
+      color: new three.Color(palette.tof),
+      transparent: true,
+      opacity: 0.9,
+    });
+    materials.push(tofRingMaterial);
+    addRing(
+      toStagePoint(tofHole.center.x, tofHole.center.y, tofHole.z.min),
+      tofHoleRadius,
+      tofRingMaterial,
+      48,
+      casingGroup,
+    );
+    addRing(
+      toStagePoint(tofHole.center.x, tofHole.center.y, tofHole.z.max),
+      tofHoleRadius,
+      tofRingMaterial,
+      48,
+      casingGroup,
+    );
+
+    // Button hole rings on both faces of the front wall, and the case plunger
+    // that passes through the hole from the SW1 cap to the thumb.
+    const buttonRadius: number = POINTER_CASING.buttonOpening.diameter / 2;
+    addRing(
+      toStagePoint(
+        POINTER_CASING.buttonOpening.center.x,
+        POINTER_CASING.buttonOpening.center.y,
+        POINTER_CASING.buttonOpening.z.min,
+      ),
+      buttonRadius,
+      casingOutlineMaterial,
+      40,
+      frontCasingGroup,
+    );
+    addRing(
+      toStagePoint(
+        POINTER_CASING.buttonOpening.center.x,
+        POINTER_CASING.buttonOpening.center.y,
+        POINTER_CASING.buttonOpening.z.max,
+      ),
+      buttonRadius,
+      casingOutlineMaterial,
+      40,
+      frontCasingGroup,
+    );
+
+    const plungerGeometry: CylinderGeometry = new three.CylinderGeometry(
+      POINTER_CASING.buttonPlunger.diameter / 2,
+      POINTER_CASING.buttonPlunger.diameter / 2,
+      POINTER_CASING.buttonPlunger.z.max - POINTER_CASING.buttonPlunger.z.min,
+      28,
+    );
+    geometries.push(plungerGeometry);
+    const plungerMaterial: MeshStandardMaterial = new three.MeshStandardMaterial({
+      color: new three.Color(palette.muted),
+      roughness: 0.5,
+      metalness: 0.25,
+    });
+    materials.push(plungerMaterial);
+    const plunger: Mesh = new three.Mesh(plungerGeometry, plungerMaterial);
+    const plungerCenter: StagePoint = toStagePoint(
+      POINTER_CASING.buttonPlunger.center.x,
+      POINTER_CASING.buttonPlunger.center.y,
+      (POINTER_CASING.buttonPlunger.z.min + POINTER_CASING.buttonPlunger.z.max) / 2,
+    );
+    plunger.position.set(plungerCenter.x, plungerCenter.y, plungerCenter.z);
+    frontCasingGroup.add(plunger);
+
+    // USB opening in the front shell's +x wall, drawn on its outer face.
+    const usbOpening: CasingUsbOpening = POINTER_CASING.usbOpening;
+    const usbOpeningCorners: readonly StagePoint[] = [
+      toStagePoint(usbOpening.x.max, usbOpening.y.min, usbOpening.z.min),
+      toStagePoint(usbOpening.x.max, usbOpening.y.max, usbOpening.z.min),
+      toStagePoint(usbOpening.x.max, usbOpening.y.max, usbOpening.z.max),
+      toStagePoint(usbOpening.x.max, usbOpening.y.min, usbOpening.z.max),
+      toStagePoint(usbOpening.x.max, usbOpening.y.min, usbOpening.z.min),
+    ];
+    const usbOpeningGeometry: BufferGeometry = new three.BufferGeometry().setFromPoints(
+      usbOpeningCorners.map((corner: StagePoint): Vector3 => toVector(three, corner)),
+    );
+    geometries.push(usbOpeningGeometry);
+    frontCasingGroup.add(new three.Line(usbOpeningGeometry, casingOutlineMaterial));
+
+    // PCB mounting holes, hex bolt heads (back) and hex nuts with a bore
+    // (front) at the canonical H1-H4 centres.
+    const holeMaterial: MeshBasicMaterial = new three.MeshBasicMaterial({
+      color: new three.Color(palette.background),
+    });
+    materials.push(holeMaterial);
+    const fastenerMaterial: MeshStandardMaterial = new three.MeshStandardMaterial({
+      color: new three.Color(palette.boardEdge),
+      roughness: 0.45,
+      metalness: 0.6,
+    });
+    materials.push(fastenerMaterial);
+
+    // A regular hexagon's circumradius from its across-flats width (af = r*√3).
+    const hexCircumradius: number = POINTER_CASING.fasteners.bolt.acrossFlats / Math.sqrt(3);
+    const nutBoreRadius: number = POINTER_CASING.fasteners.bolt.shankDiameter / 2 + 0.05;
+    const holeGeometry: CylinderGeometry = new three.CylinderGeometry(
+      POINTER_CASING.bosses.throughHole / 2,
+      POINTER_CASING.bosses.throughHole / 2,
+      POINTER_BOARD.thickness + 0.04,
+      24,
+    );
+    geometries.push(holeGeometry);
+    const boltHeadGeometry: CylinderGeometry = new three.CylinderGeometry(
+      hexCircumradius,
+      hexCircumradius,
+      POINTER_CASING.fasteners.bolt.headHeight,
+      6,
+    );
+    geometries.push(boltHeadGeometry);
+    const nutGeometry: CylinderGeometry = new three.CylinderGeometry(
+      hexCircumradius,
+      hexCircumradius,
+      POINTER_CASING.fasteners.nut.height,
+      6,
+    );
+    geometries.push(nutGeometry);
+    const nutBoreGeometry: CylinderGeometry = new three.CylinderGeometry(
+      nutBoreRadius,
+      nutBoreRadius,
+      POINTER_CASING.fasteners.nut.height + 0.08,
+      20,
+    );
+    geometries.push(nutBoreGeometry);
+
+    const boltHeadY: number =
+      (POINTER_CASING.fasteners.bolt.headFaceZ.min + POINTER_CASING.fasteners.bolt.headFaceZ.max) / 2;
+    const nutY: number =
+      (POINTER_CASING.fasteners.nut.faceZ.min + POINTER_CASING.fasteners.nut.faceZ.max) / 2;
+
+    for (const hole of POINTER_MOUNTING_HOLES) {
+      const center: StagePoint = toStagePoint(hole.origin.x, hole.origin.y, 0);
+
+      // Dark plug through the board thickness reads as an open hole on both sides.
+      const holeMesh: Mesh = new three.Mesh(holeGeometry, holeMaterial);
+      holeMesh.position.set(center.x, POINTER_BOARD.thickness / 2, center.z);
+      casingGroup.add(holeMesh);
+
+      const boltHead: Mesh = new three.Mesh(boltHeadGeometry, fastenerMaterial);
+      boltHead.position.set(center.x, boltHeadY, center.z);
+      casingGroup.add(boltHead);
+
+      const nut: Mesh = new three.Mesh(nutGeometry, fastenerMaterial);
+      nut.position.set(center.x, nutY, center.z);
+      frontCasingGroup.add(nut);
+
+      const nutBore: Mesh = new three.Mesh(nutBoreGeometry, holeMaterial);
+      nutBore.position.set(center.x, nutY, center.z);
+      frontCasingGroup.add(nutBore);
+    }
+
     // Zones: the front zone (red fill + dashed edge) and the back-side ToF ghost
     // ride on the front face; the real ToF zone fill/dash sits behind the board.
     const frontZone: Group = new three.Group();
@@ -984,6 +1276,9 @@ function createPointerScene(
       for (const ghost of frontOnlyGhosts) {
         ghost.visible = isBack;
       }
+      // Front-shell casing hardware is omitted from Back view; the shell
+      // envelope, split, ToF hole and back bolt heads stay visible.
+      frontCasingGroup.visible = !isBack;
       frontZone.visible = !isBack;
       tofGhost.visible = !isBack;
       tofBack.visible = isBack;
@@ -1324,11 +1619,20 @@ export function PointerStage(props: PointerStageProps): JSX.Element {
                 layout:
               </p>
               <ul id={style.fallbackFacts}>
-                <li>Board 160 × 55 mm, handheld pointer</li>
-                <li>ToF emitter (U3) on the back side, far left; beam leaves the back face</li>
-                <li>Thumb button SW1 left of the ESP32, clear board below for grip</li>
-                <li>ESP32 DevKit V1 on the front right, USB at the edge</li>
-                <li>Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors</li>
+                <li>Board 160 × 55 mm in a 166 × 61 mm two-shell casing, 4× M2.5 hex bolts</li>
+                <li>
+                  ToF emitter (U3) on the back side, far left; beam exits the back shell through a Ø5
+                  mm hole
+                </li>
+                <li>
+                  Thumb button SW1 left of the ESP32, clear board below; case plunger through the
+                  front shell
+                </li>
+                <li>ESP32 DevKit V1 on the front right, USB at the edge; USB opening in the front shell</li>
+                <li>
+                  Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors inside the
+                  front shell
+                </li>
               </ul>
               <Button
                 variant="secondary"

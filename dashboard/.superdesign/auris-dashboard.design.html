@@ -1875,7 +1875,7 @@ svg { display: block; }
                     <div class="stage-viewport" data-when="ready">
                       <svg class="stage-art" viewBox="0 0 660 300" role="img" aria-labelledby="stage-art-title stage-art-desc">
                         <title id="stage-art-title">Pointer model</title>
-                        <desc id="stage-art-desc">A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.</desc>
+                        <desc id="stage-art-desc">A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.</desc>
 
                         <!-- stage floor -->
                         <ellipse cx="360" cy="242" rx="252" ry="12" fill="#000000" opacity=".30" />
@@ -1883,8 +1883,10 @@ svg { display: block; }
 
                         <!-- board: thickness edge, then the face (front and top plan views) -->
                         <g data-view-group="front top">
+                          <rect x="111" y="55" width="498" height="183" rx="12" fill="var(--stage-panel)" opacity=".45" />
                           <rect x="120" y="226" width="480" height="9" rx="4" fill="var(--stage-board-edge)" opacity=".35" />
                           <rect x="120" y="64" width="480" height="165" rx="10" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                          <rect x="111" y="55" width="498" height="183" rx="12" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="5 4" opacity=".7" />
 
                           <g stroke="var(--stage-line)" stroke-width="1">
                             <path d="M120 256v8M600 256v8M120 260h480" />
@@ -1941,6 +1943,23 @@ svg { display: block; }
                             <circle cx="355" cy="183" r="1.6" /><circle cx="383" cy="183" r="1.6" />
                           </g>
 
+                          <!-- casing hardware: mounting holes, hex nuts on the front face, button hole and plunger, USB opening -->
+                          <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <polygon points="156.93,94 153.46,100 146.54,100 143.07,94 146.54,88 153.46,88" />
+                            <polygon points="576.93,94 573.46,100 566.54,100 563.07,94 566.54,88 573.46,88" />
+                            <polygon points="156.93,199 153.46,205 146.54,205 143.07,199 146.54,193 153.46,193" />
+                            <polygon points="598.53,220.6 595.06,226.6 588.14,226.6 584.67,220.6 588.14,214.6 595.06,214.6" />
+                          </g>
+                          <g fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1">
+                            <circle cx="150" cy="94" r="4.2" />
+                            <circle cx="570" cy="94" r="4.2" />
+                            <circle cx="150" cy="199" r="4.2" />
+                            <circle cx="591.6" cy="220.6" r="4.2" />
+                          </g>
+                          <circle cx="369" cy="169" r="10.5" fill="none" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                          <circle cx="369" cy="169" r="8.25" fill="none" stroke="var(--stage-beam)" stroke-width="1" opacity=".55" />
+                          <rect x="603" y="157" width="6" height="24" rx="1" fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1" />
+
                           <text class="stage-label stage-label-front" x="234" y="60">Front side</text>
                           <path d="M240 62v8" stroke="var(--stage-front)" stroke-width="1" opacity=".6" />
                           <text class="stage-label" x="289.5" y="98" text-anchor="middle">HMC5883L</text>
@@ -1960,8 +1979,10 @@ svg { display: block; }
                         <!-- back view: tilted board; beam projects from the back-face aperture along the face normal -->
                         <g data-view-group="back" hidden>
                           <g transform="rotate(-8 360 146)">
+                            <rect x="111" y="55" width="498" height="183" rx="12" fill="var(--stage-panel)" opacity=".45" />
                             <rect x="120" y="74" width="480" height="165" rx="10" fill="var(--stage-board-edge)" opacity=".28" />
                             <rect x="120" y="64" width="480" height="165" rx="10" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                            <rect x="111" y="55" width="498" height="183" rx="12" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="5 4" opacity=".7" />
 
                             <g stroke="var(--stage-line)" stroke-width="1">
                               <path d="M120 256v8M600 256v8M120 260h480" />
@@ -1997,8 +2018,25 @@ svg { display: block; }
                             <!-- ToF on the back face: U3 aperture at far left -->
                             <rect x="150" y="118" width="78" height="54" rx="5" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.5" stroke-dasharray="4 4" />
                             <rect x="158" y="128" width="62" height="34" rx="3" fill="var(--stage-module)" stroke="var(--stage-tof)" stroke-width="1.5" />
+                            <!-- dashed casing-ring halo r=10px around the Ø5mm back-shell ToF hole (emphasis only) -->
+                            <circle cx="189" cy="145" r="10" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".8" />
                             <circle cx="189" cy="145" r="7.5" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.5" />
                             <circle cx="189" cy="145" r="3.4" fill="var(--stage-tof)" />
+
+                            <!-- casing hardware: mounting holes and hex bolt heads on the back face -->
+                            <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width=".8">
+                              <polygon points="156.93,94 153.46,100 146.54,100 143.07,94 146.54,88 153.46,88" />
+                              <polygon points="576.93,94 573.46,100 566.54,100 563.07,94 566.54,88 573.46,88" />
+                              <polygon points="156.93,199 153.46,205 146.54,205 143.07,199 146.54,193 153.46,193" />
+                              <polygon points="598.53,220.6 595.06,226.6 588.14,226.6 584.67,220.6 588.14,214.6 595.06,214.6" />
+                            </g>
+                            <g fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1">
+                              <circle cx="150" cy="94" r="4.2" />
+                              <circle cx="570" cy="94" r="4.2" />
+                              <circle cx="150" cy="199" r="4.2" />
+                              <circle cx="591.6" cy="220.6" r="4.2" />
+                            </g>
+
                             <text class="stage-label stage-label-tof" x="150" y="112">U3 · VL53L1X on back</text>
                           </g>
 
@@ -2041,6 +2079,24 @@ svg { display: block; }
                           <rect x="351" y="151" width="36" height="36" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" />
                           <circle cx="369" cy="169" r="10" fill="none" stroke="var(--stage-muted)" />
                           <circle cx="369" cy="169" r="3" fill="var(--stage-muted)" />
+
+                          <!-- casing hardware: mounting holes, hex nuts on the front face, button hole and plunger, USB opening -->
+                          <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <polygon points="156.93,94 153.46,100 146.54,100 143.07,94 146.54,88 153.46,88" />
+                            <polygon points="576.93,94 573.46,100 566.54,100 563.07,94 566.54,88 573.46,88" />
+                            <polygon points="156.93,199 153.46,205 146.54,205 143.07,199 146.54,193 153.46,193" />
+                            <polygon points="598.53,220.6 595.06,226.6 588.14,226.6 584.67,220.6 588.14,214.6 595.06,214.6" />
+                          </g>
+                          <g fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1">
+                            <circle cx="150" cy="94" r="4.2" />
+                            <circle cx="570" cy="94" r="4.2" />
+                            <circle cx="150" cy="199" r="4.2" />
+                            <circle cx="591.6" cy="220.6" r="4.2" />
+                          </g>
+                          <circle cx="369" cy="169" r="10.5" fill="none" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                          <circle cx="369" cy="169" r="8.25" fill="none" stroke="var(--stage-beam)" stroke-width="1" opacity=".55" />
+                          <rect x="603" y="157" width="6" height="24" rx="1" fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1" />
+
                           <text class="stage-label" x="289.5" y="98" text-anchor="middle">HMC5883L</text>
                           <text class="stage-label" x="289.5" y="168" text-anchor="middle">MPU6050</text>
                           <text class="stage-label" x="507" y="180" text-anchor="middle">ESP32</text>
@@ -2048,7 +2104,7 @@ svg { display: block; }
                           <text class="stage-label" x="369" y="212" text-anchor="middle">grip area</text>
                         </g>
                       </svg>
-                      <p class="visually-hidden" id="stage-summary">Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.</p>
+                      <p class="visually-hidden" id="stage-summary">Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.</p>
                     </div>
                     <div class="stage-viewport stage-state" data-when="loading" role="status">
                       <span class="spinner stage-spinner" aria-hidden="true"></span>
@@ -2065,11 +2121,11 @@ svg { display: block; }
                       <h2 class="stage-state-title" id="fallback-title">3D view unavailable</h2>
                       <p class="stage-state-body">This browser couldn't start the interactive model. The essentials of the pointer layout:</p>
                       <ul class="fallback-facts">
-                        <li>Board 160 × 55 mm, handheld pointer</li>
-                        <li>ToF emitter (U3) on the back side, far left; beam leaves the back face</li>
-                        <li>Thumb button SW1 left of the ESP32, clear board below for grip</li>
-                        <li>ESP32 DevKit V1 on the front right, USB at the edge</li>
-                        <li>Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors</li>
+                        <li>Board 160 × 55 mm in a 166 × 61 mm two-shell casing, 4× M2.5 hex bolts</li>
+                        <li>ToF emitter (U3) on the back side, far left; beam exits the back shell through a Ø5 mm hole</li>
+                        <li>Thumb button SW1 left of the ESP32, clear board below; case plunger through the front shell</li>
+                        <li>ESP32 DevKit V1 on the front right, USB at the edge; USB opening in the front shell</li>
+                        <li>Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors inside the front shell</li>
                       </ul>
                       <button class="button secondary" type="button">Try again</button>
                     </div>
@@ -2085,7 +2141,7 @@ svg { display: block; }
                   <dl class="readout-list">
                     <div class="readout-row">
                       <dt class="readout-term"><span class="readout-swatch board" aria-hidden="true"></span>Board</dt>
-                      <dd class="readout-value">160 × 55 mm handheld pointer</dd>
+                      <dd class="readout-value">160 × 55 mm handheld pointer · 166 × 61 mm casing</dd>
                     </div>
                     <div class="readout-row">
                       <dt class="readout-term"><span class="readout-swatch tof" aria-hidden="true"></span>Beam emitter</dt>
@@ -2093,11 +2149,11 @@ svg { display: block; }
                     </div>
                     <div class="readout-row">
                       <dt class="readout-term"><span class="readout-swatch beam" aria-hidden="true"></span>Beam</dt>
-                      <dd class="readout-value">Amber cone out the back face (normal)</dd>
+                      <dd class="readout-value">Amber cone out the back face (normal) · Ø5 mm case hole</dd>
                     </div>
                     <div class="readout-row">
                       <dt class="readout-term">Thumb button</dt>
-                      <dd class="readout-value">SW1 · left of the ESP32; grip below</dd>
+                      <dd class="readout-value">SW1 · left of the ESP32; case plunger and grip below</dd>
                     </div>
                     <div class="readout-row">
                       <dt class="readout-term">Controller</dt>
@@ -2116,7 +2172,7 @@ svg { display: block; }
                       <dd class="readout-value">Blue: ToF back side · Red: front side</dd>
                     </div>
                   </dl>
-                  <p class="readout-note">Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Positions can change.</p>
+                  <p class="readout-note">Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Two bolted shells (4× M2.5 hex bolts) enclose the board; the ToF beam exits through a Ø5 mm hole in the back shell. Positions can change.</p>
                 </aside>
               </div>
             </main>
@@ -2202,14 +2258,14 @@ svg { display: block; }
     var viewSummary = pointerFrame.querySelector('#stage-summary');
     var viewNames = { front: 'Front view', back: 'Back view', top: 'Top view' };
     var viewDescriptions = {
-      front: 'A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.',
-      back: 'The same handheld pointer board tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. The ESP32, SW1, passives and sensor breakouts on the front side are dashed. The layout is provisional.',
-      top: 'The handheld pointer board seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.'
+      front: 'A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.',
+      back: 'The same handheld pointer board tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. The ESP32, SW1, passives and sensor breakouts on the front side are dashed. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.',
+      top: 'The handheld pointer board seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.'
     };
     var viewSummaries = {
-      front: 'Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.',
-      back: 'Handheld pointer model on a dark stage, shown from the back at a slight tilt. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face. Its amber beam cone projects perpendicularly out of the back face, along the aperture normal. The front-side parts, including SW1 left of the ESP32, passives C4, R1 and R2 in the top-right strip, and the HMC5883L and MPU6050 breakouts with decoupling caps C1 to C3, are dashed because they are on the other side. This is a provisional layout, not live hardware data.',
-      top: 'Handheld pointer model on a dark stage, shown in plan. The time-of-flight emitter U3 sits on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.'
+      front: 'Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.',
+      back: 'Handheld pointer model on a dark stage, shown from the back at a slight tilt. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face. Its amber beam cone projects perpendicularly out of the back face, along the aperture normal. The front-side parts, including SW1 left of the ESP32, passives C4, R1 and R2 in the top-right strip, and the HMC5883L and MPU6050 breakouts with decoupling caps C1 to C3, are dashed because they are on the other side. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.',
+      top: 'Handheld pointer model on a dark stage, shown in plan. The time-of-flight emitter U3 sits on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data. A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.'
     };
 
     var setView = function (view) {

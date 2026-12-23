@@ -11,6 +11,7 @@ sizes, connectivity, GND pours, rule areas, and copper inside the blue ToF zone
 and antenna keep-out. Exits non-zero on any failed check.
 """
 import json
+import math
 import os
 import sys
 
@@ -50,6 +51,10 @@ else:
 if layout is None:
     print("Done; failures:", len(fails))
     sys.exit(1)
+
+# Mechanical mounting holes are NPTH footprints, not electrical components:
+# they are excluded from the component zone/placement rules but checked below.
+MECH = {h["ref"] for h in layout.get("mounting_holes", [])}
 
 # The zone bounds are canonical geometry: read them, never hard-code them.
 _z = layout["zones"]
@@ -107,7 +112,7 @@ chk(c2cy[0] >= RED[0] and c2cy[1] >= RED[1] and c2cy[2] <= RED[2] and c2cy[3] <=
 
 bad_zone = []
 for ref, (cy, side) in cys.items():
-    if ref == "U3":
+    if ref == "U3" or ref in MECH:
         continue
     inside_red = cy[0] >= RED[0] and cy[1] >= RED[1] and cy[2] <= RED[2] and cy[3] <= RED[3]
     if not (side == "F" and inside_red):
@@ -146,11 +151,47 @@ if layout is not None:
             bad_dnp.append((comp["ref"], fp.IsDNP(), comp["dnp"]))
     chk(not bad_pos, f"placement (origin, side, rotation) matches handheld-layout.json ({bad_pos})")
     chk(not bad_dnp, f"DNP flags match handheld-layout.json ({bad_dnp})")
-    chk(set(fps) == {c["ref"] for c in layout["components"]},
-        f"footprint set matches handheld-layout.json ({sorted(set(fps) ^ {c['ref'] for c in layout['components']})})")
+    chk(set(fps) == {c["ref"] for c in layout["components"]} | MECH,
+        f"footprint set matches handheld-layout.json components + mounting holes "
+        f"({sorted(set(fps) ^ ({c['ref'] for c in layout['components']} | MECH))})")
     bo = layout["board"]["outline"]
     chk(abs(w - bo["width"]) < 1e-6 and abs(h - bo["height"]) < 1e-6,
         f"outline matches handheld-layout.json ({bo['width']} x {bo['height']} mm)")
+
+# --- mounting holes (mechanical NPTH, from handheld-layout.json) ------------
+MH = layout.get("mounting_holes", [])
+BO = layout["board"]["outline"]
+chk(len(MH) == 4 and {h["ref"] for h in MH} == {"H1", "H2", "H3", "H4"},
+    f"handheld-layout.json records exactly H1-H4 ({[h.get('ref') for h in MH]})")
+bad_hole = []
+for h in MH:
+    ref, (x, y), r = h["ref"], h["origin"], h["drill"] / 2
+    fp = fps.get(ref)
+    if fp is None:
+        bad_hole.append((ref, "missing footprint"))
+        continue
+    pads = list(fp.Pads())
+    if len(pads) != 1:
+        bad_hole.append((ref, f"{len(pads)} pads"))
+        continue
+    p = pads[0]
+    px, py = T(p.GetPosition().x), T(p.GetPosition().y)
+    if abs(px - x) > 0.01 or abs(py - y) > 0.01:
+        bad_hole.append((ref, f"pad at ({px:.3f},{py:.3f}) != ({x},{y})"))
+    if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+        bad_hole.append((ref, f"pad attribute {p.GetAttribute()} is not NPTH"))
+    if abs(T(p.GetDrillSize().x) - h["drill"]) > 1e-3 or abs(T(p.GetDrillSize().y) - h["drill"]) > 1e-3:
+        bad_hole.append((ref, f"drill {T(p.GetDrillSize().x):.3f}x{T(p.GetDrillSize().y):.3f} != {h['drill']}"))
+    if abs(T(p.GetSize().x) - h["drill"]) > 1e-3 or abs(T(p.GetSize().y) - h["drill"]) > 1e-3:
+        bad_hole.append((ref, f"pad copper size {T(p.GetSize().x):.3f}x{T(p.GetSize().y):.3f} != drill (NPTH has no copper)"))
+    if p.GetNetCode() != 0 or p.GetNetname():
+        bad_hole.append((ref, f"pad carries net {p.GetNetname()!r}"))
+    if h["type"] != "NPTH":
+        bad_hole.append((ref, f"JSON type {h['type']!r} != 'NPTH'"))
+    if not (r <= px <= BO["width"] - r and r <= py <= BO["height"] - r):
+        bad_hole.append((ref, f"hole not inside the board edge: ({px},{py}) r={r}"))
+chk(not bad_hole,
+    f"mounting holes: 4x NPTH Ø{MH[0]['drill'] if MH else 2.8} mm, no net, exact recorded positions, inside the board ({bad_hole})")
 
 # --- net assignment ---------------------------------------------------------
 WANT = {
@@ -248,6 +289,51 @@ chk(not filled_at(14, 22) and not filled_at(32, 32), "no GND pour inside blue To
 chk(not filled_at(105, 35), "no GND pour inside antenna keep-out (sample)")
 chk(filled_at(80, 8) and filled_at(80, 45) and filled_at(140, 52),
     "GND pour present in open board areas")
+
+# --- copper around the mounting holes ---------------------------------------
+def seg_dist(px, py, x1, y1, x2, y2):
+    dx, dy = x2 - x1, y2 - y1
+    n2 = dx * dx + dy * dy
+    t = 0.0 if n2 == 0 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / n2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+HOLECLR = 0.25  # hole clearance
+copper_hits = []
+for h in MH:
+    x, y = h["origin"]
+    reach = h["drill"] / 2 + HOLECLR
+    for t in b.GetTracks():
+        if isinstance(t, pcbnew.PCB_VIA):
+            d = math.hypot(T(t.GetPosition().x) - x, T(t.GetPosition().y) - y) \
+                - T(t.GetWidth(pcbnew.F_Cu)) / 2
+            if d < reach:
+                copper_hits.append((h["ref"], "via", t.GetNetname(), round(d, 3)))
+            continue
+        d = seg_dist(x, y, T(t.GetStart().x), T(t.GetStart().y),
+                     T(t.GetEnd().x), T(t.GetEnd().y)) - T(t.GetWidth()) / 2
+        if d < reach:
+            copper_hits.append((h["ref"], "track", t.GetNetname(), round(d, 3)))
+    for fp in b.GetFootprints():
+        if fp.GetReference() == h["ref"]:
+            continue
+        for p in fp.Pads():
+            bb = p.GetBoundingBox()
+            dx = max(T(bb.GetLeft()) - x, 0.0, x - T(bb.GetRight()))
+            dy = max(T(bb.GetTop()) - y, 0.0, y - T(bb.GetBottom()))
+            d = math.hypot(dx, dy)
+            if d < reach:
+                copper_hits.append((h["ref"], f"pad {fp.GetReference()}.{p.GetNumber()}",
+                                    p.GetNetname(), round(d, 3)))
+    if filled_at(x, y):
+        copper_hits.append((h["ref"], "pour", "", 0.0))
+    for frac in (0.5, 0.8, 0.98):
+        for k in range(16):
+            a = k * math.pi / 8
+            if filled_at(x + reach * frac * math.cos(a), y + reach * frac * math.sin(a)):
+                copper_hits.append((h["ref"], "pour", "", round(reach * frac, 3)))
+chk(not copper_hits,
+    f"no copper (tracks/vias/pads/pour) inside the mounting holes or their {HOLECLR} mm clearance ({copper_hits})")
 
 # --- copper inside blue zone and antenna keep-out ---------------------------
 u3 = next(fp for fp in b.GetFootprints() if fp.GetReference() == "U3")

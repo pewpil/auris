@@ -17,13 +17,13 @@ with the same red/blue zone rules and the same component set.
 
 | File | Role |
 | --- | --- |
-| `handheld-layout.json` | Canonical machine-readable layout: board outline, zones, ergonomics, every component (ref, value, footprint, side, origin, rotation, DNP, courtyard offsets and bounds). |
+| `handheld-layout.json` | Canonical machine-readable layout: board outline, zones, ergonomics, every component (ref, value, footprint, side, origin, rotation, DNP, courtyard offsets and bounds), plus the mechanical `mounting_holes` (H1-H4) and the provisional two-shell `casing` record (envelope, openings, bosses, hex-bolt fasteners). |
 | `handheld-layout.md` | This record: rationale, coordinates, checks, open items. |
 | `generate_mockup.py` | Reproducible generator for the 1:1 SVG and PDF mockup (Python 3 standard library; PDF via headless `rsvg-convert`). |
 | `handheld-mockup.svg` | Generated 1:1 mockup, A4 portrait, 1 SVG unit = 1 mm. |
 | `handheld-mockup.pdf` | Generated A4 PDF (210 x 297 mm page) from the same SVG. |
 | `check_layout.py` | Programmatic geometry, overlap, ergonomic and mockup-dimension checks. |
-| `solidcraft/` | Separate 3D design-assist mockup derived from `handheld-layout.json` (SolidCraft `.sc`, STEP/STL, view PNGs); not produced by `generate_mockup.py` and not fabrication authority. |
+| `solidcraft/` | Separate 3D design-assist mockup derived from `handheld-layout.json` (SolidCraft `.sc`, STEP/STL, view PNGs); not produced by `generate_mockup.py` and not fabrication authority. It carries the two-shell casing model, kept in lockstep with the `casing` record here. |
 
 ## Board and zones
 
@@ -97,7 +97,86 @@ top is 1.225 mm below the red zone's top edge; R2 bottom is 1.7 mm above U1's to
 courtyard edge and 2.475 mm above the antenna keep-out's top edge (y = 21); U3's
 right courtyard edge (33.275) is 41.725 mm left of the grip start (x = 75); the
 area below the button (`x 76.725..89.275`, `y 41.275..55`) contains no
-component. No same-side courtyards overlap.
+component. No same-side courtyards overlap. The mounting-hole courtyards are the Ø4.4 boss envelopes; the nearest is H4, 2.595 mm from the U1 courtyard (0.395 mm clear of its 2.2 mm boss radius).
+
+## Mounting holes and casing (provisional)
+
+The pointer gets a mating **two-shell casing** (front + back) fastened with **M2.5
+hex-head bolts and hex nuts** (hex bolts, not screws). It is modelled in SolidCraft
+under `solidcraft/` as design assist; the `casing` object in
+`handheld-layout.json` is the geometry contract used by the PCB and the checks.
+**Both are provisional and not fabrication authority.**
+
+Frame: the layout frame used everywhere here (board `x 0..160` right/USB,
+`y 0..55` down the page, `z` out of the front face; `z = 0` is the PCB back face
+and `z = 1.6` the front face). The SolidCraft model uses
+`X = x - 80`, `Y = 27.5 - y`, `Z = z` (mm).
+
+### PCB mounting holes (mechanical NPTH)
+
+| Ref | Origin (x, y) mm | Drill | Type | Purpose |
+| --- | --- | --- | --- | --- |
+| H1 | 10.0, 10.0 | 2.8 | NPTH | M2.5 hex-bolt clearance; Ø4.4 shell boss |
+| H2 | 150.0, 10.0 | 2.8 | NPTH | M2.5 hex-bolt clearance; Ø4.4 shell boss |
+| H3 | 10.0, 45.0 | 2.8 | NPTH | M2.5 hex-bolt clearance; Ø4.4 shell boss |
+| H4 | 157.2, 52.2 | 2.8 | NPTH | M2.5 hex-bolt clearance; Ø4.4 shell boss; grip corner (1.4 mm hole edge to board edge, 2.60 mm centre to U1 courtyard) |
+
+They use the project-local footprint `../pointer.pretty/MountingHole_2.8mm_M2_5.kicad_mod`
+(one Ø2.8 NPTH pad, no net, no copper; courtyard = the Ø4.4 boss envelope). They
+are mechanical parts, not electrical components: they have no net and sit outside
+the red/blue component-zone rules (H2 happens to fall inside the red rectangle).
+The GND pours clear them. The schematic carries four matching `MountingHole`
+symbols (H1-H4, no pins), so ERC and schematic parity stay clean.
+
+### Casing envelope (layout frame, mm)
+
+| Item | x | y | z |
+| --- | --- | --- | --- |
+| Inner cavity | -1.0 .. 161.0 | -1.0 .. 56.0 | -10.0 .. 13.6 |
+| Outer shell | -3.0 .. 163.0 | -3.0 .. 58.0 | -12.0 .. 15.6 |
+| Front shell | (outer wall +x/±y) | | 0.8 .. 15.6, cavity 0.8 .. 13.6 |
+| Back shell | (outer wall +x/±y) | | -12.0 .. 0.8, cavity -10.0 .. 0.8 |
+
+- Wall thickness **2.0 mm**; **1.0 mm** board-edge clearance to the cavity on all
+  four sides; shells mate at the PCB midplane **z = 0.8**.
+- The cavity's z bounds clear the tallest front part (C4, top z = 12.6) and the U3
+  aperture bottom (z = -9.0) by **1.0 mm** each (both heights are assumptions).
+- **ToF beam hole** Ø5.0 through the back wall at (23, 27), z -12..-10
+  (SolidCraft -57, 0.5). Modelled beam radius at the wall outer face is
+  **1.665 mm** < 2.5 mm hole radius (cone from the aperture plane z = -9 with a
+  1.0 mm aperture radius at 12.5° half-angle; aperture radius/plane are assumptions).
+- **USB opening** in the front shell's +x wall: x 161..163, y 31..39
+  (SolidCraft Y -11.5..-3.5), z 8.4..12.0.
+- **Button opening** Ø7.0 in the front shell's top wall, centred on SW1 (83, 35),
+  z 13.6..15.6; a separate case **button cap/plunger** Ø5.5 runs z 8.1..17.6 at
+  the same centre, through the opening with 0.75 mm radial clearance and
+  **protruding 2.0 mm** beyond the outer front face (z 15.6), level with the
+  hex-nut tops (z 17.6).
+- **Bosses**: four Ø4.4 bosses integral to the shells, from the PCB faces to the
+  outer walls (front z 1.6..15.6, back z -12..0), with Ø2.8 through-holes at H1-H4.
+- **Fasteners**: 4× M2.5 hex-head bolts + 4× M2.5 hex nuts. Provisional
+  hardware: hex head 4.0 mm across flats (4.619 across corners), 1.6 mm high;
+  hex nut 4.0 mm across flats, 2.0 mm high; shank Ø2.5; bolt length ~30 mm.
+  Each bolt passes **back shell → PCB → front shell**, with the hex head on the
+  outer back face (z -13.6..-12.0) and the hex nut on the outer front face
+  (z 15.6..17.6). Shank needed = 27.6 mm (outer-face span) + 2.0 mm nut = 29.6 mm.
+- The Ø4.4 bosses seat on the PCB faces; only the Ø2.8 hole and its 0.25 mm
+  copper clearance are enforced. No separate mechanical copper keep-out is
+  defined under the boss envelope: copper and pours may resume at ≥0.25 mm from
+  the hole edge.
+- **3D printing:** the casing shells and button cap (`Case_Front`, `Case_Back`,
+  `Case_Button`) are **intended to be 3D printed** (polymer; material/process
+  TBD). The 4× M2.5 hex bolts and hex nuts are standard hardware and are not
+  printed. Print notes (also in `handheld-layout.json` `casing.print_notes`):
+  both shells are open trays, best printed with the outer face on the bed (no
+  supports needed for vertical walls/bosses); the front shell USB slot
+  (8 × 3.6 mm through the side wall) forms a short bridge/lintel that may need
+  bridging or a small support; the separate Ø5.5 × 9.5 mm button cap is a small
+  cylinder (brim/plate adhesion); clearances/shrink are not adjusted (2.0 mm
+  walls, Ø4.4 bosses with Ø2.8 holes = 0.8 mm radial wall, 0.75 mm radial
+  button clearance), the Ø2.8 printed holes may need reaming/drilling for the
+  M2.5 bolts, and no fillets, draft, lip, gasket or thread inserts are modelled.
+  Print tolerances, finish and physical fit remain **open**.
 
 ## Regenerate and verify
 
@@ -127,7 +206,7 @@ Measure the 50 mm scale bar at the top right after printing.
 
 ## Check results (verified)
 
-`python3 check_layout.py` -> `Done; failures: 0`:
+`python3 check_layout.py` -> `Done; failures: 0` (140 PASS checks):
 
 - board outline 160.00 x 55.00 mm at (0,0); 2 layers; 1.6 mm;
 - U3 on B inside blue `(10,18)-(36,36)`; all 10 non-ToF parts on F inside red
@@ -143,9 +222,33 @@ Measure the 50 mm scale bar at the top right after printing.
   above U1; only U1 overlaps the antenna keep-out;
 - beam origin inside U3; beam side/face `back`; beam direction `[0, 0, -1]`
   (board normal out of the back face, not in-plane `-x`);
+- four mounting holes H1-H4: 2.8 mm NPTH with unique positions, inside the
+  board edge (minimum edge margin 1.40 mm), Ø4.4 boss envelopes clear of every
+  component courtyard;
+- casing: outer shell = inner cavity + 2.0 mm wall on all six sides; board
+  1.0 mm inside the inner cavity on all four sides; every courtyard and the
+  board inside the cavity; split plane z = 0.8 inside the 1.6 mm PCB; front/back
+  cavity and outer z limits consistent; C4 top and U3 aperture bottom clear the
+  cavity by 1.0 mm; material states the shells/button cap are intended to be
+  3D printed (bolts/nuts not printed), 7 `print_notes` name only `Case_Front`,
+  `Case_Back`, `Case_Button` and cover the USB-slot bridge, hole reaming and
+  unadjusted clearances;
+- ToF beam hole centred on U3 at (23, 27) (SolidCraft -57, 0.5), Ø5.0 through
+  the back wall z -12..-10, modelled beam radius 1.665 mm (outer face) and
+  1.222 mm (inner face) < 2.5 mm hole radius;
+- USB opening through the front +x wall (x 161..163, y 31..39, z 8.4..12.0,
+  SolidCraft Y -11.5..-3.5); button opening Ø7.0 through the front top wall
+  z 13.6..15.6 centred on SW1, button cap/plunger Ø5.5 z 8.1..17.6 protruding
+  2.0 mm beyond the outer front face (0.75 mm radial clearance) and level with
+  the hex-nut tops;
+- four Ø4.4 bosses at H1-H4 from the PCB faces to the outer walls; 4× M2.5 hex
+  bolts + hex nuts: Ø2.5 shank in the Ø2.8 hole, 29.6 mm shank needed, 30 mm
+  bolt, hex head z -13.6..-12.0 and hex nut z 15.6..17.6 on the outer faces,
+  4.0 mm across flats bearing on the Ø4.4 bosses;
 - SVG 210 mm x 297 mm, viewBox `0 0 210 297`; both board outlines 160 x 55;
   50 mm scale bar exactly 50 mm; side-profile board 80 x 0.8 mm (1:2);
-  out-of-page aperture symbol at back-view (23, 27);
+  out-of-page aperture symbol at back-view (23, 27); H1-H4 drawn at their board
+  positions in both plan views;
 - PDF MediaBox 595.28 x 841.89 pt = 210.00 x 297.00 mm (A4);
 - PDF rendered headlessly with `pdftoppm -r 254` (exactly 10 px/mm),
   2101 x 2971 px: the 50 mm scale bar spans 503 px = 50.28 mm, the front board
@@ -167,18 +270,30 @@ Measure the 50 mm scale bar at the top right after printing.
 - The inertial unit U2 sits at x 56.5, y 33.5; the magnetometer U4 sits at x 56.5, y 10.
 - The capacitor C4 sits at x 112, y 6; the resistors R1 and R2 sit at x 112, y 12 and x 112, y 17, in the top-right strip above the ESP32.
 - The hand grips the right end around the ESP32; the thumb reaches left onto the button; the time-of-flight sensor is forward of the grip and its beam leaves the back face away from the hand.
+- Four mounting holes H1 to H4, 2.8 millimetres in diameter, let M2.5 hex bolts pass through the board into a two-shell casing.
+- The casing splits into a front shell and a back shell at the middle of the board; the time-of-flight beam leaves through a 5 millimetre hole in the back shell.
+- The casing is intended to be 3D printed, in three printed parts: the front shell, the back shell and the button cap. The M2.5 hex bolts and hex nuts are standard hardware, not printed.
 - The board is provisional and is not a fabrication drawing.
 
 ## Open items and risks
 
-- **Mechanical envelope:** the board is a bare rectangle; no enclosure, mounting
-  holes, or edge fillets are designed. The 160 x 55 mm size and grip region are
-  provisional and need an ergonomic fit check with the user against the existing
-  SolidCraft model/renders in `solidcraft/` and the printed 1:1 mockup.
-- **ToF beam direction:** the beam is along the board normal out of the back
-  face (the VL53L1X aperture faces out the back of the CJMCU-531). The 12.5 deg
-  half-angle and 30 mm length are assumptions pending mechanics; the cone behind
-  the board must stay clear of fingers and obstacles.
+- **Mechanical envelope and casing:** the board now has four Ø2.8 NPTH mounting
+  holes (H1-H4) and a mating two-shell casing is modelled in SolidCraft
+  (`solidcraft/`, kept in lockstep with `handheld-layout.json`). The 160 x 55 mm
+  size, grip region, shell split, openings and clearances are provisional and
+  need a physical fit check with the user against the model and the printed 1:1
+  mockup. The casing is intended to be 3D printed (filament/polymer process TBD;
+  the M2.5 hex bolts/nuts are standard hardware, not printed); print
+  clearances/shrink, supports, finish, and hole reaming are unverified until a
+  test print. The M2.5 hex-bolt/nut hardware dimensions, recess/counterbore,
+  tolerances and finish are unverified assumptions; the head and nut currently
+  protrude from the outer shell faces.
+- **ToF beam direction and window:** the beam is along the board normal out of the
+  back face (the VL53L1X aperture faces out the back of the CJMCU-531). The 12.5 deg
+  half-angle, 30 mm length, 1.0 mm aperture radius and z = -9 aperture plane are
+  assumptions pending mechanics; the modelled cone (1.665 mm radius at the Ø5.0
+  casing hole's outer face) fits the hole, but the cone behind the board must stay
+  clear of fingers and obstacles.
 - **U4 top margin:** only 0.225 mm of courtyard clearance to the red zone; a
   larger delivered GY-271 would push the red zone or require moving U4 down.
 - **Top-right strip clearance:** R2's bottom courtyard edge is 1.7 mm above U1
@@ -188,8 +303,11 @@ Measure the 50 mm scale bar at the top right after printing.
   160 x 55 mm layout, matching `handheld-layout.json` (placement, side and
   rotation cross-checked by `../check_pcb.py`), and passes ERC 0, DRC 0
   (violations, unconnected items, schematic parity) and `../check_pcb.py`
-  with 0 failures. Any later change to this layout must update the JSON, mockup,
-  SolidCraft model/renders, KiCad board, checks and docs together.
+  with 0 failures. The four NPTH mounting holes H1-H4 are on the board with
+  matching no-pin `MountingHole` symbols (H1-H4) in the schematic, so ERC and
+  schematic parity stay clean. Any later change to this layout must update the
+  JSON, mockup, SolidCraft casing model/renders, KiCad board, checks and docs
+  together.
 - **Footprint assumptions:** module body sizes and header orders come from the
   assumed footprints in `../pointer.pretty/`; a differently sized delivered
   module would require moving parts or the zone boundaries.

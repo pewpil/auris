@@ -13,12 +13,12 @@ command result.
 | File | Role |
 | --- | --- |
 | `pointer.kicad_pro` | Project, net classes (`Default` 0.25 mm / 0.2 mm clearance, `Power` 0.5 mm for `+3V3` and `GND`), design rules (0.6/0.3 mm vias, 0.3 mm copper-to-edge). Unchanged by the handheld re-layout. |
-| `pointer.kicad_sch` | Schematic (A3): 35 symbols, 38 wires, 15 labels, 28 no-connect flags. Unchanged by the handheld re-layout. |
-| `pointer.kicad_pcb` | PCB: **160 x 55 mm** outline (provisional handheld layout), 2-layer 1.6 mm FR4, placement, routing, two GND pours, two rule areas |
-| `pointer.kicad_sym` | Project-local symbols (custom symbols for the four modules and button, plus R, C, CP, `+3V3`, `GND`, `PWR_FLAG`) |
-| `pointer.pretty/` | Project-local footprints (`ESP32_DevKit_V1_30pin`, `GY521_MPU6050_Module`, `CJMCU531_VL53L1X_Module`, `GY271_HMC5883L_Module`, `SW_Push_4Leg_12mm`, plus `C_Disc_D3.8mm_W2.6mm_P2.50mm`, `CP_Radial_D5.0mm_P2.00mm`, `R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal`) |
+| `pointer.kicad_sch` | Schematic (A3): 39 symbols (35 electrical/power plus the 4 no-pin `MountingHole` symbols H1-H4), 38 wires, 15 labels, 28 no-connect flags. |
+| `pointer.kicad_pcb` | PCB: **160 x 55 mm** outline (provisional handheld layout), 2-layer 1.6 mm FR4, placement, routing, two GND pours, two rule areas, four Ø2.8 mm NPTH mounting holes (H1-H4) |
+| `pointer.kicad_sym` | Project-local symbols (custom symbols for the four modules and button, `MountingHole`, plus R, C, CP, `+3V3`, `GND`, `PWR_FLAG`) |
+| `pointer.pretty/` | Project-local footprints (`ESP32_DevKit_V1_30pin`, `GY521_MPU6050_Module`, `CJMCU531_VL53L1X_Module`, `GY271_HMC5883L_Module`, `SW_Push_4Leg_12mm`, `MountingHole_2.8mm_M2_5`, plus `C_Disc_D3.8mm_W2.6mm_P2.50mm`, `CP_Radial_D5.0mm_P2.00mm`, `R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal`) |
 | `sym-lib-table`, `fp-lib-table` | Project library tables using `${KIPRJMOD}` |
-| `check_pcb.py` | Reproducible `pcbnew` verification script for outline, placement against the handheld JSON, zones, courtyards, nets, track/via sizes, connectivity, pours, keep-outs, and blue-zone copper; run `python3 pointer/check_pcb.py` from any directory |
+| `check_pcb.py` | Reproducible `pcbnew` verification script for outline, placement against the handheld JSON, zones, courtyards, nets, track/via sizes, connectivity, pours, keep-outs, blue-zone copper, and the mechanical mounting holes; run `python3 pointer/check_pcb.py` from any directory |
 | `handheld/` | Provisional ergonomic layout: canonical `handheld-layout.json`, `handheld-layout.md`, 1:1 mockup (SVG/PDF), generator and geometry checks. Owned separately; the PCB follows it. |
 
 All symbol/footprint libraries are project-local; nothing depends on global
@@ -61,6 +61,15 @@ OPEN items.
 - The hand-support area directly below SW1 (`x 76.725..89.275`,
   `y 41.275..55`) is kept free of components (13.725 mm of clear board); the
   tracks below U1 are copper under solder mask, not components.
+- **Mounting holes** H1-H4: four Ø2.8 mm NPTH holes (no net, no copper) for the
+  M2.5 hex bolts of the mating two-shell casing. They are mechanical, not
+  components, so they are outside the red/blue zone rules (H2 happens to fall
+  inside the red rectangle); the GND pours clear them. The project-local
+  footprint `MountingHole_2.8mm_M2_5` has one Ø2.8 NPTH pad and a Ø4.4 boss
+  envelope courtyard. The schematic carries four no-pin `MountingHole` symbols
+  so ERC and schematic parity stay clean. The casing geometry (envelope,
+  openings, bosses, hex-bolt stack) is recorded in `handheld-layout.json` under
+  `casing` and explained in `handheld-layout.md`.
 
 ## Placement (verified by `check_pcb.py`, origins in mm)
 
@@ -117,6 +126,21 @@ Notes:
   headers, so copper under a module body is a normal 2-layer carrier choice.
   The only no-copper regions are the antenna keep-out and (for non-ToF nets)
   the blue zone.
+
+### Mounting holes (mechanical NPTH)
+
+| Ref | Footprint | Side | Origin (x, y) | Rot | Value | Hole |
+| --- | --- | --- | --- | --- | --- | --- |
+| H1 | `MountingHole_2.8mm_M2_5` | F (through) | 10.0, 10.0 | 0° | MountingHole | Ø2.8 NPTH, no net |
+| H2 | `MountingHole_2.8mm_M2_5` | F (through) | 150.0, 10.0 | 0° | MountingHole | Ø2.8 NPTH, no net |
+| H3 | `MountingHole_2.8mm_M2_5` | F (through) | 10.0, 45.0 | 0° | MountingHole | Ø2.8 NPTH, no net |
+| H4 | `MountingHole_2.8mm_M2_5` | F (through) | 157.2, 52.2 | 0° | MountingHole | Ø2.8 NPTH, no net |
+
+The side column is the footprint layer; the hole passes through the whole board.
+H4 is 1.4 mm (hole edge) from the +x and bottom board edges and 2.595 mm from the
+U1 courtyard. Boss envelopes (Ø4.4) clear every component courtyard. All four
+positions come from `handheld-layout.json` `mounting_holes` and are cross-checked
+by `check_pcb.py`.
 
 ## Netlist and pin map (matches schematic exactly — verified)
 
@@ -214,8 +238,13 @@ segments.
   through-hole module/header pads, the DNP pull-up pads, and SW1 pads. A
   later revision can add labelled test pads for `+3V3`, `GND`, and I²C before
   production if required by verification-test.
-- No mounting holes, enclosure, or edge treatment: the 160 x 55 mm rectangle
-  is provisional (see OPEN items).
+- Mounting: four Ø2.8 mm NPTH holes (H1-H4) for M2.5 hex bolts, no enclosure
+  edge treatment on the board itself. The mating two-shell casing is modelled in
+  SolidCraft (design assist) and recorded provisionally in `handheld-layout.json`
+  `casing`; it is intended to be 3D printed (`Case_Front`, `Case_Back`,
+  `Case_Button`; bolts/nuts are hardware, not printed — see print notes in the
+  JSON and OPEN items) and is not fabrication authority. The 160 x 55 mm
+  rectangle is still provisional.
 
 ## Verification (exact commands and results)
 
@@ -230,7 +259,8 @@ only design files.
    ```
 
    Result: `Found 0 violations` (exit 0). JSON report has 1 sheet, 0
-   violations across all severities.
+   violations across all severities (39 symbols including the four no-pin
+   `MountingHole` symbols H1-H4).
 
 2. **DRC with zone refill and schematic parity**
 
@@ -242,7 +272,8 @@ only design files.
    Result: `Found 0 violations`, `Found 0 unconnected items`,
    `Found 0 schematic parity issues` (exit 0). JSON: `violations=0`,
    `unconnected_items=0`, `schematic_parity=0`. No severity-filtered items
-   (warnings included).
+   (warnings included). The H1-H4 mounting-hole footprints match their
+   schematic symbols in reference, value, footprint and description fields.
 
 3. **Netlist cross-check (schematic → PCB)**
 
@@ -253,18 +284,25 @@ only design files.
 
 4. **Python board checks** (retained script `check_pcb.py`, using the `pcbnew`
    API; run from any directory as `python3 electronics/pointer/check_pcb.py`;
-   result: `Done; failures: 0`)
+   result: 38 PASS checks, `Done; failures: 0`)
 
    - outline 160.00 × 55.00 mm at (0,0), matching `handheld-layout.json`;
      2 copper layers, thickness 1.6 mm;
    - every footprint's origin, side, and rotation matches `handheld-layout.json`
-     and the footprint set matches it exactly;
+     and the footprint set matches it exactly (11 electrical components plus the
+     mechanical mounting holes H1-H4);
    - U3 on B.Cu; U3 courtyard `(12.73,20.23)–(33.27,33.77)` inside blue zone
      (10..36, 18..36); C2 on F.Cu with courtyard
      `(38.12,36.42)–(42.77,39.58)` inside red zone (38..157, 2..53); **all**
-     non-ToF footprints on F.Cu with courtyards inside the red zone (no
-     exceptions); no non-U3 pads inside the blue zone;
-   - no same-side courtyard overlaps;
+     non-ToF component footprints on F.Cu with courtyards inside the red zone
+     (no exceptions; mounting holes excluded from the component zone rule); no
+     non-U3 pads inside the blue zone;
+   - no same-side courtyard overlaps (including the Ø4.4 boss envelopes of
+     H1-H4 against component courtyards);
+   - mounting holes H1-H4: exactly four in the JSON, one Ø2.8 NPTH pad each,
+     no net and no pad copper, exact recorded positions, inside the board edge
+     (minimum edge margin 1.40 mm), and no track, via, pad or pour copper inside
+     the hole or its 0.25 mm clearance;
    - net membership for all six connected nets matches the schematic pin sets
      and U3 pads 1–5 carry `+3V3`, `GND`, `I2C_SCL`, `I2C_SDA`, `TOF_XSHUT`;
      no unexpected connected nets;
@@ -287,16 +325,18 @@ footprints.
 
 | Item | Status / action |
 | --- | --- |
-| Mechanical envelope 160 x 55 mm, grip and button reach | **PROVISIONAL** — from the handheld layout record and 1:1 mockup; needs a physical fit check (and the separate SolidCraft 3D model, kept in lockstep by its owner). No enclosure, mounting holes, or edge fillets. |
+| Mechanical envelope 160 x 55 mm, grip and button reach | **PROVISIONAL** — from the handheld layout record and 1:1 mockup; needs a physical fit check (and the separate SolidCraft 3D model, kept in lockstep by its owner). Four Ø2.8 NPTH mounting holes (H1-H4) are on the board; the mating two-shell casing is modelled in SolidCraft and recorded in `handheld-layout.json` `casing`. The casing (`Case_Front`, `Case_Back`, `Case_Button`) is intended to be 3D printed; the M2.5 bolts/nuts are standard hardware, not printed. |
+| Casing fastening (4× M2.5 hex bolts + hex nuts) | **PROVISIONAL** — Ø2.8 holes clear a Ø2.5 shank; Ø4.4 bosses and 4.0 mm across-flats head/nut (4.619 across corners), 1.6 mm head and 2.0 mm nut heights, ~30 mm bolt are assumptions. No recess/counterbore; head and nut protrude from the outer faces. The bosses seat on the PCB faces and only the Ø2.8 hole/0.25 mm copper clearance is enforced — no separate copper keep-out under the Ø4.4 boss envelope. Verify hardware, tolerances and fit. |
+| Casing 3D printing | **OPEN** — the shells and button cap are intended to be 3D printed (polymer; material/process TBD); bolts/nuts are not printed. `casing.print_notes` records: print only `Case_Front`/`Case_Back`/`Case_Button`; open trays printed outer-face-down; USB slot (8 × 3.6 mm) bridge may need support; small Ø5.5 × 9.5 mm button cap needs brim; clearances/shrink unadjusted (2.0 mm walls, Ø4.4 boss with Ø2.8 hole = 0.8 mm radial wall, 0.75 mm radial button clearance); Ø2.8 holes may need reaming; no fillets/draft/lip/gasket/thread inserts. Test-print and fit check required. |
 | ToF beam normal to the board | **ASSUMPTION** — the aperture faces out the back (`-z` board normal), per U3's back-side mounting. Confirm the module's optical centre and aperture geometry on the delivered part. |
 | Module header order (U2 8-pin, U3 6-pin, U4 5-pin) | **OPEN** — assumed from `hardware.md`; verify against delivered physical boards before assembly. Silk labels every header pin by function; if an order differs, the footprint pad positions/nets must be corrected (schematic symbols stay per-function). |
 | ESP32 DevKit V1 header order and silk `VN`/`VIN` duplicate | **OPEN** — recovered pin map has `VN` twice; both are NC here, and the used pins (`3V3, GND, D18, D21, D22, D27`) are unambiguous. Check physical silkscreen and header spacing (assumed 22.86 mm rows, 1×15, body 52×29 mm, USB at `+x`). |
 | Button body/leg pitch | **OPEN** — 12 mm 4-leg generic footprint; verify delivered part leg spacing and contact pairing (assumed pads 1–2 / 3–4 joined). |
-| Module body outlines / mounting holes | **OPEN** — courtyard/body sizes are assumed (GY-521 21×16, CJMCU-531 20×13, GY-271 21×15, DevKit 52×29 mm); measure delivered modules and adjust footprints if mechanical supports/enclosure need mounting holes (none designed here). |
+| Module body outlines / mounting holes | **OPEN** — courtyard/body sizes are assumed (GY-521 21×16, CJMCU-531 20×13, GY-271 21×15, DevKit 52×29 mm); measure delivered modules and adjust footprints if mechanical supports/enclosure need changes. The board's H1-H4 mounting holes and the shell bosses are provisional. |
 | R1/R2 pull-up population | **DNP** — fit only after measuring GY-521 and GY-271 onboard pull-ups (see `hardware.md` audit). Both footprints are placed in the top-right strip and remain DNP/value 4.7k in the PCB. |
 | GY-271 chip identity (HMC5883L `0x1E` vs QMC5883L `0x0D`) | **OPEN** — verify on delivery; same footprint/wiring either way. |
 | Copper weight / stackup | **ASSUMPTION** — 1 oz outer described in the current estimate; set at fab order. |
-| Mechanical: ToF field of view, enclosure cutouts, USB access | **OPEN** — U3 on B inside the blue zone, its aperture normal to the board, and USB at the `+x` end follow the layout record; enclosure and ToF window must be checked against final mechanics. |
+| Mechanical: ToF field of view, enclosure cutouts, USB access | **OPEN** — U3 on B inside the blue zone, its aperture normal to the board, and USB at the `+x` end follow the layout record. The provisional casing has a Ø5.0 ToF beam hole at (23,27) through the back wall, a USB opening in the front +x wall, and a Ø7.0 button opening with a Ø5.5 button cap/plunger that protrudes 2.0 mm beyond the outer front face; all must be checked against final mechanics and the physical fit. |
 | C2 remote decoupling | C2 stays on F.Cu at the red zone's left edge, 10.83 mm (straight line) from U3.1, tied by a 14.35 mm B.Cu stub into the C2.1 through-hole pad; GND via at U3.2 (26.81,37.2). Verify VL53L1X supply integrity during board bring-up if decoupling proves marginal. |
 | No dedicated test points | Recommended for a production revision; all nets are probeable at THT pads now. |
 | Audio/USB power architecture | USB link and connector are unpinned project-level choices; this board uses the covered micro-USB of the DevKit for power and flashing. |
@@ -326,4 +366,10 @@ footprints.
 - Physical checks on the printed 1:1 mockup: thumb reaches SW1, the ToF
   aperture is unobstructed and points out the back, and the clear area below
   the button supports the hand.
+- Casing fit: the four Ø2.8 NPTH holes take M2.5 hex bolts; check the bolt/nut
+  stack (hex head on the outer back face, hex nut on the outer front face),
+  boss alignment, ToF beam-hole alignment with the U3 aperture, and USB/button
+  opening alignment. Test-print the three printed parts (`Case_Front`,
+  `Case_Back`, `Case_Button`) and check print clearances/shrink, the USB-slot
+  bridge, button-cap brim, and ream the Ø2.8 holes if needed.
 - Open mechanical checks listed above belong with enclosure bring-up.

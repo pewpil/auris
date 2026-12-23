@@ -102,6 +102,118 @@ export interface PointerErgonomics {
   readonly beam: PointerBeam;
 }
 
+/** One mechanical PCB mounting hole; not an electrical component. */
+export interface PointerMountingHole {
+  readonly ref: string;
+  readonly origin: Point2;
+  readonly drill: number;
+  readonly type: "NPTH";
+  /** Casing boss envelope around the hole (the footprint courtyard). */
+  readonly bossDiameter: number;
+}
+
+/** A casing volume: its x/y footprint in the board frame and its z range. */
+export interface CasingBox {
+  readonly rect: Rect;
+  readonly z: HeightRange;
+}
+
+/** One shell's board-frame z span and the z span of its inner cavity. */
+export interface CasingShell {
+  readonly z: HeightRange;
+  readonly cavityZ: HeightRange;
+}
+
+/** A round opening through a casing wall, centred in the board frame. */
+export interface CasingRoundOpening {
+  readonly center: Point2;
+  readonly diameter: number;
+  readonly z: HeightRange;
+}
+
+/** The ToF beam hole, plus the same centre in the SolidCraft frame. */
+export interface CasingTofBeamHole extends CasingRoundOpening {
+  readonly solidcraftCenter: Point2;
+}
+
+/** The rectangular USB through-opening in the front shell's +x wall. */
+export interface CasingUsbOpening {
+  readonly shell: "front";
+  readonly wall: "+x";
+  readonly x: HeightRange;
+  readonly y: HeightRange;
+  readonly z: HeightRange;
+}
+
+/** Integral shell bosses around the four PCB mounting holes. */
+export interface CasingBosses {
+  readonly count: number;
+  readonly refs: readonly string[];
+  readonly diameter: number;
+  readonly throughHole: number;
+  readonly frontZ: HeightRange;
+  readonly backZ: HeightRange;
+}
+
+/** One M2.5 hex-head bolt. */
+export interface CasingBolt {
+  readonly headHeight: number;
+  readonly acrossFlats: number;
+  readonly acrossCorners: number;
+  readonly shankDiameter: number;
+  readonly length: number;
+  readonly shankNeeded: number;
+  readonly headFaceZ: HeightRange;
+}
+
+/** One M2.5 hex nut. */
+export interface CasingNut {
+  readonly acrossFlats: number;
+  readonly height: number;
+  readonly faceZ: HeightRange;
+}
+
+export interface CasingFasteners {
+  readonly type: "hex_bolts";
+  readonly count: number;
+  readonly bolt: CasingBolt;
+  readonly nut: CasingNut;
+}
+
+/**
+ * The canonical provisional two-shell casing from
+ * `electronics/pointer/handheld/handheld-layout.json` (`casing`). It is a
+ * design-assist model, not fabrication authority.
+ */
+export interface PointerCasing {
+  readonly splitPlaneZ: number;
+  readonly wallThickness: number;
+  readonly boardEdgeClearance: number;
+  readonly innerCavity: CasingBox;
+  readonly outerShell: CasingBox;
+  readonly frontShell: CasingShell;
+  readonly backShell: CasingShell;
+  readonly tofBeamHole: CasingTofBeamHole;
+  readonly usbOpening: CasingUsbOpening;
+  readonly buttonOpening: CasingRoundOpening;
+  readonly buttonPlunger: CasingRoundOpening;
+  readonly bosses: CasingBosses;
+  readonly fasteners: CasingFasteners;
+}
+
+/** A closed interval on one stage axis. */
+export interface StageExtent {
+  readonly min: number;
+  readonly max: number;
+}
+
+/** Stage-frame extents (X right, Y up, Z page-down) of a casing volume. */
+export interface CasingStageBounds {
+  readonly x: StageExtent;
+  readonly y: StageExtent;
+  readonly z: StageExtent;
+}
+
 export interface StagePoint {
   readonly x: number;
   readonly y: number;
@@ -328,6 +440,86 @@ export const POINTER_TOF_APERTURE: PointerFeature = {
   height: { min: -9, max: -8 },
 };
 
+/**
+ * The four mechanical NPTH mounting holes (M2.5 bolt clearance) in the board
+ * frame, each with the Ø4.4 casing boss envelope from the layout.
+ */
+export const POINTER_MOUNTING_HOLES: readonly PointerMountingHole[] = [
+  { ref: "H1", origin: { x: 10, y: 10 }, drill: 2.8, type: "NPTH", bossDiameter: 4.4 },
+  { ref: "H2", origin: { x: 150, y: 10 }, drill: 2.8, type: "NPTH", bossDiameter: 4.4 },
+  { ref: "H3", origin: { x: 10, y: 45 }, drill: 2.8, type: "NPTH", bossDiameter: 4.4 },
+  { ref: "H4", origin: { x: 157.2, y: 52.2 }, drill: 2.8, type: "NPTH", bossDiameter: 4.4 },
+];
+
+/** The canonical provisional two-shell casing; the PCB midplane is the split. */
+export const POINTER_CASING: PointerCasing = {
+  splitPlaneZ: 0.8,
+  wallThickness: 2,
+  boardEdgeClearance: 1,
+  innerCavity: {
+    rect: { x1: -1, y1: -1, x2: 161, y2: 56 },
+    z: { min: -10, max: 13.6 },
+  },
+  outerShell: {
+    rect: { x1: -3, y1: -3, x2: 163, y2: 58 },
+    z: { min: -12, max: 15.6 },
+  },
+  frontShell: { z: { min: 0.8, max: 15.6 }, cavityZ: { min: 0.8, max: 13.6 } },
+  backShell: { z: { min: -12, max: 0.8 }, cavityZ: { min: -10, max: 0.8 } },
+  tofBeamHole: {
+    center: { x: 23, y: 27 },
+    solidcraftCenter: { x: -57, y: 0.5 },
+    diameter: 5,
+    z: { min: -12, max: -10 },
+  },
+  usbOpening: {
+    shell: "front",
+    wall: "+x",
+    x: { min: 161, max: 163 },
+    y: { min: 31, max: 39 },
+    z: { min: 8.4, max: 12 },
+  },
+  buttonOpening: {
+    center: { x: 83, y: 35 },
+    diameter: 7,
+    z: { min: 13.6, max: 15.6 },
+  },
+  buttonPlunger: {
+    center: { x: 83, y: 35 },
+    diameter: 5.5,
+    z: { min: 8.1, max: 17.6 },
+  },
+  bosses: {
+    count: 4,
+    refs: ["H1", "H2", "H3", "H4"],
+    diameter: 4.4,
+    throughHole: 2.8,
+    frontZ: { min: 1.6, max: 15.6 },
+    backZ: { min: -12, max: 0 },
+  },
+  fasteners: {
+    type: "hex_bolts",
+    count: 4,
+    bolt: {
+      headHeight: 1.6,
+      acrossFlats: 4,
+      acrossCorners: 4.619,
+      shankDiameter: 2.5,
+      length: 30,
+      shankNeeded: 29.6,
+      headFaceZ: { min: -13.6, max: -12 },
+    },
+    nut: {
+      acrossFlats: 4,
+      height: 2,
+      faceZ: { min: 15.6, max: 17.6 },
+    },
+  },
+};
+
+/** Stage-frame extents of the casing and its fasteners, for camera fitting. */
+export const POINTER_CASING_STAGE_BOUNDS: CasingStageBounds = casingHardwareStageBounds();
+
 export const POINTER_ERGONOMICS: PointerErgonomics = {
   grip: { x1: 75, y1: 18, x2: 160, y2: 55 },
   thumbZone: { center: { x: 83, y: 35 }, radius: 13 },
@@ -372,6 +564,47 @@ export function toStagePoint(layoutX: number, layoutY: number, solidZ: number): 
 /** Converts a board-frame direction to the stage frame (front +z becomes up +y). */
 export function toStageDirection(layoutX: number, layoutY: number, layoutZ: number): StageDirection {
   return { x: layoutX, y: layoutZ, z: layoutY };
+}
+
+/** Maps a casing volume to the stage frame (X = x - 80, Y = z, Z = y - 27.5). */
+export function casingStageBounds(box: CasingBox): CasingStageBounds {
+  return {
+    x: { min: box.rect.x1 - POINTER_BOARD_CENTER.x, max: box.rect.x2 - POINTER_BOARD_CENTER.x },
+    y: { min: box.z.min, max: box.z.max },
+    z: { min: box.rect.y1 - POINTER_BOARD_CENTER.y, max: box.rect.y2 - POINTER_BOARD_CENTER.y },
+  };
+}
+
+/** Stage extents of one shell envelope: the full outer footprint between its z faces. */
+export function pointerShellStageBounds(shell: "front" | "back"): CasingStageBounds {
+  const outer: CasingStageBounds = casingStageBounds(POINTER_CASING.outerShell);
+  const z: HeightRange =
+    shell === "front" ? POINTER_CASING.frontShell.z : POINTER_CASING.backShell.z;
+  return { x: outer.x, y: z, z: outer.z };
+}
+
+function unionExtent(first: StageExtent, rest: readonly StageExtent[]): StageExtent {
+  let min: number = first.min;
+  let max: number = first.max;
+  for (const extent of rest) {
+    min = Math.min(min, extent.min);
+    max = Math.max(max, extent.max);
+  }
+  return { min, max };
+}
+
+/** Outer shell extents unioned with the bolt heads, nuts and button plunger. */
+function casingHardwareStageBounds(): CasingStageBounds {
+  const shell: CasingStageBounds = casingStageBounds(POINTER_CASING.outerShell);
+  return {
+    x: shell.x,
+    y: unionExtent(shell.y, [
+      POINTER_CASING.fasteners.bolt.headFaceZ,
+      POINTER_CASING.fasteners.nut.faceZ,
+      POINTER_CASING.buttonPlunger.z,
+    ]),
+    z: shell.z,
+  };
 }
 
 /**

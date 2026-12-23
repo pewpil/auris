@@ -15,9 +15,15 @@ Checks, against handheld-layout.json:
     non-U1 parts);
   * ToF beam along the board normal out of the back face (direction [0,0,-1])
     from the back-side aperture at U3;
+  * the four NPTH mounting holes H1-H4 and the two-shell casing record:
+    holes inside the board and clear of courtyards, casing bounds enclosing
+    the board and every courtyard, wall/split-plane consistency, ToF beam hole
+    centred on U3 with the modelled beam radius inside the hole, openings and
+    hex-bolt/boss positions inside the relevant shell walls;
   * the generated mockup: A4 page in real millimetres, board outlines drawn
-    160 x 55, 50 mm scale bar, out-of-page aperture symbol, 1:2 side-profile
-    board, and the PDF page size and rendered scale.
+    160 x 55, 50 mm scale bar, out-of-page aperture symbol, mounting holes on
+    both plan views, 1:2 side-profile board, and the PDF page size and rendered
+    scale.
 
 When the KiCad pcbnew module and pointer.kicad_pcb are available, the embedded
 courtyard extents are also cross-checked against the real footprints.
@@ -28,6 +34,7 @@ Exits non-zero on any failed check.
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -185,6 +192,199 @@ def check_layout() -> None:
         chk(not others, f"only U1 overlaps the antenna keep-out ({others})")
 
 
+def rect_dist(px: float, py: float, r: tuple[float, float, float, float]) -> float:
+    dx = max(r[0] - px, 0.0, px - r[2])
+    dy = max(r[1] - py, 0.0, py - r[3])
+    return math.hypot(dx, dy)
+
+
+def check_mechanical() -> None:
+    """Mounting holes and the provisional two-shell casing record."""
+    layout = json.loads(LAYOUT_PATH.read_text(encoding="utf-8"))
+    board = layout["board"]["outline"]
+    B = (board["x1"], board["y1"], board["x2"], board["y2"])
+    th = layout["board"]["thickness"]
+    cy = {c["ref"]: courtyard(c) for c in layout["components"]}
+
+    # --- mounting holes -----------------------------------------------------
+    mh = layout.get("mounting_holes", [])
+    chk(len(mh) == 4 and {h["ref"] for h in mh} == {"H1", "H2", "H3", "H4"},
+        f"four mounting holes H1-H4 recorded ({[h.get('ref') for h in mh]})")
+    chk(len({tuple(h["origin"]) for h in mh}) == len(mh), "mounting hole positions are unique")
+    bad = []
+    for h in mh:
+        x, y = h["origin"]
+        r = h["drill"] / 2
+        if h["type"] != "NPTH" or abs(h["drill"] - 2.8) > 1e-9:
+            bad.append((h["ref"], h["type"], h["drill"]))
+        if not (r <= x <= B[2] - r and r <= y <= B[3] - r):
+            bad.append((h["ref"], "outside board edge", x, y))
+        if not h.get("purpose"):
+            bad.append((h["ref"], "no purpose"))
+    chk(not bad, f"mounting holes are 2.8 mm NPTH, inside the board edge (>={2.8 / 2} mm), with a recorded purpose ({bad})")
+    edge = min(min(h["origin"][0], h["origin"][1], B[2] - h["origin"][0], B[3] - h["origin"][1]) - 1.4
+               for h in mh)
+    chk(edge >= 0.0, f"minimum mounting-hole edge margin {edge:.2f} mm")
+
+    # hole and boss envelope (Ø4.4) must stay clear of every component courtyard
+    hits = []
+    for h in mh:
+        x, y = h["origin"]
+        for ref, r in cy.items():
+            d = rect_dist(x, y, r)
+            if d < 2.2:
+                hits.append((h["ref"], ref, round(d, 3)))
+    chk(not hits, f"Ø4.4 boss envelopes clear of all component courtyards ({hits})")
+
+    # --- casing -------------------------------------------------------------
+    C = layout.get("casing")
+    chk(isinstance(C, dict), "casing record present")
+    if not isinstance(C, dict):
+        return
+    chk("PROVISIONAL" in str(C.get("status", "")), f"casing status is provisional ({C.get('status')!r})")
+    inner, outer = C["inner_cavity"], C["outer_shell"]
+    wt = C["wall_thickness"]
+    chk(abs((inner["x1"] - outer["x1"]) - wt) < 1e-9 and abs((outer["x2"] - inner["x2"]) - wt) < 1e-9
+        and abs((inner["y1"] - outer["y1"]) - wt) < 1e-9 and abs((outer["y2"] - inner["y2"]) - wt) < 1e-9
+        and abs((inner["z1"] - outer["z1"]) - wt) < 1e-9 and abs((outer["z2"] - inner["z2"]) - wt) < 1e-9,
+        f"outer shell is the inner cavity plus {wt} mm wall on all six sides "
+        f"(outer {outer}, inner {inner})")
+    clr = C["board_edge_clearance"]
+    chk(abs((B[0] - inner["x1"]) - clr) < 1e-9 and abs((B[1] - inner["y1"]) - clr) < 1e-9
+        and abs((inner["x2"] - B[2]) - clr) < 1e-9 and abs((inner["y2"] - B[3]) - clr) < 1e-9,
+        f"board edge sits {clr} mm inside the inner cavity on all four sides")
+    out = [ref for ref, r in cy.items()
+           if not inside(r, (inner["x1"], inner["y1"], inner["x2"], inner["y2"]))]
+    chk(not out, f"every component courtyard inside the inner cavity ({out})")
+    chk(inside((B[0], B[1], B[2], B[3]), (inner["x1"], inner["y1"], inner["x2"], inner["y2"])),
+        "board outline inside the inner cavity")
+
+    split = C["split_plane_z"]
+    fs, bs = C["front_shell"], C["back_shell"]
+    chk(0.0 < split < th, f"shell split at z={split} is inside the {th} mm PCB (midplane)")
+    chk(fs["z1"] == split == bs["z2"], f"front shell starts and back shell ends at the split ({fs['z1']}, {bs['z2']})")
+    chk(fs["cavity_z1"] == split and bs["cavity_z2"] == split,
+        "each shell's cavity opens at the split plane")
+    chk(fs["cavity_z2"] == inner["z2"] and bs["cavity_z1"] == inner["z1"],
+        "front/back cavity z limits match the inner cavity")
+    chk(fs["z2"] == outer["z2"] and bs["z1"] == outer["z1"], "shell outer z limits match the outer shell")
+    chk(abs((fs["z2"] - fs["cavity_z2"]) - wt) < 1e-9 and abs((bs["cavity_z1"] - bs["z1"]) - wt) < 1e-9,
+        f"front and back outer walls are {wt} mm thick")
+
+    ha = C["height_assumptions"]
+    tall = ha["tallest_front_part"]
+    chk(abs((inner["z2"] - tall["top_z"]) - tall["clearance_to_front_cavity_top"]) < 1e-9,
+        f"front cavity top {inner['z2']} is {tall['clearance_to_front_cavity_top']} mm above "
+        f"{tall['ref']} top {tall['top_z']}")
+    chk(abs((ha["tof_aperture_bottom_z"] - inner["z1"]) - ha["clearance_to_back_cavity_bottom"]) < 1e-9,
+        f"back cavity bottom {inner['z1']} is {ha['clearance_to_back_cavity_bottom']} mm below "
+        f"the U3 aperture bottom {ha['tof_aperture_bottom_z']}")
+
+    # ToF beam hole through the back wall
+    hole = C["tof_beam_hole"]
+    u3 = next(c["origin"] for c in layout["components"] if c["ref"] == "U3")
+    beam = layout["ergonomics"]["tof_beam"]
+    chk(hole["center"] == u3 == beam["origin"],
+        f"ToF beam hole centred on U3/aperture at {hole['center']}")
+    scx, scy = hole["center"][0] - 80.0, 27.5 - hole["center"][1]
+    chk(abs(scx - hole["solidcraft_center"][0]) < 1e-9 and abs(scy - hole["solidcraft_center"][1]) < 1e-9,
+        f"ToF hole SolidCraft centre ({scx:g}, {scy:g}) matches the record")
+    chk(hole["diameter"] == 5.0, f"ToF beam hole diameter {hole['diameter']} mm")
+    chk(hole["z"] == [bs["z1"], bs["cavity_z1"]],
+        f"ToF hole passes the back wall z {hole['z']} (wall {bs['z1']}..{bs['cavity_z1']})")
+    bm = hole["beam_model"]
+    tan = math.tan(math.radians(bm["half_angle_deg"]))
+    r_out = bm["aperture_radius"] + (bm["aperture_plane_z"] - hole["z"][0]) * tan
+    r_in = bm["aperture_radius"] + (bm["aperture_plane_z"] - hole["z"][1]) * tan
+    chk(abs(r_out - bm["radius_at_wall_outer_face"]) < 0.01,
+        f"modelled beam radius at the wall outer face {r_out:.3f} mm matches the record "
+        f"{bm['radius_at_wall_outer_face']}")
+    chk(abs(r_in - bm["radius_at_wall_inner_face"]) < 0.01,
+        f"modelled beam radius at the wall inner face {r_in:.3f} mm matches the record "
+        f"{bm['radius_at_wall_inner_face']}")
+    chk(r_out < hole["diameter"] / 2 and r_in < hole["diameter"] / 2,
+        f"beam radius {r_out:.3f}/{r_in:.3f} mm < hole radius {hole['diameter'] / 2} mm at the outer/inner face")
+
+    # openings
+    usb = C["usb_opening"]
+    chk(usb["shell"] == "front" and usb["wall"] == "+x", "USB opening in the front shell +x wall")
+    chk(usb["x"] == [inner["x2"], outer["x2"]],
+        f"USB opening goes through the +x wall x {usb['x']}")
+    chk(usb["y"][0] >= inner["y1"] and usb["y"][1] <= inner["y2"],
+        f"USB opening y {usb['y']} inside the cavity y range")
+    chk(fs["z1"] <= usb["z"][0] < usb["z"][1] <= fs["z2"],
+        f"USB opening z {usb['z']} inside the front shell")
+    chk(sorted(usb["solidcraft_y"]) == sorted([27.5 - usb["y"][0], 27.5 - usb["y"][1]]),
+        f"USB opening SolidCraft Y {usb['solidcraft_y']} matches the layout y mapping")
+
+    btn, plg = C["button_opening"], C["button_plunger"]
+    sw = next(c["origin"] for c in layout["components"] if c["ref"] == "SW1")
+    chk(btn["center"] == sw == plg["center"], f"button opening/plunger centred on SW1 at {sw}")
+    chk(btn["diameter"] == 7.0 and plg["diameter"] == 5.5 and plg["diameter"] < btn["diameter"],
+        f"plunger Ø{plg['diameter']} fits the Ø{btn['diameter']} button opening")
+    chk(abs((btn["diameter"] - plg["diameter"]) / 2 - 0.75) < 1e-9,
+        f"plunger radial clearance in the opening is {(btn['diameter'] - plg['diameter']) / 2:.2f} mm")
+    chk(btn["z"] == [fs["cavity_z2"], fs["z2"]],
+        f"button opening goes through the front top wall z {btn['z']}")
+    chk(plg["z"][0] > th, f"plunger z {plg['z']} starts above the PCB front face")
+    proud = plg["z"][1] - fs["z2"]
+    chk(proud > 0.0 and abs(proud - 2.0) < 1e-9,
+        f"button cap protrudes {proud:.2f} mm beyond the outer front face "
+        f"(z {plg['z'][1]:.1f} vs {fs['z2']:.1f})")
+
+    # bosses and hex-bolt fasteners
+    boss = C["bosses"]
+    chk(boss["count"] == 4 and set(boss["refs"]) == {h["ref"] for h in mh},
+        f"bosses at the four mounting holes ({boss['refs']})")
+    chk(boss["diameter"] == 4.4 and boss["through_hole"] == 2.8, "boss Ø4.4 with a Ø2.8 through-hole")
+    chk(all(abs(boss["through_hole"] - h["drill"]) < 1e-9 for h in mh),
+        "boss through-hole matches the PCB mounting-hole drill")
+    chk(boss["front_z"] == [th, outer["z2"]] and boss["back_z"] == [outer["z1"], 0.0],
+        f"bosses run from the PCB faces to the outer walls (front {boss['front_z']}, back {boss['back_z']})")
+    bad = []
+    for h in mh:
+        x, y = h["origin"]
+        rr = boss["diameter"] / 2
+        if not (inner["x1"] <= x - rr and x + rr <= inner["x2"]
+                and inner["y1"] <= y - rr and y + rr <= inner["y2"]):
+            bad.append((h["ref"], "boss outside cavity"))
+    chk(not bad, f"boss outlines inside the inner cavity ({bad})")
+
+    fa = C["fasteners"]
+    bolt, nut = fa["bolt"], fa["nut"]
+    chk(fa["type"] == "hex_bolts" and fa["count"] == 4,
+        f"fasteners are 4x M2.5 hex bolts + hex nuts ({fa['type']})")
+    chk(bolt["shank_diameter"] < boss["through_hole"],
+        f"Ø{bolt['shank_diameter']} bolt shank fits the Ø{boss['through_hole']} hole")
+    needed = (outer["z2"] - outer["z1"]) + nut["height"]
+    chk(abs(needed - bolt["shank_needed"]) < 1e-9,
+        f"shank needed {needed} mm = outer span {outer['z2'] - outer['z1']} mm + nut {nut['height']} mm")
+    chk(bolt["length"] >= bolt["shank_needed"],
+        f"bolt length {bolt['length']} mm >= shank needed {bolt['shank_needed']} mm")
+    chk(bolt["head_face_z"] == [outer["z1"] - bolt["head_height"], outer["z1"]],
+        f"hex head sits on the outer back face z {bolt['head_face_z']}")
+    chk(nut["face_z"] == [outer["z2"], outer["z2"] + nut["height"]],
+        f"hex nut sits on the outer front face z {nut['face_z']}")
+    chk(abs(plg["z"][1] - nut["face_z"][1]) < 1e-9,
+        f"button cap top z {plg['z'][1]} sits level with the hex-nut tops z {nut['face_z'][1]}")
+    chk(bolt["across_flats"] <= boss["diameter"] and nut["across_flats"] <= boss["diameter"],
+        f"hex head/nut across flats ({bolt['across_flats']}/{nut['across_flats']}) fit within the "
+        f"Ø{boss['diameter']} boss face envelope")
+    mat = str(C.get("material", ""))
+    chk("3D PRINT" in mat.upper() and "not printed" in mat,
+        "casing material states the shells/button cap are intended to be 3D printed "
+        "and the hex bolts/nuts are not printed")
+    pn = C.get("print_notes") or []
+    chk(isinstance(pn, list) and len(pn) >= 5 and all(isinstance(s, str) and s.strip() for s in pn),
+        f"casing print_notes recorded ({len(pn)} non-empty notes)")
+    joined = " ".join(pn)
+    chk(all(k in joined for k in ("Case_Front", "Case_Back", "Case_Button")),
+        "print_notes name only Case_Front, Case_Back and Case_Button as printed parts")
+    chk("bridge" in joined.lower() and "reaming" in joined.lower() and "clearance" in joined.lower(),
+        "print_notes cover the USB slot bridge, hole reaming and unadjusted clearances")
+    chk(bool(C.get("open_items")), "casing open items recorded")
+
+
 def check_svg() -> None:
     if not SVG_PATH.exists():
         chk(False, f"mockup SVG exists ({SVG_PATH.name})")
@@ -208,6 +408,16 @@ def check_svg() -> None:
     ok = (bool(aps) and float(aps[0].get("cx")) == 25.0 + 23.0
           and float(aps[0].get("cy")) == 120.0 + 27.0)
     chk(ok, "out-of-page ToF aperture symbol at back-view (23, 27)")
+    layout = json.loads(LAYOUT_PATH.read_text(encoding="utf-8"))
+    circles = {c.get("id"): c for c in root.iter(f"{{{SVG_NS}}}circle") if c.get("id")}
+    views = {"front": (25.0, 41.5), "back": (25.0, 120.0)}
+    for view, (vx, vy) in views.items():
+        for h in layout.get("mounting_holes", []):
+            c = circles.get(f"{view}-mount-{h['ref']}")
+            ok = (c is not None and abs(float(c.get("cx")) - (vx + h["origin"][0])) < 1e-6
+                  and abs(float(c.get("cy")) - (vy + h["origin"][1])) < 1e-6)
+            chk(ok, f"{view} view draws mounting hole {h['ref']} at "
+                    f"({h['origin'][0]:g}, {h['origin'][1]:g}) board mm")
 
 
 def check_pdf() -> None:
@@ -339,6 +549,8 @@ def check_against_kicad() -> None:
 def main() -> int:
     print("== layout ==")
     check_layout()
+    print("\n== mounting holes and casing ==")
+    check_mechanical()
     print("\n== mockup SVG ==")
     check_svg()
     print("\n== mockup PDF ==")

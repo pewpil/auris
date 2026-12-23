@@ -13,10 +13,10 @@ const READOUT_TERMS: readonly string[] = [
 ];
 
 const READOUT_VALUES: readonly string[] = [
-  "160 × 55 mm handheld pointer",
+  "160 × 55 mm handheld pointer · 166 × 61 mm casing",
   "U3 · VL53L1X (CJMCU-531) · back left",
-  "Amber cone out the back face (normal)",
-  "SW1 · left of the ESP32; grip below",
+  "Amber cone out the back face (normal) · Ø5 mm case hole",
+  "SW1 · left of the ESP32; case plunger and grip below",
   "ESP32 DevKit V1 · front right, USB edge",
   "MPU6050 + HMC5883L · front left",
   "C4, R1, R2 top-right above ESP32; C1–C3 near sensors",
@@ -24,12 +24,18 @@ const READOUT_VALUES: readonly string[] = [
 ];
 
 const FALLBACK_FACTS: readonly string[] = [
-  "Board 160 × 55 mm, handheld pointer",
-  "ToF emitter (U3) on the back side, far left; beam leaves the back face",
-  "Thumb button SW1 left of the ESP32, clear board below for grip",
-  "ESP32 DevKit V1 on the front right, USB at the edge",
-  "Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors",
+  "Board 160 × 55 mm in a 166 × 61 mm two-shell casing, 4× M2.5 hex bolts",
+  "ToF emitter (U3) on the back side, far left; beam exits the back shell through a Ø5 mm hole",
+  "Thumb button SW1 left of the ESP32, clear board below; case plunger through the front shell",
+  "ESP32 DevKit V1 on the front right, USB at the edge; USB opening in the front shell",
+  "Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors inside the front shell",
 ];
+
+const CASING_OUTLINE_SUFFIX: string =
+  "A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.";
+
+const READOUT_NOTE: string =
+  "Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Two bolted shells (4× M2.5 hex bolts) enclose the board; the ToF beam exits through a Ø5 mm hole in the back shell. Positions can change.";
 
 function pageHeader(page: Page): Locator {
   return page.locator("header").first();
@@ -113,6 +119,7 @@ test.describe("/pointer", () => {
     await expect(page.locator("#pointer-stage-description")).toContainText(
       "shown from the front",
     );
+    await expect(page.locator("#pointer-stage-description")).toContainText(CASING_OUTLINE_SUFFIX);
 
     const readout = page.getByRole("complementary", { name: "Model notes" });
     await expect(readout).toBeVisible();
@@ -120,9 +127,7 @@ test.describe("/pointer", () => {
     expect(await readout.locator("dt").allTextContents()).toEqual(READOUT_TERMS);
     expect(await readout.locator("dd").allTextContents()).toEqual(READOUT_VALUES);
     await expect(readout.locator("dt span[aria-hidden='true']")).toHaveCount(4);
-    await expect(readout).toContainText(
-      "Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Positions can change.",
-    );
+    await expect(readout).toContainText(READOUT_NOTE);
 
     await expect(page.getByText("Auris dashboard")).toBeVisible();
     await expect(page.getByText("Local network only")).toBeVisible();
@@ -146,6 +151,7 @@ test.describe("/pointer", () => {
     await expect(page.getByText("Back view · provisional handheld layout")).toBeVisible();
     await expect(description).toContainText("tilted to show its back face");
     await expect(description).toContainText("perpendicularly out of the back face");
+    await expect(description).toContainText(CASING_OUTLINE_SUFFIX);
     await expect(canvas).toHaveAttribute("aria-label", "Pointer model, Back view");
     // The beam is a Back-only annotation; USB is a Front-only one.
     await expect(page.locator('[data-label="back:beam-out"]')).toBeVisible();
@@ -160,6 +166,7 @@ test.describe("/pointer", () => {
     );
     await expect(page.getByText("Top view · provisional handheld layout")).toBeVisible();
     await expect(description).toContainText("seen in plan");
+    await expect(description).toContainText(CASING_OUTLINE_SUFFIX);
     await expect(canvas).toHaveAttribute("aria-label", "Pointer model, Top view");
     await expect(page.locator('[data-label="top:beam-out"]')).toHaveCount(0);
 

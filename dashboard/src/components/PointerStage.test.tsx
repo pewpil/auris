@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
+import { captureArtifact } from "@solidjs/diagnostics";
 import type { JSX } from "@solidjs/web";
 import {
   BoxGeometry,
   BufferGeometry,
   Color,
   CylinderGeometry,
+  Line,
   LineDashedMaterial,
   LineSegments,
   Material,
@@ -20,6 +22,7 @@ import {
 } from "three";
 import type {
   BeamStageGeometry,
+  CasingStageBounds,
   HeightRange,
   PointerView,
   Rect,
@@ -29,7 +32,9 @@ import type {
 import {
   POINTER_BOARD,
   POINTER_BUTTON_CAP,
+  POINTER_CASING,
   POINTER_COMPONENTS,
+  POINTER_MOUNTING_HOLES,
   POINTER_TOF_APERTURE,
   POINTER_USB,
   pointerBeamStageGeometry,
@@ -52,6 +57,8 @@ const rendererState = vi.hoisted(() => ({
   forced: 0,
   pixelRatios: [] as number[],
   lastRender: null as null | { scene: unknown; camera: unknown },
+  // The geometry whose constructor threw: it never reaches the component.
+  failedGeometry: null as null | BufferGeometry,
 }));
 
 vi.mock("three", async (importOriginal) => {
@@ -88,6 +95,7 @@ vi.mock("three", async (importOriginal) => {
     constructor(width?: number, height?: number, widthSegments?: number, heightSegments?: number) {
       super(width, height, widthSegments, heightSegments);
       if (rendererState.failLate) {
+        rendererState.failedGeometry = this;
         throw new Error("late scene construction failure");
       }
     }
@@ -381,6 +389,314 @@ function usbGhostEdges(scene: Object3D): LineSegments | undefined {
   });
 }
 
+const CASING_OUTLINE_SUFFIX: string =
+  "A dashed casing outline marks the two bolted shells, four hex bolts and the back-shell ToF hole.";
+
+/** Every view description and summary ends with the casing-outline sentence. */
+function expectCasingOutlineSuffix(container: HTMLElement): void {
+  for (const id of ["pointer-stage-description", "pointer-stage-summary"]) {
+    const element: Element | null = container.querySelector(`#${id}`);
+    expect(element, id).not.toBeNull();
+    expect((element?.textContent ?? "").endsWith(CASING_OUTLINE_SUFFIX), id).toBe(true);
+  }
+}
+
+function firstOf<T>(items: readonly T[], label: string): T {
+  const first: T | undefined = items[0];
+  if (first === undefined) {
+    throw new Error(`missing ${label}`);
+  }
+  return first;
+}
+
+interface CylinderShape {
+  readonly radius: number;
+  readonly height: number;
+  readonly radialSegments: number;
+  readonly openEnded?: boolean;
+}
+
+/** Meshes whose cylinder geometry matches the modelled shape exactly. */
+function cylinderMeshes(scene: Object3D, shape: CylinderShape): Mesh[] {
+  return descendantsOf(scene).filter((object: Object3D): object is Mesh => {
+    if (!(object instanceof Mesh) || !(object.geometry instanceof CylinderGeometry)) {
+      return false;
+    }
+    const parameters = object.geometry.parameters;
+    return (
+      Math.abs(parameters.radiusTop - shape.radius) < 1e-9 &&
+      Math.abs(parameters.radiusBottom - shape.radius) < 1e-9 &&
+      Math.abs(parameters.height - shape.height) < 1e-9 &&
+      parameters.radialSegments === shape.radialSegments &&
+      (shape.openEnded === undefined || parameters.openEnded === shape.openEnded)
+    );
+  });
+}
+
+function worldPositionOf(scene: Object3D, object: Object3D): Vector3 {
+  scene.updateMatrixWorld(true);
+  const position: Vector3 = new Vector3();
+  object.getWorldPosition(position);
+  return position;
+}
+
+/** Plain (non-segment) line objects: rings, outlines and dashed rectangles. */
+function flatLines(scene: Object3D): Line[] {
+  return descendantsOf(scene).filter(
+    (object: Object3D): object is Line =>
+      object instanceof Line && !(object instanceof LineSegments),
+  );
+}
+
+interface RingShape {
+  readonly points: number;
+  readonly radius: number;
+  readonly centerX: number;
+  readonly centerZ: number;
+}
+
+/** Flat X-Z rings at a fixed radius around a centre, all vertices at one Y. */
+function rings(scene: Object3D, shape: RingShape): Line[] {
+  return flatLines(scene).filter((line: Line): boolean => {
+    const positions = line.geometry.getAttribute("position");
+    if (positions.count !== shape.points) {
+      return false;
+    }
+    const y: number = positions.getY(0);
+    for (let index: number = 0; index < positions.count; index += 1) {
+      const dx: number = positions.getX(index) - shape.centerX;
+      const dz: number = positions.getZ(index) - shape.centerZ;
+      // Float32 attribute storage quantizes coordinates near ±57 mm to ~4e-6.
+      if (Math.abs(Math.hypot(dx, dz) - shape.radius) > 1e-5) {
+        return false;
+      }
+      if (Math.abs(positions.getY(index) - y) > 1e-9) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+function boxMeshes(scene: Object3D): Mesh[] {
+  return descendantsOf(scene).filter(
+    (object: Object3D): object is Mesh =>
+      object instanceof Mesh && object.geometry instanceof BoxGeometry,
+  );
+}
+
+function tofHoleRings(scene: Object3D): Line[] {
+  const hole = POINTER_CASING.tofBeamHole;
+  const center: StagePoint = toStagePoint(hole.center.x, hole.center.y, 0);
+  return rings(scene, {
+    points: 49,
+    radius: hole.diameter / 2,
+    centerX: center.x,
+    centerZ: center.z,
+  });
+}
+
+function tofHoleTubeMesh(scene: Object3D): Mesh {
+  const hole = POINTER_CASING.tofBeamHole;
+  return firstOf(
+    cylinderMeshes(scene, {
+      radius: hole.diameter / 2,
+      height: hole.z.max - hole.z.min,
+      radialSegments: 32,
+      openEnded: true,
+    }),
+    "ToF hole tube",
+  );
+}
+
+function buttonOpeningRings(scene: Object3D): Line[] {
+  const opening = POINTER_CASING.buttonOpening;
+  const center: StagePoint = toStagePoint(opening.center.x, opening.center.y, 0);
+  return rings(scene, {
+    points: 41,
+    radius: opening.diameter / 2,
+    centerX: center.x,
+    centerZ: center.z,
+  });
+}
+
+function buttonPlungerMesh(scene: Object3D): Mesh {
+  const plunger = POINTER_CASING.buttonPlunger;
+  return firstOf(
+    cylinderMeshes(scene, {
+      radius: plunger.diameter / 2,
+      height: plunger.z.max - plunger.z.min,
+      radialSegments: 28,
+      openEnded: false,
+    }),
+    "button plunger",
+  );
+}
+
+function usbOpeningOutline(scene: Object3D): Line {
+  const opening = POINTER_CASING.usbOpening;
+  const stageX: number = toStagePoint(opening.x.max, 0, 0).x;
+  const outlines: Line[] = flatLines(scene).filter((line: Line): boolean => {
+    const positions = line.geometry.getAttribute("position");
+    if (positions.count !== 5) {
+      return false;
+    }
+    return axisValues(positions, "x").every(
+      (x: number): boolean => Math.abs(x - stageX) < 1e-9,
+    );
+  });
+  return firstOf(outlines, "USB opening outline");
+}
+
+interface FastenerMeshes {
+  readonly heads: Mesh[];
+  readonly nuts: Mesh[];
+  readonly bores: Mesh[];
+  readonly plugs: Mesh[];
+}
+
+function fastenerMeshes(scene: Object3D): FastenerMeshes {
+  const bolt = POINTER_CASING.fasteners.bolt;
+  const nut = POINTER_CASING.fasteners.nut;
+  const hexRadius: number = bolt.acrossFlats / Math.sqrt(3);
+  return {
+    heads: cylinderMeshes(scene, {
+      radius: hexRadius,
+      height: bolt.headHeight,
+      radialSegments: 6,
+    }),
+    nuts: cylinderMeshes(scene, {
+      radius: hexRadius,
+      height: nut.height,
+      radialSegments: 6,
+    }),
+    bores: cylinderMeshes(scene, {
+      radius: bolt.shankDiameter / 2 + 0.05,
+      height: nut.height + 0.08,
+      radialSegments: 20,
+    }),
+    plugs: cylinderMeshes(scene, {
+      radius: POINTER_CASING.bosses.throughHole / 2,
+      height: POINTER_BOARD.thickness + 0.04,
+      radialSegments: 24,
+    }),
+  };
+}
+
+interface PositionAttribute {
+  readonly count: number;
+  getX(index: number): number;
+  getY(index: number): number;
+  getZ(index: number): number;
+}
+
+function axisValues(positions: PositionAttribute, axis: "x" | "y" | "z"): number[] {
+  const values: number[] = [];
+  for (let index: number = 0; index < positions.count; index += 1) {
+    values.push(
+      axis === "x"
+        ? positions.getX(index)
+        : axis === "y"
+          ? positions.getY(index)
+          : positions.getZ(index),
+    );
+  }
+  return values;
+}
+
+/** Float32 attribute values rounded to their modelled precision, deduplicated. */
+function uniqueRounded(values: readonly number[]): number[] {
+  return [
+    ...new Set(values.map((value: number): number => Math.round(value * 1e6) / 1e6)),
+  ].sort((a: number, b: number): number => a - b);
+}
+
+interface DisposalAudit {
+  readonly geometries: Map<BufferGeometry, number>;
+  readonly materials: Map<Material, number>;
+}
+
+/** Records every geometry/material dispose call made on the shared prototypes. */
+function auditDisposal(): DisposalAudit {
+  const geometries: Map<BufferGeometry, number> = new Map();
+  const materials: Map<Material, number> = new Map();
+  vi.spyOn(BufferGeometry.prototype, "dispose").mockImplementation(function (
+    this: BufferGeometry,
+  ): void {
+    geometries.set(this, (geometries.get(this) ?? 0) + 1);
+  });
+  vi.spyOn(Material.prototype, "dispose").mockImplementation(function (
+    this: Material,
+  ): void {
+    materials.set(this, (materials.get(this) ?? 0) + 1);
+  });
+  return { geometries, materials };
+}
+
+interface SceneResources {
+  readonly geometries: ReadonlySet<BufferGeometry>;
+  readonly materials: ReadonlySet<Material>;
+}
+
+function collectObjectResources(
+  object: Object3D,
+  geometries: Set<BufferGeometry>,
+  materials: Set<Material>,
+): void {
+  if (!(object instanceof Mesh) && !(object instanceof Line)) {
+    return;
+  }
+  geometries.add(object.geometry);
+  const material = object.material;
+  if (Array.isArray(material)) {
+    for (const item of material) {
+      materials.add(item);
+    }
+  } else {
+    materials.add(material);
+  }
+}
+
+/** Every geometry/material reachable in the rendered scene graph. */
+function sceneResources(scene: Object3D): SceneResources {
+  const geometries: Set<BufferGeometry> = new Set();
+  const materials: Set<Material> = new Set();
+  scene.traverse((object: Object3D) => collectObjectResources(object, geometries, materials));
+  return { geometries, materials };
+}
+
+/**
+ * Every geometry/material attached to a parent while the audit is active. Used
+ * when construction fails before a rendered scene exists.
+ */
+function auditAttachments(): SceneResources {
+  const geometries: Set<BufferGeometry> = new Set();
+  const materials: Set<Material> = new Set();
+  const originalAdd = Object3D.prototype.add;
+  vi.spyOn(Object3D.prototype, "add").mockImplementation(function (
+    this: Object3D,
+    ...objects: Object3D[]
+  ): Object3D {
+    for (const object of objects) {
+      collectObjectResources(object, geometries, materials);
+    }
+    return originalAdd.apply(this, objects);
+  });
+  return { geometries, materials };
+}
+
+/** Each expected resource was disposed, exactly once, and nothing else was. */
+function expectDisposedExactlyOnce<T>(
+  calls: ReadonlyMap<T, number>,
+  expected: ReadonlySet<T>,
+  label: string,
+): void {
+  expect(calls.size, `${label} distinct disposals`).toBe(expected.size);
+  for (const item of expected) {
+    expect(calls.get(item), `${label} disposal count`).toBe(1);
+  }
+}
+
 /**
  * World-space placement of the beam cone meshes: each mesh must sit at the
  * midpoint of the model beam and point its local -Y axis along the beam.
@@ -474,13 +790,51 @@ function pushBeamRingPoints(points: StagePoint[], beam: BeamStageGeometry): void
 }
 
 /**
- * Independent world bounds of the whole model (board, components, modelled
- * features and, for Back, the truncated beam cone), derived from the model data
- * rather than from the stage's own internal bounds list.
+ * Independent stage-frame extents of the casing and its fasteners, derived from
+ * the casing record (outer footprint unioned with the bolt-head, nut and
+ * plunger z ranges) rather than from the stage's own bounds constant.
+ */
+function casingHardwareBounds(): CasingStageBounds {
+  const outer = POINTER_CASING.outerShell;
+  const corner: StagePoint = toStagePoint(outer.rect.x1, outer.rect.y1, 0);
+  const opposite: StagePoint = toStagePoint(outer.rect.x2, outer.rect.y2, 0);
+  const ys: readonly number[] = [
+    outer.z.min,
+    outer.z.max,
+    POINTER_CASING.fasteners.bolt.headFaceZ.min,
+    POINTER_CASING.fasteners.bolt.headFaceZ.max,
+    POINTER_CASING.fasteners.nut.faceZ.min,
+    POINTER_CASING.fasteners.nut.faceZ.max,
+    POINTER_CASING.buttonPlunger.z.min,
+    POINTER_CASING.buttonPlunger.z.max,
+  ];
+  return {
+    x: { min: corner.x, max: opposite.x },
+    y: { min: Math.min(...ys), max: Math.max(...ys) },
+    z: { min: corner.z, max: opposite.z },
+  };
+}
+
+function pushStageExtentPoints(points: StagePoint[], bounds: CasingStageBounds): void {
+  for (const x of [bounds.x.min, bounds.x.max]) {
+    for (const y of [bounds.y.min, bounds.y.max]) {
+      for (const z of [bounds.z.min, bounds.z.max]) {
+        points.push({ x, y, z });
+      }
+    }
+  }
+}
+
+/**
+ * Independent world bounds of the whole model (board, casing and fasteners,
+ * components, modelled features and, for Back, the truncated beam cone),
+ * derived from the model data rather than from the stage's own internal bounds
+ * list.
  */
 function stageBounds(includeBeam: boolean): StagePoint[] {
   const points: StagePoint[] = [];
   pushBoxPoints(points, POINTER_BOARD.outline, { min: 0, max: POINTER_BOARD.thickness });
+  pushStageExtentPoints(points, casingHardwareBounds());
   for (const component of POINTER_COMPONENTS) {
     pushBoxPoints(points, component.courtyard, component.height);
   }
@@ -548,6 +902,7 @@ beforeEach(() => {
   rendererState.forced = 0;
   rendererState.pixelRatios.length = 0;
   rendererState.lastRender = null;
+  rendererState.failedGeometry = null;
   TestResizeObserver.instances.length = 0;
   viewportSize = { width: 960, height: 420 };
   installLayoutStubs();
@@ -628,11 +983,11 @@ describe("PointerStage", () => {
       (item: HTMLElement): string => item.textContent ?? "",
     );
     expect(facts).toEqual([
-      "Board 160 × 55 mm, handheld pointer",
-      "ToF emitter (U3) on the back side, far left; beam leaves the back face",
-      "Thumb button SW1 left of the ESP32, clear board below for grip",
-      "ESP32 DevKit V1 on the front right, USB at the edge",
-      "Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors",
+      "Board 160 × 55 mm in a 166 × 61 mm two-shell casing, 4× M2.5 hex bolts",
+      "ToF emitter (U3) on the back side, far left; beam exits the back shell through a Ø5 mm hole",
+      "Thumb button SW1 left of the ESP32, clear board below; case plunger through the front shell",
+      "ESP32 DevKit V1 on the front right, USB at the edge; USB opening in the front shell",
+      "Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors inside the front shell",
     ]);
     expect(view.queryByRole("status")).toBeNull();
     expect(view.getByRole("button", { name: "Back" })).toBeDisabled();
@@ -652,6 +1007,7 @@ describe("PointerStage", () => {
     expect(front.container.querySelector("#pointer-stage-summary")).toHaveTextContent(
       "shown from the front",
     );
+    expectCasingOutlineSuffix(front.container);
     expect(front.getByText("Front view · provisional handheld layout")).toBeInTheDocument();
     front.unmount();
 
@@ -665,6 +1021,7 @@ describe("PointerStage", () => {
     expect(back.container.querySelector("#pointer-stage-summary")).toHaveTextContent(
       "shown from the back at a slight tilt",
     );
+    expectCasingOutlineSuffix(back.container);
     expect(back.getByText("Back view · provisional handheld layout")).toBeInTheDocument();
     back.unmount();
 
@@ -672,6 +1029,7 @@ describe("PointerStage", () => {
     expect(top.container.querySelector("#pointer-stage-description")).toHaveTextContent(
       "seen in plan",
     );
+    expectCasingOutlineSuffix(top.container);
     expect(top.getByText("Top view · provisional handheld layout")).toBeInTheDocument();
   });
 
@@ -727,6 +1085,28 @@ describe("PointerStage", () => {
       await expectCameraFits(aspect);
     });
   }
+
+  it("keeps the casing and fastener extents inside the fitted frame", async () => {
+    viewportSize = { width: 320, height: 208 };
+    const view = await renderStageHarness();
+    const corners: StagePoint[] = [];
+    pushStageExtentPoints(corners, casingHardwareBounds());
+    const views: readonly { readonly name: PointerView; readonly button: string }[] = [
+      { name: "front", button: "Front" },
+      { name: "back", button: "Back" },
+      { name: "top", button: "Top" },
+    ];
+    for (const entry of views) {
+      fireEvent.click(view.getByRole("button", { name: entry.button }));
+      flush();
+      const camera: PerspectiveCamera = lastRenderedCamera();
+      for (const corner of corners) {
+        const projected: Vector3 = new Vector3(corner.x, corner.y, corner.z).project(camera);
+        expect(Math.abs(projected.x), `${entry.name} casing x`).toBeLessThanOrEqual(0.805);
+        expect(Math.abs(projected.y), `${entry.name} casing y`).toBeLessThanOrEqual(0.805);
+      }
+    }
+  });
 
   it("shows the beam cone and through-board ghost edges only in the Back view", async () => {
     const view = await renderStageHarness();
@@ -785,6 +1165,223 @@ describe("PointerStage", () => {
     fireEvent.click(view.getByRole("button", { name: "Back" }));
     flush();
     assertFrontDetails(false);
+  });
+
+  it("draws both casing shells as dashed outlines on the outer footprint", async () => {
+    await renderStageHarness();
+    const scene: Object3D = lastRenderedScene();
+    const outer = POINTER_CASING.outerShell;
+    const width: number = outer.rect.x2 - outer.rect.x1;
+    const depth: number = outer.rect.y2 - outer.rect.y1;
+    const shells: readonly { readonly name: string; readonly z: HeightRange }[] = [
+      { name: "front", z: POINTER_CASING.frontShell.z },
+      { name: "back", z: POINTER_CASING.backShell.z },
+    ];
+    for (const shell of shells) {
+      const height: number = shell.z.max - shell.z.min;
+      const matches: Mesh[] = boxMeshes(scene).filter((mesh: Mesh): boolean => {
+        const geometry = mesh.geometry;
+        if (!(geometry instanceof BoxGeometry)) {
+          return false;
+        }
+        const parameters = geometry.parameters;
+        return (
+          Math.abs(parameters.width - width) < 1e-9 &&
+          Math.abs(parameters.height - height) < 1e-9 &&
+          Math.abs(parameters.depth - depth) < 1e-9
+        );
+      });
+      expect(matches, `${shell.name} shell`).toHaveLength(1);
+      const shellMesh: Mesh = firstOf(matches, `${shell.name} shell`);
+      const position: Vector3 = worldPositionOf(scene, shellMesh);
+      expect(position.x).toBeCloseTo(0, 9);
+      expect(position.y).toBeCloseTo((shell.z.min + shell.z.max) / 2, 9);
+      expect(position.z).toBeCloseTo(0, 9);
+      const edges: LineSegments[] = shellMesh.children.filter(
+        (child: Object3D): child is LineSegments => child instanceof LineSegments,
+      );
+      const edge: LineSegments = firstOf(edges, `${shell.name} shell edges`);
+      expect(edge.material).toBeInstanceOf(LineDashedMaterial);
+    }
+  });
+
+  it("draws the Ø5 ToF hole tube and both rings on the back wall at the beam axis", async () => {
+    await renderStageHarness();
+    const scene: Object3D = lastRenderedScene();
+    const hole = POINTER_CASING.tofBeamHole;
+    const tube: Mesh = tofHoleTubeMesh(scene);
+    const center: StagePoint = toStagePoint(
+      hole.center.x,
+      hole.center.y,
+      (hole.z.min + hole.z.max) / 2,
+    );
+    expect(center).toEqual({ x: -57, y: -11, z: -0.5 });
+    const position: Vector3 = worldPositionOf(scene, tube);
+    expect(position.x).toBeCloseTo(center.x, 9);
+    expect(position.y).toBeCloseTo(center.y, 9);
+    expect(position.z).toBeCloseTo(center.z, 9);
+
+    const ringMeshes: Line[] = tofHoleRings(scene);
+    expect(ringMeshes).toHaveLength(2);
+    const ringY: number[] = uniqueRounded(
+      ringMeshes.map((ring: Line): number => ring.geometry.getAttribute("position").getY(0)),
+    );
+    expect(ringY).toEqual([hole.z.min, hole.z.max]);
+  });
+
+  it("draws the button opening rings and the case plunger through the front shell", async () => {
+    await renderStageHarness();
+    const scene: Object3D = lastRenderedScene();
+    const opening = POINTER_CASING.buttonOpening;
+    const plunger = POINTER_CASING.buttonPlunger;
+    const plungerMesh: Mesh = buttonPlungerMesh(scene);
+    const plungerCenter: StagePoint = toStagePoint(
+      plunger.center.x,
+      plunger.center.y,
+      (plunger.z.min + plunger.z.max) / 2,
+    );
+    expect(plungerCenter.x).toBe(3);
+    expect(plungerCenter.y).toBeCloseTo(12.85, 12);
+    expect(plungerCenter.z).toBe(7.5);
+    expect(effectiveVisible(plungerMesh)).toBe(true);
+    const plungerPosition: Vector3 = worldPositionOf(scene, plungerMesh);
+    expect(
+      plungerPosition.distanceTo(
+        new Vector3(plungerCenter.x, plungerCenter.y, plungerCenter.z),
+      ),
+    ).toBeLessThan(1e-9);
+
+    const plungerGeometry = plungerMesh.geometry;
+    if (!(plungerGeometry instanceof CylinderGeometry)) {
+      throw new Error("the case plunger is not a cylinder");
+    }
+    const plungerHeight: number = plungerGeometry.parameters.height;
+    const plungerTop: number = plungerPosition.y + plungerHeight / 2;
+    const plungerBottom: number = plungerPosition.y - plungerHeight / 2;
+    // The cap protrudes 2.0 mm beyond the front shell outer face, level with
+    // the nut tops, and starts at the SW1 cap.
+    expect(plungerTop).toBeCloseTo(plunger.z.max, 12);
+    expect(plungerTop).toBeCloseTo(17.6, 12);
+    expect(plungerTop).toBeGreaterThan(POINTER_CASING.outerShell.z.max);
+    expect(plungerTop).toBeCloseTo(POINTER_CASING.fasteners.nut.faceZ.max, 12);
+    expect(plungerBottom).toBeCloseTo(plunger.z.min, 12);
+    expect(plungerBottom).toBeCloseTo(POINTER_BUTTON_CAP.height.max, 12);
+
+    const ringMeshes: Line[] = buttonOpeningRings(scene);
+    expect(ringMeshes).toHaveLength(2);
+    const ringY: number[] = uniqueRounded(
+      ringMeshes.map((ring: Line): number => ring.geometry.getAttribute("position").getY(0)),
+    );
+    expect(ringY).toEqual([opening.z.min, opening.z.max]);
+    // The plunger passes through the opening and stands proud of the shell.
+    expect(plunger.z.min).toBeLessThanOrEqual(opening.z.min);
+    expect(plunger.z.max).toBeGreaterThan(opening.z.max);
+  });
+
+  it("draws the USB opening outline on the front shell's +x wall", async () => {
+    await renderStageHarness();
+    const scene: Object3D = lastRenderedScene();
+    const opening = POINTER_CASING.usbOpening;
+    const outline: Line = usbOpeningOutline(scene);
+    const positions = outline.geometry.getAttribute("position");
+    const corner: StagePoint = toStagePoint(opening.x.max, opening.y.min, opening.z.min);
+    const opposite: StagePoint = toStagePoint(opening.x.max, opening.y.max, opening.z.max);
+    expect(uniqueRounded(axisValues(positions, "y"))).toEqual([corner.y, opposite.y]);
+    expect(uniqueRounded(axisValues(positions, "z"))).toEqual([corner.z, opposite.z]);
+  });
+
+  it("places six-sided bolt heads and nuts with a bore, and board hole plugs, at H1-H4", async () => {
+    await renderStageHarness();
+    const scene: Object3D = lastRenderedScene();
+    const bolt = POINTER_CASING.fasteners.bolt;
+    const nut = POINTER_CASING.fasteners.nut;
+    const { heads, nuts, bores, plugs }: FastenerMeshes = fastenerMeshes(scene);
+    expect(heads).toHaveLength(POINTER_MOUNTING_HOLES.length);
+    expect(nuts).toHaveLength(POINTER_MOUNTING_HOLES.length);
+    expect(bores).toHaveLength(POINTER_MOUNTING_HOLES.length);
+    expect(plugs).toHaveLength(POINTER_MOUNTING_HOLES.length);
+
+    const headY: number = (bolt.headFaceZ.min + bolt.headFaceZ.max) / 2;
+    const nutY: number = (nut.faceZ.min + nut.faceZ.max) / 2;
+    for (const hole of POINTER_MOUNTING_HOLES) {
+      const center: StagePoint = toStagePoint(hole.origin.x, hole.origin.y, 0);
+      const atCenter = (meshes: readonly Mesh[], label: string): Mesh =>
+        firstOf(
+          meshes.filter((mesh: Mesh): boolean => {
+            const position: Vector3 = worldPositionOf(scene, mesh);
+            return (
+              Math.abs(position.x - center.x) < 1e-9 &&
+              Math.abs(position.z - center.z) < 1e-9
+            );
+          }),
+          `${hole.ref} ${label}`,
+        );
+
+      const head: Mesh = atCenter(heads, "bolt head");
+      expect(worldPositionOf(scene, head).y).toBeCloseTo(headY, 9);
+      expect(worldPositionOf(scene, head).y - bolt.headHeight / 2).toBeCloseTo(
+        bolt.headFaceZ.min,
+        9,
+      );
+      expect(worldPositionOf(scene, head).y + bolt.headHeight / 2).toBeCloseTo(
+        bolt.headFaceZ.max,
+        9,
+      );
+      const nutMesh: Mesh = atCenter(nuts, "nut");
+      expect(worldPositionOf(scene, nutMesh).y).toBeCloseTo(nutY, 9);
+      const bore: Mesh = atCenter(bores, "nut bore");
+      expect(worldPositionOf(scene, bore).y).toBeCloseTo(nutY, 9);
+      const plug: Mesh = atCenter(plugs, "board hole plug");
+      expect(worldPositionOf(scene, plug).y).toBeCloseTo(POINTER_BOARD.thickness / 2, 9);
+      const plugMaterial = plug.material;
+      expect(plugMaterial).toBeInstanceOf(MeshBasicMaterial);
+      if (plugMaterial instanceof MeshBasicMaterial) {
+        expect(plugMaterial.color.equals(new Color(stageToken("--stage-bg")))).toBe(true);
+      }
+    }
+  });
+
+  it("hides the front-shell details in Back and keeps the back-shell hardware visible", async () => {
+    const view = await renderStageHarness();
+
+    const assertVisibility = (expectedFront: boolean): void => {
+      const scene: Object3D = lastRenderedScene();
+      const fasteners: FastenerMeshes = fastenerMeshes(scene);
+      const frontDetails: Object3D[] = [
+        buttonPlungerMesh(scene),
+        ...buttonOpeningRings(scene),
+        usbOpeningOutline(scene),
+        ...fasteners.nuts,
+        ...fasteners.bores,
+      ];
+      // Plunger + two button rings + USB outline + four nuts + four bores.
+      expect(frontDetails).toHaveLength(12);
+      for (const object of frontDetails) {
+        expect(effectiveVisible(object), "front-shell detail").toBe(expectedFront);
+      }
+      const backDetails: Object3D[] = [
+        tofHoleTubeMesh(scene),
+        ...tofHoleRings(scene),
+        ...fasteners.heads,
+        ...fasteners.plugs,
+      ];
+      // ToF tube + two ToF rings + four bolt heads + four board hole plugs.
+      expect(backDetails).toHaveLength(11);
+      for (const object of backDetails) {
+        expect(effectiveVisible(object), "back-side hardware").toBe(true);
+      }
+    };
+
+    assertVisibility(true);
+    fireEvent.click(view.getByRole("button", { name: "Top" }));
+    flush();
+    assertVisibility(true);
+    fireEvent.click(view.getByRole("button", { name: "Back" }));
+    flush();
+    assertVisibility(false);
+    fireEvent.click(view.getByRole("button", { name: "Front" }));
+    flush();
+    assertVisibility(true);
   });
 
   it("fills the front zone from the front-zone token in Front and Top and hides it in Back", async () => {
@@ -926,24 +1523,28 @@ describe("PointerStage", () => {
     expect(nextCanvas).not.toHaveAttribute("hidden");
   });
 
-  it("disposes every tracked resource when unmounted", async () => {
-    const geometryDispose = vi.spyOn(BufferGeometry.prototype, "dispose");
-    const materialDispose = vi.spyOn(Material.prototype, "dispose");
+  it("disposes exactly the scene's geometries and materials when unmounted", async () => {
+    const audit: DisposalAudit = auditDisposal();
     const view = await renderStageHarness();
+    const expected: SceneResources = sceneResources(lastRenderedScene());
 
     expect(rendererState.instances).toBe(1);
+    // The scene really contains a substantial resource set to account for.
+    expect(expected.geometries.size).toBeGreaterThan(10);
+    expect(expected.materials.size).toBeGreaterThan(5);
+
     view.unmount();
 
     expect(rendererState.disposed).toBe(1);
     expect(rendererState.forced).toBe(1);
-    expect(geometryDispose.mock.calls.length).toBeGreaterThan(10);
-    expect(materialDispose.mock.calls.length).toBeGreaterThan(5);
+    expectDisposedExactlyOnce(audit.geometries, expected.geometries, "geometry");
+    expectDisposedExactlyOnce(audit.materials, expected.materials, "material");
     expect(view.container.querySelector("canvas")).toBeNull();
   });
 
-  it("cleans up a partially built scene when setup fails and recovers on retry", async () => {
-    const geometryDispose = vi.spyOn(BufferGeometry.prototype, "dispose");
-    const materialDispose = vi.spyOn(Material.prototype, "dispose");
+  it("cleans up every attached resource when setup fails and recovers on retry", async () => {
+    const audit: DisposalAudit = auditDisposal();
+    const attached: SceneResources = auditAttachments();
     rendererState.failLate = true;
     const view = render(() => <StageHarness />);
 
@@ -954,8 +1555,19 @@ describe("PointerStage", () => {
     expect(rendererState.instances).toBe(1);
     expect(rendererState.disposed).toBe(1);
     expect(rendererState.forced).toBe(1);
-    expect(geometryDispose.mock.calls.length).toBeGreaterThan(10);
-    expect(materialDispose.mock.calls.length).toBeGreaterThan(5);
+    expect(attached.geometries.size).toBeGreaterThan(10);
+    expect(attached.materials.size).toBeGreaterThan(5);
+    expectDisposedExactlyOnce(audit.geometries, attached.geometries, "geometry");
+    expectDisposedExactlyOnce(audit.materials, attached.materials, "material");
+    // The throwing PlaneGeometry constructor never returned its instance to the
+    // component, so that one geometry was never wired in or tracked. It holds no
+    // GPU resource; every attached resource above was disposed.
+    const orphan: BufferGeometry | null = rendererState.failedGeometry;
+    expect(orphan).not.toBeNull();
+    if (orphan !== null) {
+      expect(attached.geometries.has(orphan)).toBe(false);
+      expect(audit.geometries.has(orphan)).toBe(false);
+    }
     expect(view.container.querySelector("canvas")).toBeNull();
 
     rendererState.failLate = false;
@@ -996,5 +1608,27 @@ describe("PointerStage", () => {
     await waitFor(() => {
       expect(view.getByRole("heading", { level: 2, name: "Pointer model" })).toHaveFocus();
     });
+  });
+
+  it("starts the scene and visits every view without Solid diagnostics", async () => {
+    const { artifact } = await captureArtifact(
+      async () => {
+        const view = await renderStageHarness();
+        for (const name of ["Back", "Top", "Front"]) {
+          fireEvent.click(view.getByRole("button", { name }));
+          flush();
+        }
+        fireEvent.click(view.getByRole("button", { name: "Reset view" }));
+        flush();
+        view.unmount();
+      },
+      { scenario: "pointer-stage-views", attribution: false },
+    );
+
+    // The capture really ran (meta present, time measured) and saw no diagnostics.
+    expect(artifact.scenario).toBe("pointer-stage-views");
+    expect(artifact.attribution).toBeNull();
+    expect(artifact.durationMs).toBeGreaterThan(0);
+    expect(artifact.diagnostics).toEqual([]);
   });
 });

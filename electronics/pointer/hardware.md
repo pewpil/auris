@@ -153,6 +153,10 @@ The board follows the provisional handheld layout in [`handheld/handheld-layout.
 
 The KiCad project and detailed placement/routing record live in this directory: `pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`, and [`pcb-design.md`](pcb-design.md).
 
+## Mounting holes and casing (provisional)
+
+The carrier has four Ø2.8 mm NPTH mounting holes (H1-H4 at (10,10), (150,10), (10,45) and (157.2,52.2) mm) with no net, for M2.5 hex bolts. A mating two-shell casing is modelled in SolidCraft (`handheld/solidcraft/`, design assist) and recorded in `handheld/handheld-layout.json` under `casing`: 2.0 mm walls, shells split at the PCB midplane, a Ø5.0 ToF beam hole through the back wall at (23, 27), a USB opening in the front +x wall, a Ø7.0 button opening with a Ø5.5 button cap/plunger that protrudes 2.0 mm beyond the outer front face (level with the hex-nut tops), and Ø4.4 bosses at H1-H4. Fastening is 4× M2.5 hex-head bolts + 4× M2.5 hex nuts (hex bolts, not screws; head on the outer back face, nut on the outer front face), which are standard hardware, not printed. The casing shells and button cap are **intended to be 3D printed** (polymer; material/process TBD; print notes in `casing.print_notes`: open trays printed outer-face-down, a short USB-slot bridge, brim for the small button cap, Ø2.8 hole reaming, no fillets/draft/lip/gasket/inserts). Everything is provisional and not fabrication authority: hardware dimensions, print tolerances/finish, recess/counterbore and physical fit are open.
+
 ## Open items / verification checks
 
 - [ ] Inspect the physical 30-pin ESP32 DevKit V1 silkscreen, especially the `VN`/`VIN` end labels.
@@ -161,6 +165,7 @@ The KiCad project and detailed placement/routing record live in this directory: 
 - [ ] Measure U2 and U4 onboard pull-ups; decide whether to populate or leave DNP R1/R2.
 - [ ] Confirm the module powers cleanly from 3V3 and SDA/SCL never exceed 3.3 V.
 - [ ] Physical fit check of the provisional 160 x 55 mm handheld board: button reach, clear hand-support area below the button, ToF aperture normal to the board, and USB access. The KiCad layout itself is complete and verified (ERC/DRC/parity 0, `check_pcb.py` 0 failures; see [`pcb-design.md`](pcb-design.md)).
+- [ ] Physical fit check of the two-shell casing (SolidCraft model, provisional): M2.5 hex bolts/nuts, boss alignment at H1-H4, ToF beam hole over the U3 aperture, USB and button openings, the 2.0 mm button-cap protrusion, and wall/tolerance clearances. Recess/counterbore and finish are not designed. The casing is intended to be 3D printed (bolts/nuts are hardware): test-print `Case_Front`, `Case_Back` and `Case_Button` to verify clearances/shrink, USB-slot bridging, button-cap brim and Ø2.8 hole size (ream if needed).
 - [ ] Plan magnetometer placement away from ferromagnetic parts, cable, and battery; perform hard/soft-iron calibration.
 - [ ] Firmware integration (how magnetometer data is read, timestamped, and fused; whether DRDY is used) is **not** covered here.
 - [ ] Verify C1–C4 assembly/polarity and pull-up population on the built board.

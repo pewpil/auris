@@ -432,5 +432,240 @@
       },
       "role": "SCL pull-up. DNP by default (populate after the pull-up audit). Top-right strip above the ESP32."
     }
-  ]
+  ],
+  "mounting_holes_note": "Origins use the same board frame as components (see coordinate_frame): origin at the outline corner, +x right (USB end), +y down the page. These are mechanical NPTH holes, not electrical components; their footprint courtyard is the \u00d84.4 casing boss envelope.",
+  "mounting_holes": [
+    {
+      "ref": "H1",
+      "origin": [
+        10.0,
+        10.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 hex-bolt clearance through the PCB for the mating two-shell casing: the bolt passes the back shell, the PCB and the front shell into an M2.5 hex nut; each shell carries an integral \u00d84.4 boss around the hole. NPTH, no net, no copper in the hole (GND pours clear it). See casing.bosses and casing.fasteners."
+    },
+    {
+      "ref": "H2",
+      "origin": [
+        150.0,
+        10.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 hex-bolt clearance through the PCB for the mating two-shell casing: the bolt passes the back shell, the PCB and the front shell into an M2.5 hex nut; each shell carries an integral \u00d84.4 boss around the hole. NPTH, no net, no copper in the hole (GND pours clear it). See casing.bosses and casing.fasteners."
+    },
+    {
+      "ref": "H3",
+      "origin": [
+        10.0,
+        45.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 hex-bolt clearance through the PCB for the mating two-shell casing: the bolt passes the back shell, the PCB and the front shell into an M2.5 hex nut; each shell carries an integral \u00d84.4 boss around the hole. NPTH, no net, no copper in the hole (GND pours clear it). See casing.bosses and casing.fasteners."
+    },
+    {
+      "ref": "H4",
+      "origin": [
+        157.2,
+        52.2
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 hex-bolt clearance through the PCB for the mating two-shell casing: the bolt passes the back shell, the PCB and the front shell into an M2.5 hex nut; each shell carries an integral \u00d84.4 boss around the hole. NPTH, no net, no copper in the hole (GND pours clear it). See casing.bosses and casing.fasteners. Corner hole at the +x/grip end: 1.4 mm hole edge to the board edge, 2.60 mm centre to the U1 courtyard (2.595 mm to the courtyard bounding box)."
+    }
+  ],
+  "casing": {
+    "status": "PROVISIONAL - not fabrication authority",
+    "record_note": "Mating two-shell casing for the pointer, modeled in SolidCraft under electronics/pointer/handheld/solidcraft/ (3D design-assist; its owner keeps the .sc model and renders in lockstep with this record). The electronic design records remain authoritative for board geometry.",
+    "frame": "Layout frame as coordinate_frame: board x 0..160 to the right (USB end), y 0..55 down the page, z out of the front face (z=0 is the PCB back face, z=1.6 the front face). SolidCraft frame mapping: X = x - 80, Y = 27.5 - y, Z = z (mm).",
+    "split_plane_z": 0.8,
+    "split_plane_note": "Two shells mate at the PCB midplane (z=0.8, inside the 1.6 mm board).",
+    "wall_thickness": 2.0,
+    "board_edge_clearance": 1.0,
+    "inner_cavity": {
+      "x1": -1.0,
+      "y1": -1.0,
+      "x2": 161.0,
+      "y2": 56.0,
+      "z1": -10.0,
+      "z2": 13.6
+    },
+    "outer_shell": {
+      "x1": -3.0,
+      "y1": -3.0,
+      "x2": 163.0,
+      "y2": 58.0,
+      "z1": -12.0,
+      "z2": 15.6
+    },
+    "front_shell": {
+      "z1": 0.8,
+      "z2": 15.6,
+      "cavity_z1": 0.8,
+      "cavity_z2": 13.6,
+      "note": "Front (+z, hand/user side) shell. Outer wall on the front face is z 13.6..15.6."
+    },
+    "back_shell": {
+      "z1": -12.0,
+      "z2": 0.8,
+      "cavity_z1": -10.0,
+      "cavity_z2": 0.8,
+      "note": "Back (-z, ToF/beam side) shell. Outer wall on the back face is z -12..-10."
+    },
+    "height_assumptions": {
+      "tallest_front_part": {
+        "ref": "C4",
+        "top_z": 12.6,
+        "clearance_to_front_cavity_top": 1.0
+      },
+      "tof_aperture_bottom_z": -9.0,
+      "clearance_to_back_cavity_bottom": 1.0,
+      "note": "C4 height and the U3 aperture plane are assumptions; cavity z bounds are set 1.0 mm beyond them."
+    },
+    "tof_beam_hole": {
+      "center": [
+        23.0,
+        27.0
+      ],
+      "solidcraft_center": [
+        -57.0,
+        0.5
+      ],
+      "diameter": 5.0,
+      "z": [
+        -12.0,
+        -10.0
+      ],
+      "wall": "back shell outer wall",
+      "beam_model": {
+        "aperture_plane_z": -9.0,
+        "aperture_radius": 1.0,
+        "half_angle_deg": 12.5,
+        "radius_at_wall_inner_face": 1.222,
+        "radius_at_wall_outer_face": 1.665,
+        "assumption_note": "Cone from the U3 aperture plane: radius = aperture_radius + (z_aperture - z) * tan(half_angle). The 1.0 mm aperture radius and the -9.0 mm aperture plane are provisional; the briefed value is ~1.665 mm at z=-12."
+      },
+      "clearance_note": "Modelled beam radius 1.665 mm at the wall outer face (z=-12) < 2.5 mm hole radius (0.835 mm radial margin); at the inner face (z=-10) 1.222 mm."
+    },
+    "usb_opening": {
+      "shell": "front",
+      "wall": "+x",
+      "x": [
+        161.0,
+        163.0
+      ],
+      "y": [
+        31.0,
+        39.0
+      ],
+      "solidcraft_y": [
+        -11.5,
+        -3.5
+      ],
+      "z": [
+        8.4,
+        12.0
+      ],
+      "note": "Rectangular through-opening in the front shell's +x end wall for the ESP32 DevKit USB connector."
+    },
+    "button_opening": {
+      "shell": "front",
+      "wall": "+z top",
+      "center": [
+        83.0,
+        35.0
+      ],
+      "diameter": 7.0,
+      "z": [
+        13.6,
+        15.6
+      ],
+      "note": "Round hole through the front shell's top wall, centred on SW1."
+    },
+    "button_plunger": {
+      "center": [
+        83.0,
+        35.0
+      ],
+      "diameter": 5.5,
+      "z": [
+        8.1,
+        17.6
+      ],
+      "note": "Separate case button cap/plunger (not part of the PCB) between the SW1 cap top and the user's thumb; passes through the \u00d87.0 opening with 0.75 mm radial clearance (\u00d85.5 in \u00d87.0) and protrudes 2.0 mm beyond the outer front face (z 15.6), sitting level with the hex-nut tops (z 17.6)."
+    },
+    "bosses": {
+      "count": 4,
+      "refs": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "diameter": 4.4,
+      "through_hole": 2.8,
+      "front_z": [
+        1.6,
+        15.6
+      ],
+      "back_z": [
+        -12.0,
+        0.0
+      ],
+      "note": "Integral to the shells, from the PCB faces to the outer walls: front boss from the PCB front face (z=1.6) to the front outer face, back boss from the back outer face to the PCB back face (z=0). \u00d82.8 through-hole aligns with the PCB NPTH holes H1-H4. The boss envelope seats on the PCB face; copper clearance is enforced only around the \u00d82.8 hole (0.25 mm), not under the whole \u00d84.4 boss."
+    },
+    "fasteners": {
+      "type": "hex_bolts",
+      "description": "4x M2.5 hex-head bolts + 4x M2.5 hex nuts (hex bolts, not screws).",
+      "count": 4,
+      "bolt": {
+        "thread": "M2.5",
+        "head": "hex",
+        "head_height": 1.6,
+        "across_flats": 4.0,
+        "across_corners": 4.619,
+        "shank_diameter": 2.5,
+        "length": 30.0,
+        "shank_needed": 29.6,
+        "path": "back shell -> PCB -> front shell",
+        "head_face_z": [
+          -13.6,
+          -12.0
+        ],
+        "head_seat": "outer back shell face (z=-12), on the back boss face"
+      },
+      "nut": {
+        "thread": "M2.5",
+        "across_flats": 4.0,
+        "height": 2.0,
+        "face_z": [
+          15.6,
+          17.6
+        ],
+        "seat": "outer front shell face (z=15.6), on the front boss face"
+      },
+      "length_note": "Shank needed = 27.6 mm (outer back face to outer front face) + 2.0 mm nut = 29.6 mm; 30 mm bolt leaves ~0.4 mm past the nut."
+    },
+    "material": "The casing shells and button cap are INTENDED TO BE 3D PRINTED (polymer; specific material/process TBD, e.g. PLA/PETG). The 4x M2.5 hex bolts and 4x M2.5 hex nuts are standard hardware and are not printed. Print tolerances, finish and material remain open.",
+    "open_items": [
+      "Casing is intended to be 3D printed; material/process, print orientation, supports, clearances/shrink and post-processing (hole reaming) are unverified until a test print and physical fit check.",
+      "Physical fit, clearances and tolerances of both shells and the bosses are unverified.",
+      "Hex-bolt/nut recess, counterbore, or captive features are not designed; the head and nut currently protrude from the outer faces.",
+      "The 4.0 mm across-flats head/nut and 1.6/2.0 mm heights are provisional hardware assumptions.",
+      "C4 height (top z=12.6) and U3 aperture plane (-9.0) drive the cavity z bounds and are assumptions.",
+      "The casing is a design-assist model, not fabrication authority.",
+      "The \u00d84.4 bosses seat on the PCB faces; only the \u00d82.8 hole and its 0.25 mm copper clearance are enforced. No separate mechanical copper keep-out is defined under the boss envelope: copper and pours may resume at >=0.25 mm from the hole edge."
+    ],
+    "print_notes": [
+      "Print only Case_Front, Case_Back and Case_Button (the shells and the separate button cap). The hex bolts and hex nuts shown in the SolidCraft model are hardware reference, not printed parts.",
+      "Both shells are open trays; print them with the outer face on the bed, so no supports are needed for the vertical walls and bosses.",
+      "The front shell USB slot (8 x 3.6 mm through the side wall: y 31..39, z 8.4..12.0) creates a short bridge/lintel over the opening that may need bridging settings or a small support.",
+      "The separate button cap is a small cylinder (dia 5.5 x 9.5 mm: z 8.1..17.6); print it with a brim or plate adhesion for bed contact.",
+      "Print clearances/shrink are NOT adjusted in the model: 2.0 mm walls, dia 4.4 bosses with dia 2.8 bolt holes (0.8 mm radial boss wall), 0.75 mm radial button clearance in the dia 7.0 opening. Test-fit coupons or adjust per printer.",
+      "The dia 2.8 printed shell holes may need reaming/drilling to clear the M2.5 hex bolts.",
+      "No fillets, draft, lip, gasket, or thread inserts are modelled; physical print fit, tolerances and finish are open items."
+    ]
+  }
 }
