@@ -524,6 +524,11 @@
       "action": "edit",
       "resource": ".sandbox/impeccable/*",
       "effect": "ask"
+    },
+    {
+      "action": "figcraft_*",
+      "resource": "*",
+      "effect": "deny"
     }
   ],
   "mcp": {
@@ -563,6 +568,21 @@
         "environment": {
           "WORDCRAFT_NO_PREFS": "1"
         },
+        "disabled": false,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 120000,
+          "catalog": 60000,
+          "execution": 3600000
+        }
+      },
+      "figcraft": {
+        "type": "local",
+        "command": [
+          "bash",
+          ".opencode/scripts/figcraft-mcp"
+        ],
+        "cwd": ".",
         "disabled": false,
         "protocol": "legacy",
         "timeout": {

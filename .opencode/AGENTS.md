@@ -37,6 +37,8 @@ KiCad MCP: `.opencode/opencode.json` registers the local `kicad` server from `mi
 
 WordCraft MCP: `.opencode/opencode.json` registers the local `wordcraft` server through `.opencode/scripts/wordcraft-mcp`. The wrapper runs `wordcraft-cli mcp --headless` from the WordCraft AppImage discovered in `~/Applications/` (override with `WORDCRAFT_APPIMAGE`), caches the extracted CLI under the user cache directory (`auris/wordcraft-mcp`), and confines reads and writes to `thesis/` with `--automation-read-root` and `--automation-write-root`. It sets `WORDCRAFT_NO_PREFS=1` so headless runs do not touch the desktop app's preferences or logs. Use the `wordcraft` MCP tools for the thesis `.docx` documents.
 
+FigCraft MCP: `.opencode/opencode.json` registers the local `figcraft` server through `.opencode/scripts/figcraft-mcp`. The wrapper locates the FigCraft AppImage in `~/Applications/` (override with `FIGCRAFT_APPIMAGE`), runs `cli mcp`, and confines reads and writes to `dashboard/.superdesign/` with `--automation-read-root` and `--automation-write-root`. It defaults to `--when-closed headless` so agent calls never open or take over a desktop window; set `FIGCRAFT_WHEN_CLOSED=launch` only when a live FigCraft window is intended. All `figcraft_*` tools are denied by the project permissions and allowed only to `uiux-designer`, which owns the native `.figcraft` design source under `dashboard/.superdesign/`.
+
 ## Agent definitions
 
 `agents/` contains the active OpenCode agent files, one Markdown file per agent ID: the orchestrator, chat, and specialist subagents. Only the orchestrator edits these files; other agents return proposed changes.

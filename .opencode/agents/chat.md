@@ -40,4 +40,4 @@ Your role is described in this file, `.opencode/agents/chat.md`, and summarized 
 
 - Be direct and concise. Do not claim work is complete without evidence from the orchestrator.
 - Do not commit unless the user asks.
-- Keep decisions anchored in `AGENTS.md`, especially its split of sensing across the pointer, headpiece, and compute unit.
+- Keep decisions anchored in `AGENTS.md`, especially its split of sensing across the pointer, headpiece, and host.

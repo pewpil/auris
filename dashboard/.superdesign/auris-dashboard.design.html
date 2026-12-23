@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Auris dashboard · design source</title>
+<style>
+/* ============================================================
+   Tokens
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  /* Color: surfaces and text */
+  --bg: #F2F4F1;
+  --surface: #FBFCFA;
+  --surface-sunken: #E7EBE6;
+  --text: #141A17;
+  --text-muted: #4E5A53;
+  --text-subtle: #667169;
+  --border: #D5DBD5;
+  --border-strong: #7C8880;
+
+  /* Color: action */
+  --action: #141A17;
+  --action-hover: #2A352F;
+  --action-active: #0A0F0C;
+  --on-action: #FBFCFA;
+
+  /* Color: accent */
+  --accent: #9C5800;
+  --accent-bright: #C77A10;
+  --accent-tint: #F8EEDC;
+
+  /* Color: feedback */
+  --danger: #A02A1E;
+  --danger-text: #8A2117;
+  --danger-tint: #FBEAE7;
+  --danger-border: #E0B0A8;
+  --success: #1C6647;
+  --success-text: #175A3E;
+  --success-tint: #E7F2EB;
+  --success-border: #A9CDB9;
+  --info: #2A5878;
+  --info-text: #234C68;
+  --info-tint: #E8F0F5;
+  --info-border: #AECADD;
+
+  /* Color: focus */
+  --focus: #9C5800;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 3rem;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-ui: 1.4;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --measure: 66ch;
+
+  /* Space */
+  --spacing-4: 0.25rem;
+  --spacing-8: 0.5rem;
+  --spacing-12: 0.75rem;
+  --spacing-16: 1rem;
+  --spacing-20: 1.25rem;
+  --spacing-24: 1.5rem;
+  --spacing-32: 2rem;
+  --spacing-40: 2.5rem;
+  --spacing-48: 3rem;
+  --spacing-64: 4rem;
+  --spacing-80: 5rem;
+  --spacing-96: 6rem;
+
+  /* Size */
+  --control-height: 2.5rem;
+  --control-height-lg: 2.75rem;
+  --target-min: 2.75rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --icon-stroke: 1.5;
+  --border-width: 1px;
+  --ring-width: 3px;
+  --ring-offset: 2px;
+
+  /* Radius */
+  --radius-xs: 2px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-card: 0 1px 0 rgba(20, 26, 23, 0.04), 0 12px 32px -24px rgba(20, 26, 23, 0.28);
+  --shadow-raised: 0 2px 6px -4px rgba(20, 26, 23, 0.16), 0 24px 48px -28px rgba(20, 26, 23, 0.32);
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --stagger-step: 40ms;
+
+  /* Layout */
+  --layout-max: 70rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header-height: 4rem;
+  --form-max: 25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0.01ms;
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --stagger-step: 0ms;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+  }
+}
+
+/* ============================================================
+   Document base
+   ============================================================ */
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; }
+a { color: inherit; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Design document chrome (not the product)
+   ============================================================ */
+.doc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-12) var(--spacing-24);
+  padding: var(--spacing-32) var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-snug);
+}
+
+.doc-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.doc-main { padding: 0 var(--gutter) var(--spacing-96); }
+
+.doc-section { padding-top: var(--spacing-48); }
+
+.doc-section-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-tight);
+  padding-bottom: var(--spacing-16);
+  border-bottom: 1px solid var(--border);
+}
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+  padding: var(--spacing-24) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.specimen-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.specimen-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-24);
+  align-items: flex-start;
+  padding: var(--spacing-24);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.specimen-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  min-width: 0;
+}
+
+.specimen-item-wide { flex: 1 1 16rem; max-width: 22rem; }
+
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.specimen-stack { display: flex; flex-direction: column; gap: var(--spacing-16); }
+
+/* ============================================================
+   Product components
+   ============================================================ */
+
+/* Icon ------------------------------------------------------ */
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+}
+.icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
+.icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/* Wordmark -------------------------------------------------- */
+.wordmark {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Button ---------------------------------------------------- */
+.button {
+  --button-bg: transparent;
+  --button-fg: var(--text);
+  --button-border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: var(--control-height);
+  padding: 0 var(--spacing-16);
+  border: var(--border-width) solid var(--button-border);
+  border-radius: var(--radius-control);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.button:focus-visible,
+.button.is-focus {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: var(--ring-offset);
+}
+
+.button.primary {
+  --button-bg: var(--action);
+  --button-fg: var(--on-action);
+  --button-border: var(--action);
+}
+.button.primary:hover:not(:disabled),
+.button.primary.is-hover {
+  --button-bg: var(--action-hover);
+  --button-border: var(--action-hover);
+}
+.button.primary:active:not(:disabled),
+.button.primary.is-active {
+  --button-bg: var(--action-active);
+  --button-border: var(--action-active);
+}
+
+.button.secondary {
+  --button-bg: var(--surface);
+  --button-fg: var(--text);
+  --button-border: var(--border-strong);
+}
+.button.secondary:hover:not(:disabled),
+.button.secondary.is-hover {
+  --button-bg: var(--surface-sunken);
+  --button-border: var(--text-muted);
+}
+.button.secondary:active:not(:disabled),
+.button.secondary.is-active {
+  --button-bg: var(--surface-sunken);
+  --button-border: var(--text);
+}
+
+.button.quiet {
+  --button-fg: var(--text-muted);
+}
+.button.quiet:hover:not(:disabled),
+.button.quiet.is-hover {
+  --button-bg: var(--surface-sunken);
+  --button-fg: var(--text);
+}
+.button.quiet:active:not(:disabled),
+.button.quiet.is-active {
+  --button-bg: var(--border);
+  --button-fg: var(--text);
+}
+
+.button.block { width: 100%; }
+
+.button-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.button:disabled {
+  --button-bg: var(--surface-sunken);
+  --button-fg: var(--text-subtle);
+  --button-border: var(--border);
+  cursor: not-allowed;
+}
+
+/* Spinner --------------------------------------------------- */
+.spinner {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Field ----------------------------------------------------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  color: var(--text);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--spacing-12);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-ui);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    outline-color var(--duration-fast) var(--ease-standard);
+}
+
+.input:hover:not(:disabled):not(.is-invalid) { border-color: var(--text-muted); }
+
+.input:focus-visible,
+.input.is-focus {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: var(--ring-offset);
+  border-color: var(--text);
+}
+
+.input.is-invalid { border-color: var(--danger); }
+
+.input.is-invalid:focus-visible {
+  outline-color: var(--danger);
+}
+
+.input:disabled {
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text-subtle);
+  cursor: not-allowed;
+}
+
+.field-hint {
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--text-muted);
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--danger-text);
+}
+
+.field-error .icon { margin-top: 1px; }
+
+.field-control { position: relative; display: flex; }
+.field-control .input { padding-right: var(--spacing-48); }
+
+.field-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--control-height);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.field-toggle:hover:not(:disabled) { color: var(--text); background: var(--surface-sunken); }
+.field-toggle:focus-visible { outline: var(--ring-width) solid var(--focus); outline-offset: -3px; }
+.field-toggle:disabled { color: var(--text-subtle); cursor: not-allowed; }
+
+/* Alert ----------------------------------------------------- */
+.alert {
+  --alert-bg: var(--surface);
+  --alert-border: var(--border);
+  --alert-fg: var(--text);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  padding: var(--spacing-12) var(--spacing-16);
+  border: var(--border-width) solid var(--alert-border);
+  border-radius: var(--radius-control);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+}
+
+.alert.danger { --alert-bg: var(--danger-tint); --alert-border: var(--danger-border); --alert-fg: var(--danger-text); }
+.alert.success { --alert-bg: var(--success-tint); --alert-border: var(--success-border); --alert-fg: var(--success-text); }
+.alert.info { --alert-bg: var(--info-tint); --alert-border: var(--info-border); --alert-fg: var(--info-text); }
+
+.alert-icon { flex: none; margin-top: 1px; }
+
+.alert-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.alert-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+}
+
+.alert-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.alert.panel { max-width: 44rem; padding: var(--spacing-20); }
+.alert.panel .alert-title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: var(--weight-regular); line-height: var(--leading-snug); }
+.alert.panel .alert-text { max-width: 48ch; }
+.alert.panel .button { margin-top: var(--spacing-12); align-self: flex-start; }
+
+/* Empty state ---------------------------------------------- */
+.empty {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-24);
+  max-width: 34rem;
+  padding-block: var(--spacing-48);
+}
+
+.empty-mark {
+  flex: none;
+  width: var(--spacing-64);
+  height: var(--spacing-64);
+  color: var(--border-strong);
+}
+
+.empty-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  min-width: 0;
+}
+
+.empty-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.empty-body { color: var(--text-muted); max-width: 40ch; }
+
+/* Session gate --------------------------------------------- */
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  max-width: 26rem;
+  margin-block: var(--spacing-24);
+  padding: var(--spacing-32);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.gate-mark { width: var(--spacing-40); height: var(--spacing-40); color: var(--accent); }
+
+.gate-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.gate-body { color: var(--text-muted); max-width: 32ch; }
+.gate .button { margin-top: var(--spacing-8); }
+
+/* Skeleton -------------------------------------------------- */
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-xs);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(251, 252, 250, 0.72), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s var(--ease-standard) infinite;
+}
+
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-20);
+  max-width: 40rem;
+  padding-block: var(--spacing-16);
+}
+
+.skeleton-row { display: flex; align-items: center; gap: var(--spacing-16); }
+.skeleton-dot { width: var(--spacing-32); height: var(--spacing-32); border-radius: var(--radius-pill); flex: none; }
+.skeleton-stack { display: flex; flex-direction: column; gap: var(--spacing-8); flex: 1; }
+.skeleton-line { height: 0.625rem; }
+.skeleton-line.short { width: 28%; }
+.skeleton-line.medium { width: 52%; }
+.skeleton-line.long { width: 78%; }
+
+/* Login card ------------------------------------------------ */
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+  width: 100%;
+  max-width: var(--form-max);
+  padding: var(--spacing-32);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.card-head { display: flex; flex-direction: column; gap: var(--spacing-8); }
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+}
+
+.card-sub { font-size: var(--text-sm); color: var(--text-muted); }
+
+.form { display: flex; flex-direction: column; gap: var(--spacing-20); }
+.form .button.block { margin-top: var(--spacing-4); }
+
+/* ============================================================
+   Product pages
+   ============================================================ */
+
+/* Sign-in page ---------------------------------------------- */
+.page { background: var(--bg); color: var(--text); }
+
+.page-login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-40);
+  min-height: 660px;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.login-masthead { display: flex; align-items: baseline; gap: var(--spacing-12); }
+.masthead-note { font-size: var(--text-sm); color: var(--text-muted); }
+
+.login-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.login-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-32);
+  min-height: 26rem;
+}
+
+.identity-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.lede {
+  margin-top: var(--spacing-16);
+  max-width: 42ch;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+.dial {
+  width: min(20rem, 40vw);
+  height: auto;
+  align-self: flex-end;
+  color: var(--border-strong);
+}
+
+.login-panel { display: flex; justify-content: flex-end; }
+
+/* Home shell ------------------------------------------------ */
+.page-home {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  min-height: var(--header-height);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.brand { display: flex; align-items: center; gap: var(--spacing-12); min-width: 0; }
+
+.brand-note {
+  padding-left: var(--spacing-12);
+  border-left: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-40);
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem) var(--gutter) var(--spacing-48);
+}
+
+.page-head { display: flex; flex-direction: column; gap: var(--spacing-8); }
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.page-lede { color: var(--text-muted); max-width: 52ch; }
+
+.content { flex: 1; display: flex; flex-direction: column; }
+.state { display: flex; flex-direction: column; }
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  padding: var(--spacing-16) var(--gutter);
+  padding-bottom: max(var(--spacing-16), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+/* ============================================================
+   Responsive: container queries against the simulated viewport
+   ============================================================ */
+@container auris (max-width: 45rem) {
+  .page-login {
+    min-height: 0;
+    gap: var(--spacing-24);
+    padding: var(--spacing-20);
+  }
+
+  .login-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-24);
+    align-items: stretch;
+  }
+
+  .login-identity { min-height: 0; gap: var(--spacing-16); }
+
+  .display { font-size: var(--text-2xl); max-width: 18ch; }
+  .lede { font-size: var(--text-base); }
+  .dial { display: none; }
+
+  .login-panel { justify-content: stretch; }
+  .login-card { max-width: none; padding: var(--spacing-24); box-shadow: none; }
+
+  .brand-note { display: none; }
+  .app-main { gap: var(--spacing-24); padding-top: var(--spacing-32); }
+  .app-footer { flex-direction: column; gap: var(--spacing-4); }
+  .empty { flex-direction: column; gap: var(--spacing-16); padding-block: var(--spacing-32); }
+  .empty-mark { width: var(--spacing-48); height: var(--spacing-48); }
+  .gate { padding: var(--spacing-24); margin-block: var(--spacing-12); }
+}
+
+/* ============================================================
+   Design-source frames
+   ============================================================ */
+.frame {
+  margin-top: var(--spacing-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.frame-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12) var(--spacing-24);
+  padding: var(--spacing-12) var(--spacing-16);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.frame-id { display: flex; align-items: baseline; gap: var(--spacing-8); }
+.frame-kicker { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-subtle); }
+.frame-name { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text); }
+
+.frame-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-12) var(--spacing-16); }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-control);
+}
+
+.tab {
+  appearance: none;
+  min-height: 2.125rem;
+  padding: 0 var(--spacing-12);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--text); }
+
+.tab[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(20, 26, 23, 0.12);
+}
+
+.tab:focus-visible {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: 1px;
+}
+
+.device {
+  padding: clamp(0.75rem, 3vw, 1.75rem);
+  background-color: #EDF0EB;
+  background-image: radial-gradient(var(--border) 0.7px, transparent 0.7px);
+  background-size: 16px 16px;
+}
+
+.viewport {
+  container-type: inline-size;
+  container-name: auris;
+  width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 1px 2px rgba(20, 26, 23, 0.06);
+}
+
+.frame[data-viewport="mobile"] .viewport { width: min(24.375rem, 100%); }
+
+/* Pre-init guard against a flash of every state at once. */
+.frame:not(.is-ready) [data-when] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     Shared sprite: one definition, many instances
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="icon-alert" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="M10 6.25v4.25" />
+        <path d="M10 13.4v.1" />
+      </g>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="m6.75 10.2 2.15 2.15 4.4-4.7" />
+      </g>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="M10 9v4.25" />
+        <path d="M10 6.6v.1" />
+      </g>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.25 10S5.1 5.5 10 5.5 17.75 10 17.75 10 14.9 14.5 10 14.5 2.25 10 2.25 10Z" />
+        <circle cx="10" cy="10" r="2.4" />
+      </g>
+    </symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.4 5.9A7.6 7.6 0 0 1 10 5.5c4.9 0 7.75 4.5 7.75 4.5a13.4 13.4 0 0 1-2.2 2.55" />
+        <path d="M5.2 7.2A13.2 13.2 0 0 0 2.25 10S5.1 14.5 10 14.5a7.9 7.9 0 0 0 2.6-.43" />
+        <path d="M8.3 8.3a2.4 2.4 0 0 0 3.4 3.4" />
+        <path d="m3.5 3.5 13 13" />
+      </g>
+    </symbol>
+    <symbol id="icon-signout" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" />
+        <path d="m12 13 3-3-3-3" />
+        <path d="M15 10H8" />
+      </g>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="10" r="7.25" />
+        <path d="M10 6v4.3l2.8 1.7" />
+      </g>
+    </symbol>
+
+    <symbol id="dial" viewBox="0 0 320 320">
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="160" cy="160" r="150" opacity="0.55" stroke-dasharray="2 11.09" />
+        <circle cx="160" cy="160" r="112" opacity="0.32" />
+        <circle cx="160" cy="160" r="64" opacity="0.2" />
+        <path d="M160 4v10M160 306v10M4 160h10M306 160h10" opacity="0.5" />
+      </g>
+      <g fill="none" stroke="var(--accent)" stroke-width="1.25">
+        <path d="M160 160 262 91" opacity="0.9" />
+        <circle cx="160" cy="160" r="70" opacity="0.22" />
+      </g>
+      <circle cx="160" cy="160" r="3.5" fill="currentColor" />
+      <circle cx="262" cy="91" r="10" fill="none" stroke="var(--accent-bright)" opacity="0.4" />
+      <circle cx="262" cy="91" r="4.5" fill="var(--accent-bright)" />
+    </symbol>
+
+    <symbol id="dial-empty" viewBox="0 0 120 120">
+      <g fill="none" stroke="currentColor" stroke-width="1.25">
+        <circle cx="60" cy="60" r="54" opacity="0.6" stroke-dasharray="2 4.71" />
+        <circle cx="60" cy="60" r="34" opacity="0.35" />
+        <circle cx="60" cy="60" r="16" opacity="0.22" />
+      </g>
+      <circle cx="60" cy="60" r="2.5" fill="currentColor" />
+    </symbol>
+  </defs>
+</svg>
+
+<header class="doc-header">
+  <h1 class="doc-title">Auris dashboard</h1>
+  <p class="doc-meta">Design source · scaffold slice</p>
+</header>
+
+<main class="doc-main">
+
+  <!-- ============================================================
+       Components
+       ============================================================ -->
+  <section class="doc-section" aria-labelledby="components-title">
+    <h2 class="doc-section-title" id="components-title">Components</h2>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Wordmark</h3>
+      <div class="specimen-stage">
+        <span class="wordmark">Auris</span>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Button</h3>
+      <div class="specimen-stage">
+        <div class="specimen-item">
+          <span class="specimen-label">primary</span>
+          <button class="button primary" type="button">Sign in</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">primary · hover</span>
+          <button class="button primary is-hover" type="button">Sign in</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">primary · focus</span>
+          <button class="button primary is-focus" type="button">Sign in</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">primary · active</span>
+          <button class="button primary is-active" type="button">Sign in</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">primary · disabled</span>
+          <button class="button primary" type="button" disabled>Sign in</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">primary · loading</span>
+          <button class="button primary" type="button" aria-busy="true">
+            <span class="spinner" aria-hidden="true"></span>Signing in…
+          </button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">secondary</span>
+          <button class="button secondary" type="button">Try again</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">secondary · hover</span>
+          <button class="button secondary is-hover" type="button">Try again</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">secondary · focus</span>
+          <button class="button secondary is-focus" type="button">Try again</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">secondary · disabled</span>
+          <button class="button secondary" type="button" disabled>Try again</button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">quiet</span>
+          <button class="button quiet" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+            Sign out
+          </button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">quiet · hover</span>
+          <button class="button quiet is-hover" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+            Sign out
+          </button>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">quiet · focus</span>
+          <button class="button quiet is-focus" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">TextField</h3>
+      <div class="specimen-stage">
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">default · hint</span>
+          <div class="field">
+            <label class="field-label" for="demo-username">Username</label>
+            <input class="input" id="demo-username" type="text" />
+            <p class="field-hint">The name you sign in with.</p>
+          </div>
+        </div>
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">focus</span>
+          <div class="field">
+            <label class="field-label" for="demo-focus">Username</label>
+            <input class="input is-focus" id="demo-focus" type="text" value="admin" />
+          </div>
+        </div>
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">error</span>
+          <div class="field">
+            <label class="field-label" for="demo-error">Password</label>
+            <input class="input is-invalid" id="demo-error" type="password" aria-invalid="true" aria-describedby="demo-error-text" />
+            <p class="field-error" id="demo-error-text">
+              <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+              Enter your password.
+            </p>
+          </div>
+        </div>
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">disabled</span>
+          <div class="field">
+            <label class="field-label" for="demo-disabled">Username</label>
+            <input class="input" id="demo-disabled" type="text" value="admin" disabled />
+          </div>
+        </div>
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">password · toggle</span>
+          <div class="field">
+            <label class="field-label" for="demo-password">Password</label>
+            <div class="field-control">
+              <input class="input" id="demo-password" type="password" value="example-password" />
+              <button class="field-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-eye" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="specimen-item specimen-item-wide">
+          <span class="specimen-label">password · revealed</span>
+          <div class="field">
+            <label class="field-label" for="demo-password-shown">Password</label>
+            <div class="field-control">
+              <input class="input" id="demo-password-shown" type="text" value="example-password" />
+              <button class="field-toggle" type="button" aria-label="Hide password" aria-pressed="true">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-eye-off" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Alert</h3>
+      <div class="specimen-stage specimen-stack">
+        <div class="alert danger" role="alert">
+          <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+          <div class="alert-body">
+            <p class="alert-title">Can't load test sessions</p>
+            <p class="alert-text">The dashboard service didn't answer. Check that it's running on this network, then try again.</p>
+          </div>
+        </div>
+        <div class="alert success" role="status">
+          <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+          <div class="alert-body">
+            <p class="alert-text">Signed in. Opening the dashboard…</p>
+          </div>
+        </div>
+        <div class="alert info" role="status">
+          <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-info" /></svg>
+          <div class="alert-body">
+            <p class="alert-text">This dashboard is available on the local network only.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">EmptyState</h3>
+      <div class="specimen-stage">
+        <div class="empty">
+          <svg class="empty-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#dial-empty" /></svg>
+          <div class="empty-copy">
+            <h4 class="empty-title">No test sessions yet</h4>
+            <p class="empty-body">Sessions you run from this dashboard will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Skeleton</h3>
+      <div class="specimen-stage">
+        <div class="skeleton-list" aria-hidden="true">
+          <div class="skeleton-row">
+            <span class="skeleton skeleton-dot"></span>
+            <span class="skeleton-stack">
+              <span class="skeleton skeleton-line medium"></span>
+              <span class="skeleton skeleton-line short"></span>
+            </span>
+          </div>
+          <div class="skeleton-row">
+            <span class="skeleton skeleton-dot"></span>
+            <span class="skeleton-stack">
+              <span class="skeleton skeleton-line long"></span>
+              <span class="skeleton skeleton-line short"></span>
+            </span>
+          </div>
+          <div class="skeleton-row">
+            <span class="skeleton skeleton-dot"></span>
+            <span class="skeleton-stack">
+              <span class="skeleton skeleton-line medium"></span>
+              <span class="skeleton skeleton-line short"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Spinner</h3>
+      <div class="specimen-stage">
+        <span class="spinner" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Screens
+       ============================================================ -->
+  <section class="doc-section" aria-labelledby="screens-title">
+    <h2 class="doc-section-title" id="screens-title">Screens</h2>
+
+    <!-- ========================================================
+         Sign in · /login
+         ======================================================== -->
+    <article class="frame" id="frame-login" data-state="default" data-viewport="desktop">
+      <div class="frame-bar">
+        <div class="frame-id">
+          <span class="frame-kicker">Route</span>
+          <span class="frame-name">/login</span>
+        </div>
+        <div class="frame-controls">
+          <div class="tabs" role="group" aria-label="Sign-in state">
+            <button class="tab" type="button" data-set-state="default" aria-pressed="true">Default</button>
+            <button class="tab" type="button" data-set-state="validation" aria-pressed="false">Validation</button>
+            <button class="tab" type="button" data-set-state="pending" aria-pressed="false">Signing in</button>
+            <button class="tab" type="button" data-set-state="auth" aria-pressed="false">Wrong password</button>
+            <button class="tab" type="button" data-set-state="server" aria-pressed="false">Server unreachable</button>
+            <button class="tab" type="button" data-set-state="success" aria-pressed="false">Success</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Viewport">
+            <button class="tab" type="button" data-set-viewport="desktop" aria-pressed="true">Desktop</button>
+            <button class="tab" type="button" data-set-viewport="mobile" aria-pressed="false">Mobile</button>
+          </div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="viewport">
+          <main class="page page-login">
+            <header class="login-masthead">
+              <span class="wordmark">Auris</span>
+              <span class="masthead-note">Test administration</span>
+            </header>
+            <div class="login-grid">
+              <section class="login-identity">
+                <div class="identity-copy">
+                  <h1 class="display">Sign in to run test sessions.</h1>
+                  <p class="lede">Auris turns the space ahead into sound. The dashboard runs on this local network.</p>
+                </div>
+                <svg class="dial" viewBox="0 0 320 320" aria-hidden="true" focusable="false"><use href="#dial" /></svg>
+              </section>
+              <section class="login-panel">
+                <section class="login-card" aria-labelledby="login-card-title">
+                  <header class="card-head">
+                    <h2 class="card-title" id="login-card-title">Sign in</h2>
+                    <p class="card-sub">Use the local administrator account.</p>
+                  </header>
+                  <form class="form" novalidate data-attr-when="pending" data-attr="aria-busy" data-attr-value="true">
+                    <div class="field">
+                      <label class="field-label" for="login-username">Username</label>
+                      <input
+                        class="input"
+                        id="login-username"
+                        name="username"
+                        type="text"
+                        autocomplete="username"
+                        spellcheck="false"
+                        aria-describedby="login-username-hint login-username-error"
+                        data-value-when="auth server pending success"
+                        data-value="admin"
+                        data-attr-when="pending success"
+                        data-attr="disabled"
+                        data-attr-value="true"
+                        data-add-class="is-invalid"
+                        data-class-when="validation"
+                      />
+                      <p class="field-hint" id="login-username-hint" data-when="default">The name you sign in with.</p>
+                      <p class="field-error" id="login-username-error" data-when="validation">
+                        <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+                        Enter your username.
+                      </p>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="login-password">Password</label>
+                      <div class="field-control">
+                        <input
+                          class="input"
+                          id="login-password"
+                          name="password"
+                          type="password"
+                          autocomplete="current-password"
+                          aria-describedby="login-password-error"
+                          data-value-when="auth server pending success"
+                          data-value="example-password"
+                          data-attr-when="pending success"
+                          data-attr="disabled"
+                          data-attr-value="true"
+                          data-add-class="is-invalid"
+                          data-class-when="validation"
+                        />
+                        <button
+                          class="field-toggle"
+                          type="button"
+                          aria-label="Show password"
+                          aria-pressed="false"
+                          data-attr-when="pending success"
+                          data-attr="disabled"
+                          data-attr-value="true"
+                        >
+                          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-eye" /></svg>
+                        </button>
+                      </div>
+                      <p class="field-error" id="login-password-error" data-when="validation">
+                        <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+                        Enter your password.
+                      </p>
+                    </div>
+                    <div class="alert danger" role="alert" data-when="auth">
+                      <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+                      <div class="alert-body">
+                        <p class="alert-text">That username and password don't match. Try again.</p>
+                      </div>
+                    </div>
+                    <div class="alert danger" role="alert" data-when="server">
+                      <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+                      <div class="alert-body">
+                        <p class="alert-text">Can't reach the dashboard service. Check that it's running on this network, then try again.</p>
+                      </div>
+                    </div>
+                    <div class="alert success" role="status" data-when="success">
+                      <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                      <div class="alert-body">
+                        <p class="alert-text">Signed in. Opening the dashboard…</p>
+                      </div>
+                    </div>
+                    <button class="button primary block" type="submit">
+                      <span class="button-label" data-when="default validation auth server">Sign in</span>
+                      <span class="button-label" data-when="pending">
+                        <span class="spinner" aria-hidden="true"></span>Signing in…
+                      </span>
+                      <span class="button-label" data-when="success">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                        Signed in
+                      </span>
+                    </button>
+                  </form>
+                </section>
+              </section>
+            </div>
+          </main>
+        </div>
+      </div>
+    </article>
+
+    <!-- ========================================================
+         Dashboard home · /
+         ======================================================== -->
+    <article class="frame" id="frame-home" data-state="empty" data-viewport="desktop">
+      <div class="frame-bar">
+        <div class="frame-id">
+          <span class="frame-kicker">Route</span>
+          <span class="frame-name">/</span>
+        </div>
+        <div class="frame-controls">
+          <div class="tabs" role="group" aria-label="Home state">
+            <button class="tab" type="button" data-set-state="empty" aria-pressed="true">Empty</button>
+            <button class="tab" type="button" data-set-state="loading" aria-pressed="false">Loading</button>
+            <button class="tab" type="button" data-set-state="error" aria-pressed="false">Can't load</button>
+            <button class="tab" type="button" data-set-state="expired" aria-pressed="false">Session ended</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Viewport">
+            <button class="tab" type="button" data-set-viewport="desktop" aria-pressed="true">Desktop</button>
+            <button class="tab" type="button" data-set-viewport="mobile" aria-pressed="false">Mobile</button>
+          </div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="viewport">
+          <div class="page page-home">
+            <header class="app-header">
+              <div class="brand">
+                <span class="wordmark">Auris</span>
+                <span class="brand-note">Test administration</span>
+              </div>
+              <a class="button quiet" href="#frame-login" data-when="empty loading error">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+                Sign out
+              </a>
+              <a class="button quiet" href="#frame-login" data-when="expired" hidden>
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+                Sign in
+              </a>
+            </header>
+            <main class="app-main">
+              <header class="page-head">
+                <h1 class="page-title">Test sessions</h1>
+                <p class="page-lede">Administer Auris navigation tests from this dashboard.</p>
+              </header>
+              <section class="content" aria-live="polite" data-attr-when="loading" data-attr="aria-busy" data-attr-value="true">
+                <div class="state" data-when="empty">
+                  <div class="empty">
+                    <svg class="empty-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#dial-empty" /></svg>
+                    <div class="empty-copy">
+                      <h2 class="empty-title">No test sessions yet</h2>
+                      <p class="empty-body">Sessions you run from this dashboard will appear here.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="state" data-when="loading">
+                  <p class="visually-hidden" role="status">Loading test sessions</p>
+                  <div class="skeleton-list" aria-hidden="true">
+                    <div class="skeleton-row">
+                      <span class="skeleton skeleton-dot"></span>
+                      <span class="skeleton-stack">
+                        <span class="skeleton skeleton-line medium"></span>
+                        <span class="skeleton skeleton-line short"></span>
+                      </span>
+                    </div>
+                    <div class="skeleton-row">
+                      <span class="skeleton skeleton-dot"></span>
+                      <span class="skeleton-stack">
+                        <span class="skeleton skeleton-line long"></span>
+                        <span class="skeleton skeleton-line short"></span>
+                      </span>
+                    </div>
+                    <div class="skeleton-row">
+                      <span class="skeleton skeleton-dot"></span>
+                      <span class="skeleton-stack">
+                        <span class="skeleton skeleton-line medium"></span>
+                        <span class="skeleton skeleton-line short"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="state" data-when="error">
+                  <div class="alert danger panel" role="alert">
+                    <svg class="alert-icon icon" aria-hidden="true" focusable="false"><use href="#icon-alert" /></svg>
+                    <div class="alert-body">
+                      <p class="alert-title">Can't load test sessions</p>
+                      <p class="alert-text">The dashboard service didn't answer. Check that it's running on this network, then try again.</p>
+                      <button class="button secondary" type="button">Try again</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="state" data-when="expired">
+                  <section class="gate" aria-labelledby="gate-title">
+                    <svg class="gate-mark icon" aria-hidden="true" focusable="false"><use href="#icon-clock" /></svg>
+                    <h2 class="gate-title" id="gate-title">Your session ended</h2>
+                    <p class="gate-body">Sign in again to continue.</p>
+                    <a class="button primary" href="#frame-login">Sign in</a>
+                  </section>
+                </div>
+              </section>
+            </main>
+            <footer class="app-footer">
+              <span>Auris dashboard</span>
+              <span>Local network only</span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  function tokens(el, key) {
+    return (el.dataset[key] || '').split(/\s+/).filter(Boolean);
+  }
+
+  function applyFrame(frame) {
+    var state = frame.dataset.state || 'default';
+
+    frame.querySelectorAll('[data-when]').forEach(function (el) {
+      el.hidden = !tokens(el, 'when').includes(state);
+    });
+
+    frame.querySelectorAll('[data-value-when]').forEach(function (el) {
+      el.value = tokens(el, 'valueWhen').includes(state) ? el.dataset.value : '';
+    });
+
+    frame.querySelectorAll('[data-attr-when]').forEach(function (el) {
+      if (tokens(el, 'attrWhen').includes(state)) {
+        el.setAttribute(el.dataset.attr, el.dataset.attrValue || '');
+      } else {
+        el.removeAttribute(el.dataset.attr);
+      }
+    });
+
+    frame.querySelectorAll('[data-class-when]').forEach(function (el) {
+      el.classList.toggle(el.dataset.addClass, tokens(el, 'classWhen').includes(state));
+    });
+
+    frame.querySelectorAll('[data-set-state]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.setState === state));
+    });
+  }
+
+  function applyViewport(frame) {
+    var vp = frame.dataset.viewport || 'desktop';
+    frame.querySelectorAll('[data-set-viewport]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.setViewport === vp));
+    });
+  }
+
+  document.querySelectorAll('.frame').forEach(function (frame) {
+    frame.querySelectorAll('[data-set-state]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        frame.dataset.state = btn.dataset.setState;
+        applyFrame(frame);
+      });
+    });
+
+    frame.querySelectorAll('[data-set-viewport]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        frame.dataset.viewport = btn.dataset.setViewport;
+        applyViewport(frame);
+      });
+    });
+
+    applyFrame(frame);
+    applyViewport(frame);
+    frame.classList.add('is-ready');
+  });
+})();
+</script>
+</body>
+</html>

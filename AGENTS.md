@@ -1,16 +1,16 @@
 # Auris
 
-Auris is a research capstone project for a Bachelor of Science in Computer Engineering, in the area of Human-Computer Interaction and Embedded Systems. It is a navigation aid for blind and visually impaired people. The user holds a pointer and wears a headpiece. The pointer and the headpiece each carry their own ESP32 board, and both connect directly to a separate compute unit by USB. The pointer aims an invisible beam and measures how far away the first surface is; the headpiece senses which way the user is facing and watches the pointer. The compute unit combines those measurements and renders a sound at the point where the beam landed. Sweeping the beam across a room turns the space ahead into a sequence of heard positions.
+Auris is a research capstone project for a Bachelor of Science in Computer Engineering, in the area of Human-Computer Interaction and Embedded Systems. It is a navigation aid for blind and visually impaired people. The user holds a pointer and wears a headpiece. The pointer and the headpiece each carry their own ESP32 board, and both connect directly to a separate host by USB. The pointer aims an invisible beam and measures how far away the first surface is; the headpiece senses which way the user is facing and watches the pointer. The host combines those measurements and renders a sound at the point where the beam landed. Sweeping the beam across a room turns the space ahead into a sequence of heard positions.
 
 ## The three devices
 
 | Device | How it is carried | What it carries | Connection | What it contributes |
 |---|---|---|---|---|
-| Headpiece | worn on the head | ESP32 board: camera, inertial measurement unit | USB to the compute unit | head orientation; the camera's view of the pointer's marker |
-| Pointer | held in the hand | ESP32 board: time-of-flight sensor, inertial measurement unit, button | USB to the compute unit | the beam's direction and the range along it |
-| Compute unit | carried on the body, away from the head | Raspberry Pi 5, USB audio dongle | host for both boards | tracking, fusion, binaural rendering, audio output |
+| Headpiece | worn on the head | ESP32 board: camera, inertial measurement unit | USB to the host | head orientation; the camera's view of the pointer's marker |
+| Pointer | held in the hand | ESP32 board: time-of-flight sensor, inertial measurement unit, button | USB to the host | the beam's direction and the range along it |
+| Host | carried on the body, away from the head | Raspberry Pi 5, USB audio dongle | USB host for the sensing boards | tracking, fusion, binaural rendering, audio output |
 
-The headphones are worn by the user and are the system's only sound output. The dongle is part of the compute unit: it presents the stereo audio port the headphones connect to and does nothing else.
+The headphones are worn by the user and are the system's only sound output. The dongle is part of the host: it presents the stereo audio port the headphones connect to and does nothing else.
 
 ## The pointer
 
@@ -22,25 +22,25 @@ The button gates the measurement. The beam is live only while the button is held
 
 An ESP32 on the pointer times the ranging, reads the inertial unit, and sends the measurements onward. It is there to keep the sampling on a fixed clock, not to do the heavy processing. The current board sockets an ESP32 module; the architecture does not depend on that particular module.
 
-The board is a USB device of the compute unit. Because the system codebase lives on the Pi, the pointer is flashed from the Pi over that same USB link rather than from a separate development machine.
+The board is a USB device of the host. Because the system codebase lives on the Pi, the pointer is flashed from the Pi over that same USB link rather than from a separate development machine.
 
 ## The headpiece
 
-The headpiece has its own board: an ESP32. The board carries two sensors and no audio hardware. Its inertial measurement unit measures the orientation of the head. Its camera looks forward and sees the ArUco marker on the pointer. The ESP32 reads both and sends them to the compute unit over its USB link. It is a microcontroller, not a Linux-class computer, so the tracking and fusion stay on the Pi.
+The headpiece has its own board: an ESP32. The board carries two sensors and no audio hardware. Its inertial measurement unit measures the orientation of the head. Its camera looks forward and sees the ArUco marker on the pointer. The ESP32 reads both and sends them to the host over its USB link. It is a microcontroller, not a Linux-class computer, so the tracking and fusion stay on the Pi.
 
-The camera's job is to locate the pointer relative to the head. The marker is a printed square of known size with a known mounting offset on the pointer, so a detection gives the compute unit the pointer's position in the camera's frame. Because the camera is rigidly mounted on the head, that frame is the head's frame. The distance from the head to the pointer falls out of the same detection, and it is the quantity that anchors how far the sound sits from the listener.
+The camera's job is to locate the pointer relative to the head. The marker is a printed square of known size with a known mounting offset on the pointer, so a detection gives the host the pointer's position in the camera's frame. Because the camera is rigidly mounted on the head, that frame is the head's frame. The distance from the head to the pointer falls out of the same detection, and it is the quantity that anchors how far the sound sits from the listener.
 
 The detection also yields the marker's orientation, but the system does not use it for the beam direction. The inertial units supply orientation; the marker supplies position. The marker's orientation estimate is noisier and is only available while the marker is in view, while the inertial units run continuously. Using each source for what it is best at is what keeps the fusion simple.
 
-The board senses and it sends. Keeping the compute off the head is what keeps the headpiece light; keeping the audio off the head is what keeps it free of an amplifier and a digital-to-analog converter. The headphones are the only thing at the ears, and they are passive transducers driven by the compute unit.
+The board senses and it sends. Keeping the compute off the head is what keeps the headpiece light; keeping the audio off the head is what keeps it free of an amplifier and a digital-to-analog converter. The headphones are the only thing at the ears, and they are passive transducers driven by the host.
 
 The USB link is deliberate. The camera produces a live video feed, and the link is what keeps the delay between the marker being seen and the sound being rendered low. A radio would put variable delay and dropouts between the aim and the answer. The USB version and connector are not pinned; the medium is USB.
 
-## The compute unit
+## The host
 
-The compute unit is where the measurements become a sound. It runs the ArUco tracking on the camera feed, takes the head inertial unit's samples and the pointer's fused orientation and range, and combines them into a single point in the head's frame. It then renders the binaural audio in software and sends it through the USB audio dongle to the headphones.
+The host is where the measurements become a sound. It runs the ArUco tracking on the camera feed, takes the head inertial unit's samples and the pointer's fused orientation and range, and combines them into a single point in the head's frame. It then renders the binaural audio in software and sends it through the USB audio dongle to the headphones.
 
-The compute unit is a Raspberry Pi 5 with 8 GB of memory. It is the only device in the system with a Linux-class computer, because it is the only one that runs vision and audio rendering at the same time. The system codebase lives on the Pi, and both peripheral boards are USB devices of it. Each board carries an ESP32: the pointer's times its own sensors, and the headpiece's reads its camera and inertial unit and sends them to the Pi. Neither is a Linux-class computer, so the tracking and fusion stay on the compute unit.
+The host is a Raspberry Pi 5 with 8 GB of memory. It is the only device in the system with a Linux-class computer, because it is the only one that runs vision and audio rendering at the same time. The system codebase lives on the Pi, and both peripheral boards are USB devices of it. Each board carries an ESP32: the pointer's times its own sensors, and the headpiece's reads its camera and inertial unit and sends them to the Pi. Neither is a Linux-class computer, so the tracking and fusion stay on the host.
 
 ## How the pointer and the headpiece work together
 
@@ -53,7 +53,7 @@ The coordinate system fixed to the head is the head frame: its origin is the hea
 - The angle at the pointer between the beam and the line back to the head comes from combining the camera's line with the pointer's beam direction, using the relative orientation the two inertial units provide. With that angle, the head-to-pointer distance, and the range, the triangle is solved.
 - The beam's direction relative to the head comes from the two inertial units. The pointer's unit gives the beam's direction in space; the head's unit gives the head's orientation in the same space; the difference between the two is what the renderer needs.
 
-The compute unit places the head at the origin of the head frame, puts the pointer at the position the camera reports, and lays the beam along the direction the two inertial units agree on. The far end of the beam is the landing point. In the head frame it has an azimuth (how far left or right), an elevation (how far up or down), and a distance (how far away).
+The host places the head at the origin of the head frame, puts the pointer at the position the camera reports, and lays the beam along the direction the two inertial units agree on. The far end of the beam is the landing point. In the head frame it has an azimuth (how far left or right), an elevation (how far up or down), and a distance (how far away).
 
 That is the answer to where the sound goes: it goes to the landing point, expressed relative to the head.
 
@@ -77,7 +77,7 @@ flowchart LR
     WC --> WE
     WI --> WE
   end
-  subgraph C[Compute unit]
+  subgraph C[Host]
     CU[ArUco tracking and fusion]
     BR[Binaural renderer]
     DA[USB audio dongle]
@@ -116,7 +116,7 @@ Both units estimate orientation from gravity and their gyroscopes. Gravity ancho
 
 ### When the marker is out of view
 
-The camera can only report the pointer's position while the marker is in its field of view. If the user aims the pointer outside that field, the compute unit loses the pointer's position, and the inertial units cannot replace it: they measure orientation, not position. The camera's field of view therefore sets the cone in which the aid can answer. Outside it, the pointer's position is unobserved.
+The camera can only report the pointer's position while the marker is in its field of view. If the user aims the pointer outside that field, the host loses the pointer's position, and the inertial units cannot replace it: they measure orientation, not position. The camera's field of view therefore sets the cone in which the aid can answer. Outside it, the pointer's position is unobserved.
 
 This is a limitation of the sensing split, not a bug in the fusion. It is also why the head and the hand cooperate: the hand aims the beam, and the head keeps the marker in view.
 
@@ -140,11 +140,11 @@ The user aims the beam and listens. When the beam lands on an obstacle, the soun
 
 ## Why the split is where it is
 
-The compute unit is separate because the work is heavy and the head should not carry it. Both sensing boards carry an ESP32 but no audio hardware, and neither is a Linux-class computer: the boards sense and send, and the Pi does the processing. The pointer's ESP32 must time its own sensors and send a clean stream; the headpiece's reads its two sensors and sends them onward. The dongle exists only to give the Pi a stereo output; it is part of the compute unit, not a fourth device.
+The host is separate because the work is heavy and the head should not carry it. Both sensing boards carry an ESP32 but no audio hardware, and neither is a Linux-class computer: the boards sense and send, and the Pi does the processing. The pointer's ESP32 must time its own sensors and send a clean stream; the headpiece's reads its two sensors and sends them onward. The dongle exists only to give the Pi a stereo output; it is part of the host, not a fourth device.
 
-The asymmetry between the two sensing devices is deliberate. The pointer fuses its own orientation onboard and sends a conclusion. The headpiece's board sends the camera feed and the head inertial unit's samples, and the compute unit does the fusion. The pointer's ESP32 is there because its ranging needs a fixed clock; the headpiece's ESP32 only has to present its sensors over USB, so the processing stays on the Pi.
+The asymmetry between the two sensing devices is deliberate. The pointer fuses its own orientation onboard and sends a conclusion. The headpiece's board sends the camera feed and the head inertial unit's samples, and the host does the fusion. The pointer's ESP32 is there because its ranging needs a fixed clock; the headpiece's ESP32 only has to present its sensors over USB, so the processing stays on the Pi.
 
-Both boards connect directly to the compute unit by USB. The headpiece's link carries the camera feed and the head inertial unit's samples; the pointer's link carries its measurements and is also the path used to flash the pointer board. The camera feed is the heaviest stream in the system, and the headpiece's link is where its latency sits directly between the aim and the answer. The pointer's measurements matter for their timebase rather than their bandwidth. Taking the compute off the headpiece is what makes the USB link acceptable: the camera feed has to travel somewhere, and on this design it travels over USB rather than a radio.
+Both boards connect directly to the host by USB. The headpiece's link carries the camera feed and the head inertial unit's samples; the pointer's link carries its measurements and is also the path used to flash the pointer board. The camera feed is the heaviest stream in the system, and the headpiece's link is where its latency sits directly between the aim and the answer. The pointer's measurements matter for their timebase rather than their bandwidth. Taking the compute off the headpiece is what makes the USB link acceptable: the camera feed has to travel somewhere, and on this design it travels over USB rather than a radio.
 
 ## What is deliberately not pinned
 
@@ -155,7 +155,7 @@ Both boards connect directly to the compute unit by USB. The headpiece's link ca
 
 ## The boards
 
-The pointer board carries the time-of-flight sensor, the inertial unit, the button, and the ESP32 that times them. The headpiece board carries the camera, the head inertial unit, and an ESP32. Both boards connect directly to the compute unit by USB, and the system codebase lives on the Pi, so the pointer is flashed from the Pi over USB. The pointer board's job is to turn the beam and the hand's orientation into a timestamped stream; the headpiece board's job is to present the camera feed and the head orientation; everything that turns those streams into sound happens on the compute unit.
+The pointer board carries the time-of-flight sensor, the inertial unit, the button, and the ESP32 that times them. The headpiece board carries the camera, the head inertial unit, and an ESP32. Both boards connect directly to the host by USB, and the system codebase lives on the Pi, so the pointer is flashed from the Pi over USB. The pointer board's job is to turn the beam and the hand's orientation into a timestamped stream; the headpiece board's job is to present the camera feed and the head orientation; everything that turns those streams into sound happens on the host.
 
 ## Repository layout and directory instructions
 
@@ -165,7 +165,7 @@ Directories up to two levels deep from the repository root carry their own `AGEN
 - `dashboard/` — local-network web GUI for test administration. See `dashboard/AGENTS.md`.
 - `electronics/` — pointer and headpiece electronics: wiring diagrams, schematics, PCB layouts, and related board design files. See `electronics/AGENTS.md`.
 - `firmware/` — source code for the binaries flashed onto the ESP32 boards. See `firmware/AGENTS.md`.
-- `thesis/` — the written paper in APA and IEEE versions. See `thesis/AGENTS.md`.
+- `thesis/` — the written paper in APA and IEEE versions, kept in lockstep with Auris development. See `thesis/AGENTS.md`.
 
 Read the nearest directory `AGENTS.md` before working in a directory; its rules apply within that directory's subtree.
 

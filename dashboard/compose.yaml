@@ -1,0 +1,36 @@
+# Local PostgreSQL 18 for the Auris dashboard (development and tests).
+#
+# LOCAL NETWORK ONLY: this is a dev database. It is published on the host
+# loopback by default (127.0.0.1) so only this machine can reach it. Never
+# expose it to the internet (no router port forwarding, no tunnels), and do
+# not change the bind address unless another machine on the LAN genuinely
+# needs the database.
+#
+# The host port defaults to 5433 because this machine already has a Postgres
+# listening on 5432. Override POSTGRES_PORT in .env if 5433 is taken too.
+
+name: auris-dashboard
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-auris}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auris_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-auris_dashboard}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18 images keep PGDATA under /var/lib/postgresql/18/docker,
+      # so the volume must target /var/lib/postgresql (not .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres-data:

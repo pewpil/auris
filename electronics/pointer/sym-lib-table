@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "pointer")(type "KiCad")(uri "${KIPRJMOD}/pointer.kicad_sym")(options "")(descr "Auris pointer board project symbols"))
+)

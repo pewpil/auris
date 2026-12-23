@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Serve FigCraft's MCP server for the dashboard design source, confined to
+# dashboard/.superdesign. The AppImage lives in ~/Applications; set
+# FIGCRAFT_APPIMAGE to override it. Default to a headless session when the
+# FigCraft window is closed so agent calls never take over the desktop; set
+# FIGCRAFT_WHEN_CLOSED=launch if a live FigCraft window is wanted.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+READ_ROOT="${FIGCRAFT_READ_ROOT:-$ROOT/dashboard/.superdesign}"
+WRITE_ROOT="${FIGCRAFT_WRITE_ROOT:-$ROOT/dashboard/.superdesign}"
+WHEN_CLOSED="${FIGCRAFT_WHEN_CLOSED:-headless}"
+
+APPIMAGE="${FIGCRAFT_APPIMAGE:-}"
+if [[ -z "$APPIMAGE" ]]; then
+  if [[ -x "$HOME/Applications/figcraft.AppImage" ]]; then
+    APPIMAGE="$HOME/Applications/figcraft.AppImage"
+  else
+    APPIMAGE="$(ls -1t "$HOME"/Applications/figcraft-*.AppImage 2>/dev/null | head -n 1 || true)"
+  fi
+fi
+if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
+  echo "figcraft-mcp: no executable FigCraft AppImage found in ~/Applications (set FIGCRAFT_APPIMAGE)" >&2
+  exit 1
+fi
+
+for dir in "$READ_ROOT" "$WRITE_ROOT"; do
+  if [[ ! -d "$dir" ]]; then
+    echo "figcraft-mcp: automation directory does not exist: $dir" >&2
+    exit 1
+  fi
+done
+
+exec "$APPIMAGE" cli mcp \
+  --when-closed "$WHEN_CLOSED" \
+  --automation-read-root "$READ_ROOT" \
+  --automation-write-root "$WRITE_ROOT" \
+  "$@"

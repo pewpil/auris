@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment files (keep the documented example)
+.env
+.env.*
+!.env.example
+
+# Generated Prisma client (owned by the database setup)
+src/generated/
+
+# Solid/Vite generated state
+.solid/
+.vinxi/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor/OS noise
+.DS_Store
+
+# NOTE: .superdesign/ is a tracked design record - do not ignore it.

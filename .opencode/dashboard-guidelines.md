@@ -389,6 +389,7 @@ The design tool's prototype connections are part of the lockstep, not a separate
 ## Design files and records
 
 - The canonical design directory is `dashboard/.superdesign/`. The project's canonical design file and any tool-specific design files live there.
+- The native FigCraft design source is `dashboard/.superdesign/auris-dashboard.figcraft`, owned by `uiux-designer` through the FigCraft MCP server. The server is registered as `figcraft` in `.opencode/opencode.json` through the `.opencode/scripts/figcraft-mcp` wrapper, discovers the FigCraft AppImage in `~/Applications/` (override `FIGCRAFT_APPIMAGE`), is confined to `dashboard/.superdesign/` with `--automation-read-root`/`--automation-write-root`, and defaults to `--when-closed headless` so agent work does not open or take over a GUI window. All `figcraft_*` tools are denied project-wide and allowed only to `uiux-designer`; keep the `.figcraft` file in lockstep with the HTML design source and the `.superdesign/*.md` records.
 - The concrete design system is `dashboard/.superdesign/design-system.md`; `superdesign` creates or updates its values when scaffolding or creating a design system. `design-guidelines` defines the principles those values must satisfy.
 - Design files contain visual design, components, variables, and assets only.
 - Design specs, annotations, component inventories, token tables, and handoff notes go in `dashboard/.superdesign/*.md`; the landing record is the design index under `dashboard/.superdesign/`.
