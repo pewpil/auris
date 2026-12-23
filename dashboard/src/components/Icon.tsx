@@ -10,6 +10,8 @@ export type IconName =
   | "eyeOff"
   | "signOut"
   | "clock"
+  | "pointer"
+  | "arrowLeft"
   | "dial"
   | "dialEmpty";
 
@@ -94,6 +96,26 @@ function ClockGlyph(): JSX.Element {
   );
 }
 
+function PointerGlyph(): JSX.Element {
+  return (
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="9" r="4.25" />
+      <path d="M9 1.75v3M9 13.25v2M1.75 9h3M13.25 9h2" />
+      <path d="m12.5 12.5 4 4" />
+      <circle cx="16.5" cy="16.5" r="1" />
+    </g>
+  );
+}
+
+function ArrowLeftGlyph(): JSX.Element {
+  return (
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 10H4" />
+      <path d="m9.5 4.5-5.5 5.5 5.5 5.5" />
+    </g>
+  );
+}
+
 function DialGlyph(): JSX.Element {
   return (
     <g>
@@ -135,6 +157,8 @@ const GLYPHS: Record<IconName, Glyph> = {
   eyeOff: { viewBox: "0 0 20 20", draw: EyeOffGlyph },
   signOut: { viewBox: "0 0 20 20", draw: SignOutGlyph },
   clock: { viewBox: "0 0 20 20", draw: ClockGlyph },
+  pointer: { viewBox: "0 0 20 20", draw: PointerGlyph },
+  arrowLeft: { viewBox: "0 0 20 20", draw: ArrowLeftGlyph },
   dial: { viewBox: "0 0 320 320", draw: DialGlyph },
   dialEmpty: { viewBox: "0 0 120 120", draw: DialEmptyGlyph },
 };

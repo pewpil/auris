@@ -1,6 +1,6 @@
 # OpenCode helper scripts
 
-This directory holds executable helper scripts, sandbox wrappers, and bridges for OpenCode workflows: skill installation and verification (`skill-install`, `skill-verify`), sandbox verification and output scripts, `wordcraft-mcp`, `figcraft-mcp`, and related tooling.
+This directory holds executable helper scripts, sandbox wrappers, and bridges for OpenCode workflows: skill installation and verification (`skill-install`, `skill-verify`), sandbox verification and output scripts, `wordcraft-mcp`, `figcraft-mcp`, `solidcraft-mcp`, and related tooling.
 
 - Keep scripts executable and portable; use `$HOME`, XDG variables, environment overrides, or paths relative to the repository instead of machine-specific absolute paths.
 - Do not store secrets in scripts or commit generated caches.

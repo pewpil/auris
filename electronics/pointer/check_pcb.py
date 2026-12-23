@@ -6,10 +6,11 @@ Run from any directory:
     python3 electronics/pointer/check_pcb.py
 
 The checks cover board outline, copper stack, placement zones and courtyards,
-net membership, track/via sizes, connectivity, GND pours, rule areas, and
-copper inside the blue ToF zone and antenna keep-out. Exits non-zero on any
-failed check.
+placement against the canonical handheld layout, net membership, track/via
+sizes, connectivity, GND pours, rule areas, and copper inside the blue ToF zone
+and antenna keep-out. Exits non-zero on any failed check.
 """
+import json
 import os
 import sys
 
@@ -17,13 +18,11 @@ import pcbnew
 
 PROJ = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(PROJ, "pointer.kicad_pcb")
+LAYOUT = os.path.join(PROJ, "handheld", "handheld-layout.json")
 T = pcbnew.ToMM
 b = pcbnew.LoadBoard(PCB)
 fails = []
 
-RED = (86.0, 2.0, 305.0, 87.0)
-BLUE = (43.0, 30.0, 76.0, 59.0)
-ANT = (245.0, 8.0, 254.5, 36.0)
 U3_NETS = {"+3V3", "GND", "/I2C_SCL", "/I2C_SDA", "/TOF_XSHUT"}
 U3_PAD_NETS = {"1": "+3V3", "2": "GND", "3": "/I2C_SCL", "4": "/I2C_SDA", "5": "/TOF_XSHUT"}
 
@@ -38,6 +37,28 @@ def inside(x, y, r):
     return r[0] <= x <= r[2] and r[1] <= y <= r[3]
 
 
+# --- canonical handheld layout ---------------------------------------------
+layout = None
+if not os.path.isfile(LAYOUT):
+    chk(False, f"handheld layout JSON present ({LAYOUT})")
+else:
+    try:
+        with open(LAYOUT) as f:
+            layout = json.load(f)
+    except (OSError, ValueError) as exc:
+        chk(False, f"handheld layout JSON readable and valid: {exc}")
+if layout is None:
+    print("Done; failures:", len(fails))
+    sys.exit(1)
+
+# The zone bounds are canonical geometry: read them, never hard-code them.
+_z = layout["zones"]
+RED = (_z["red"]["x1"], _z["red"]["y1"], _z["red"]["x2"], _z["red"]["y2"])
+BLUE = (_z["tof_blue"]["x1"], _z["tof_blue"]["y1"], _z["tof_blue"]["x2"], _z["tof_blue"]["y2"])
+ANT = (_z["antenna_keepout"]["x1"], _z["antenna_keepout"]["y1"],
+       _z["antenna_keepout"]["x2"], _z["antenna_keepout"]["y2"])
+
+
 # --- outline and stack ------------------------------------------------------
 xs, ys = [], []
 for d in b.GetDrawings():
@@ -46,7 +67,7 @@ for d in b.GetDrawings():
             xs.append(T(p.x))
             ys.append(T(p.y))
 w, h = max(xs) - min(xs), max(ys) - min(ys)
-chk(abs(w - 313) < 1e-6 and abs(h - 89) < 1e-6 and abs(min(xs)) < 1e-6 and abs(min(ys)) < 1e-6,
+chk(abs(w - 160) < 1e-6 and abs(h - 55) < 1e-6 and abs(min(xs)) < 1e-6 and abs(min(ys)) < 1e-6,
     f"board outline {w:.2f} x {h:.2f} mm at ({min(xs):.2f},{min(ys):.2f})")
 chk(b.GetDesignSettings().GetCopperLayerCount() == 2, "2 copper layers")
 chk(abs(T(b.GetDesignSettings().GetBoardThickness()) - 1.6) < 1e-6, "board thickness 1.6 mm")
@@ -75,13 +96,13 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
 u3cy, u3side = cys["U3"]
 chk(u3side == "B", "U3 (CJMCU-531 ToF) on B.Cu")
 chk(u3cy[0] >= BLUE[0] and u3cy[1] >= BLUE[1] and u3cy[2] <= BLUE[2] and u3cy[3] <= BLUE[3],
-    f"U3 courtyard inside blue ToF zone (43..76, 30..59): "
+    f"U3 courtyard inside blue ToF zone (10..36, 18..36): "
     f"({u3cy[0]:.2f},{u3cy[1]:.2f})-({u3cy[2]:.2f},{u3cy[3]:.2f})")
 
 c2cy, c2side = cys["C2"]
 chk(c2side == "F", "C2 (ToF decoupling) on F.Cu")
 chk(c2cy[0] >= RED[0] and c2cy[1] >= RED[1] and c2cy[2] <= RED[2] and c2cy[3] <= RED[3],
-    f"C2 courtyard inside red zone (86..305, 2..87): "
+    f"C2 courtyard inside red zone (38..157, 2..53): "
     f"({c2cy[0]:.2f},{c2cy[1]:.2f})-({c2cy[2]:.2f},{c2cy[3]:.2f})")
 
 bad_zone = []
@@ -103,6 +124,33 @@ for i in range(len(refs)):
         if a[0] < bcy[2] and bcy[0] < a[2] and a[1] < bcy[3] and bcy[1] < a[3]:
             ov.append((refs[i], refs[j]))
 chk(not ov, f"no same-side courtyard overlaps ({ov})")
+
+# --- placement against the canonical handheld layout ------------------------
+if layout is not None:
+    fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
+    bad_pos = []
+    bad_dnp = []
+    for comp in layout["components"]:
+        fp = fps.get(comp["ref"])
+        if fp is None:
+            bad_pos.append((comp["ref"], "missing"))
+            continue
+        pos = fp.GetPosition()
+        dx = abs(T(pos.x) - comp["origin"][0])
+        dy = abs(T(pos.y) - comp["origin"][1])
+        side = "B" if fp.GetLayer() == pcbnew.B_Cu else "F"
+        rot = fp.GetOrientationDegrees() % 360
+        if dx > 0.01 or dy > 0.01 or side != comp["side"] or abs(rot - comp["rotation_deg"]) > 0.01:
+            bad_pos.append((comp["ref"], round(dx, 3), round(dy, 3), side, rot))
+        if fp.IsDNP() != comp["dnp"]:
+            bad_dnp.append((comp["ref"], fp.IsDNP(), comp["dnp"]))
+    chk(not bad_pos, f"placement (origin, side, rotation) matches handheld-layout.json ({bad_pos})")
+    chk(not bad_dnp, f"DNP flags match handheld-layout.json ({bad_dnp})")
+    chk(set(fps) == {c["ref"] for c in layout["components"]},
+        f"footprint set matches handheld-layout.json ({sorted(set(fps) ^ {c['ref'] for c in layout['components']})})")
+    bo = layout["board"]["outline"]
+    chk(abs(w - bo["width"]) < 1e-6 and abs(h - bo["height"]) < 1e-6,
+        f"outline matches handheld-layout.json ({bo['width']} x {bo['height']} mm)")
 
 # --- net assignment ---------------------------------------------------------
 WANT = {
@@ -178,15 +226,27 @@ chk(len(keepouts) == 2 and all(
         for z in keepouts),
     "2 rule areas (blue zone + antenna): pour banned, tracks/vias/pads allowed")
 
+# rule-area outlines must be exactly the JSON zone boxes
+rule_by_name = {z.GetZoneName(): z for z in keepouts}
+for name, box in (("TOF_ZONE_KEEPOUT", BLUE), ("ANTENNA_KEEPOUT", ANT)):
+    z = rule_by_name.get(name)
+    if z is None:
+        chk(False, f"rule area {name} present")
+        continue
+    bb = z.GetBoundingBox()
+    got = (T(bb.GetLeft()), T(bb.GetTop()), T(bb.GetRight()), T(bb.GetBottom()))
+    chk(all(abs(g - e) < 0.01 for g, e in zip(got, box)),
+        f"rule area {name} outline matches handheld-layout.json {box} (got {got})")
+
 
 def filled_at(x, y):
     p = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
     return any(z.HitTestFilledArea(z.GetLayer(), p) for z in gnd_zones)
 
 
-chk(not filled_at(59.5, 35) and not filled_at(48, 55), "no GND pour inside blue ToF zone (samples)")
-chk(not filled_at(250, 20), "no GND pour inside antenna keep-out (sample)")
-chk(filled_at(150, 45) and filled_at(200, 75) and filled_at(150, 15),
+chk(not filled_at(14, 22) and not filled_at(32, 32), "no GND pour inside blue ToF zone (samples)")
+chk(not filled_at(105, 35), "no GND pour inside antenna keep-out (sample)")
+chk(filled_at(80, 8) and filled_at(80, 45) and filled_at(140, 52),
     "GND pour present in open board areas")
 
 # --- copper inside blue zone and antenna keep-out ---------------------------

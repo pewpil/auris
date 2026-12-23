@@ -23,13 +23,16 @@ the interface; mono type carries data and environment facts.
 
 ## Theme
 
-The scaffold ships **one theme: light**. Dark mode is not designed or implemented, so it is not
-in the design source; the token layer is theme-ready if it is added later. The justification is
-the working context: an administrator reads forms, counts, and error text in a lit room, and the
-future 3D stage supplies the only dark region the interface needs.
+The dashboard ships **one light shell**. The `/pointer` visualisation stage is the designed
+dark region inside it: a contained measuring stage on a light page, not a dark theme. A
+page-level dark mode is not designed or implemented; the token layer is theme-ready if it is
+added later. The justification is the working context: an administrator reads forms, counts,
+and error text in a lit room, and the dark stage is reserved for inspecting the hardware model.
 
-`color-scheme: light` is set on the root. Do not add a dark stylesheet until dark screens are
-designed in `dashboard/.superdesign/` as well.
+`color-scheme: light` is set on the root. The stage palette lives in the same token layer under
+`--stage-*` names and is scoped to the stage and its readout swatches; it is not a dark mode.
+Do not add a dark stylesheet until dark screens are designed in `dashboard/.superdesign/` as
+well.
 
 ## Colour
 
@@ -94,6 +97,74 @@ Colour rules:
   outline, toggle) uses `--border-strong` or stronger.
 - Alert backgrounds are always paired with their matching text and border tokens.
 - Do not use `--accent` as a large fill or as the primary button colour.
+
+### Dark stage sub-palette (`/pointer`)
+
+`--stage-*` tokens are the contained dark stage inside the light shell. They are used only
+inside the pointer stage and for the 10px explanatory swatches in the model readout; the
+readout card, header and footer stay on the light tokens. `--stage-beam` is the ToF beam
+illustration and the stage control focus ring; `--stage-tof` marks the back-side ToF zone and
+`--stage-front` the front-side zone, always paired with text labels or line styles, never
+colour alone.
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--stage-bg` | `#0E1412` | Stage canvas, preset group well |
+| `--stage-panel` | `#161F1B` | Stage bar, pressed preset, loading skeleton bars |
+| `--stage-border` | `#5E6E64` | Pressed preset inset ring, module outlines |
+| `--stage-line` | `#2E3A34` | Stage hairlines, bar and caption dividers, badge outline |
+| `--stage-grid` | `#1B2521` | Decorative stage dot grid |
+| `--stage-text` | `#E9EDE8` | Stage titles, pressed preset label |
+| `--stage-muted` | `#A9B4AC` | Stage body copy, caption, default preset, illustration labels |
+| `--stage-board` | `#1D2722` | Pointer board face |
+| `--stage-board-edge` | `#55655B` | Board thickness, dimension marks, connector shading, readout board swatch ring |
+| `--stage-module` | `#2B3630` | Sensor, ESP32 and button module bodies |
+| `--stage-beam` | `#E8A94C` | Amber ToF beam cone, beam labels, spinner, stage focus ring, fallback markers, readout beam swatch |
+| `--stage-tof` | `#7FB0CC` | Back-side ToF zone outline, ghost and readout ToF swatch |
+| `--stage-tof-zone` | `#14232B` | Back-side ToF zone fill |
+| `--stage-front` | `#C08475` | Front-side zone outline/label and readout sensor swatch |
+| `--stage-front-zone` | `#261B18` | Front-side zone fill |
+
+Measured contrast on the stage (WCAG 2.x relative luminance):
+
+| Pair | Ratio | Use |
+| --- | --- | --- |
+| `--stage-text` on `--stage-bg` | 15.74:1 | Stage body and state titles |
+| `--stage-text` on `--stage-panel` | 14.24:1 | Pressed preset label, stage bar |
+| `--stage-text` on `--stage-board` | 12.99:1 | Illustration label on the board |
+| `--stage-muted` on `--stage-bg` | 8.70:1 | Caption, default preset |
+| `--stage-muted` on `--stage-panel` | 7.87:1 | Supporting copy in state panels |
+| `--stage-muted` on `--stage-board` | 7.18:1 | Illustration labels on the board |
+| `--stage-beam` on `--stage-bg` | 9.06:1 | Spinner, fallback list markers, focus ring |
+| `--stage-beam` on `--stage-panel` | 8.20:1 | Focus ring against the stage bar |
+| `--stage-beam` on `--stage-board` | 7.48:1 | Beam illustration |
+| `--stage-beam` on `--stage-tof-zone` | 7.82:1 | Beam labels and cone over the back zone |
+| `--stage-tof` on `--stage-bg` | 7.97:1 | Back-side label and ghost outline |
+| `--stage-tof` on `--stage-panel` | 7.21:1 | Back-side label on state panels |
+| `--stage-tof` on `--stage-tof-zone` | 6.88:1 | ToF outlines and fill labels |
+| `--stage-tof` on `--stage-board` | 6.58:1 | Back-side ghost on the board |
+| `--stage-front` on `--stage-bg` | 6.03:1 | Front-side label |
+| `--stage-front` on `--stage-panel` | 5.46:1 | Front-side accent on state panels |
+| `--stage-front` on `--stage-front-zone` | 5.43:1 | Front-side zone labels |
+| `--stage-front` on `--stage-board` | 4.98:1 | Front-side zone on the board |
+| `--stage-border` on `--stage-bg` / `--stage-panel` / `--stage-board` | 3.45 / 3.12 / 2.85:1 | Non-text boundary: the pressed preset inset ring clears 3:1 on the stage and bar; board module outlines are illustration, not controls |
+| `--stage-board-edge` on `--stage-bg` / `--stage-board` | 3.01 / 2.49:1 | Illustration edges only; not a control boundary |
+| `--stage-line` on `--stage-panel` / `--stage-grid` on `--stage-bg` / `--stage-module` on `--stage-board` | 1.42 / 1.18 / 1.23:1 | Decorative dividers, dot grid and illustration separation only |
+
+Stage colour rules:
+
+- Never use the stage tokens as light-shell surfaces. The model readout stays `--surface`
+  with `--text` / `--text-muted`; only its 10px swatches sample the stage palette.
+- A pressed preset changes background, label colour and a 1px inset `--stage-border` ring
+  together with `aria-pressed="true"`; disabled presets use native `disabled` and 0.55
+  opacity. State is never carried by colour alone.
+- Stage preset focus is `3px solid var(--stage-beam)` with `1px` offset (9.06:1 on the stage,
+  8.20:1 on the bar). The light-surface `--focus` ring is not used inside the stage.
+- Illustration zones and the amber cone are redundant with labels and line style; on mobile
+  the SVG labels hide but the stage's text description and readout retain the names.
+- `--stage-tof` and `--stage-front` are illustration and swatch colours; do not reuse them
+  as light-theme status colours. `--stage-beam` is the only stage accent carrying focus and
+  attention.
 
 ## Typography
 
@@ -217,6 +288,10 @@ Motion rules:
 - `prefers-reduced-motion: reduce` collapses all duration tokens to `0.01ms`, removes
   transforms and shimmer, and keeps opacity changes. The spinner stops rotating and the
   pending text ("Signing in…") carries the state.
+- The pointer stage has no entrance animation or looping beam. Preset hover/active feedback
+  changes background, border and colour at `--duration-fast`; view switches replace the
+  visible view immediately, without a slide or zoom. Loading uses the shared spinner rule;
+  under reduced motion it stops and "Preparing the pointer model…" carries the state.
 
 ## Iconography
 
@@ -253,7 +328,29 @@ Motion rules:
   between "Show password" and "Hide password".
 - Reflow: usable at 320px width and at 200% text zoom; no horizontal scrolling; long error
   text wraps; the header never clips the sign-out control.
-- Contrast pairs are listed in the colour table; any new pair must be measured before use.
+- **Pointer stage (`/pointer`).** Focus order: header `Dashboard` → `Front` → `Back` → `Top`
+  → `Reset view` → (`Unavailable` only) `Try again`. Loading and Unavailable presets are
+  disabled and skipped. Presets use `--control-height` (40px fine pointer, 44px coarse) and
+  sit in a labelled `role="group"`; `Front`, `Back` and `Top` toggle with `aria-pressed`,
+  while `Reset view` is an action without `aria-pressed`. Focus is a 3px `--stage-beam`
+  ring with 1px offset. The route starts in Loading, sets `aria-busy="true"` on the stage,
+  renders the viewport as `role="status"` and keeps spinner/skeleton bars `aria-hidden`;
+  the caption reads "Starting the 3D view". Initial load does not move focus. The
+  Unavailable fallback is a `role="alert"` region labelled by its heading, announcing the
+  failure and the five facts; `Try again` retries renderer initialisation in place. After
+  a successful retry focus moves to the stage heading (`Pointer model`, `tabindex="-1"`);
+  after a repeated failure the state stays Unavailable and focus moves to `Try again`. In
+  Ready, the canvas is `role="img"` with a per-view accessible name (`Pointer model, Front
+  view` etc.) and `aria-describedby` pointing at the current view description; the figure
+  is described by the short summary. Illustration labels are a decorative `aria-hidden`
+  overlay positioned by projection (`--label-x`/`--label-y` plus chosen `--label-dx`/
+  `--label-dy` nudges), kept inside safe viewport padding with collision avoidance and
+  hidden when they fit nowhere or on mobile (desktop only), while the per-view
+  description, caption and always-visible `Model notes` readout carry every fact, so the 3D
+  view has a non-3D equivalent and no fact is locked in the canvas. The HTML design
+  source's static SVG carries the same descriptions as `title`/`desc`. A lost WebGL context
+  hides the canvas and shows Unavailable.
+- Contrast pairs are listed in the colour tables; any new pair must be measured before use.
 
 ## Layout and breakpoints
 
@@ -285,6 +382,20 @@ Layout tokens:
   and the footer adds `env(safe-area-inset-bottom)` on touch devices.
 - The sign-in page is a single column below 1024px; the azimuth dial is decorative and is
   removed on mobile so the form stays above the fold.
+- **Pointer view (`/pointer`).** The two-column layout (`minmax(0, 1.55fr) minmax(17rem,
+  0.8fr)`, 24px gap, `align-items: start`) switches to one column at or below `md`
+  (720px / 45rem container): stage then readout with a 16px gap. The mobile stage keeps the
+  title/badge bar and wraps the preset group; the viewport floor drops to 13rem with 12px
+  padding, illustration labels are hidden (descriptions remain), and fallback padding
+  drops to 16px. The readout keeps 24px padding and loses its shadow. At 320px both
+  columns fill the 16px-gutter width, presets wrap inside the stage bar and the SVG scales
+  to 100% of the viewport without horizontal scroll. At `lg` and `xl` the columns sit in
+  the 1120px measure; the readout is 346px wide with 24px padding. The stage viewport has
+  a content floor (`min-height: clamp(15rem, 34vw, 21rem)`) so Loading and Unavailable do
+  not collapse the stage; mobile Unavailable grows past the floor to fit its facts, moving
+  the footer down. On desktop the (constant) 731px readout column is taller than the stage
+  in every state, so the page height stays driven by the readout rather than by a fixed
+  state height.
 
 ## Component rules
 
@@ -349,9 +460,17 @@ Each rule names the implementation component and the shape of its CSS Module.
 
 ### AppHeader (`AppHeader.tsx` / `AppHeader.module.css`)
 
-- Anatomy: wordmark, descriptor, sign-out control.
-- No navigation items until routes exist. The descriptor is hidden below 720px.
-- Height `--header-height`, bottom border, page background.
+- Anatomy: wordmark, descriptor, header actions.
+- Props: `variant?: "home" | "pointer"` (defaults to `"home"`), `signedIn?: boolean`,
+  `onSignOut?: () => void`.
+- Home (`variant="home"` or omitted): a quiet `Pointer view` link with the pointer icon
+  (`href="/pointer"`) precedes the quiet session action — `Sign out` with the sign-out icon
+  when `signedIn === true`, otherwise a quiet `Sign in` link to `/login` with the sign-out
+  icon (session ended). Pointer (`variant="pointer"`): one quiet `Dashboard` link to `/`
+  with the left-arrow icon. Actions carry visible text labels and use `--control-height`;
+  the header wraps actions on narrow screens.
+- The descriptor is hidden below 720px. Height `--header-height`, bottom border, page
+  background.
 
 ### AppFooter (`AppFooter.tsx` / `AppFooter.module.css`)
 
@@ -363,8 +482,8 @@ Each rule names the implementation component and the shape of its CSS Module.
 ### Icon (`Icon.tsx` / `Icon.module.css`)
 
 - One inline SVG component with a `name` prop (`alert`, `check`, `info`, `eye`, `eyeOff`,
-  `signOut`, `clock`, `dial`, `dialEmpty`) and a `size` prop (`sm`, `md` default, `lg`,
-  `xl`, `fill`); the SVG is always `aria-hidden="true"`.
+  `signOut`, `clock`, `pointer`, `arrowLeft`, `dial`, `dialEmpty`) and a `size` prop (`sm`,
+  `md` default, `lg`, `xl`, `fill`); the SVG is always `aria-hidden="true"`.
 - Sizes map to `--icon-sm`, `--icon-md`, `--icon-lg`, `--spacing-40` (40px) and `fill`
   (100% width of the parent, used for the login dial). Stroke is `currentColor`.
 
@@ -379,6 +498,150 @@ Each rule names the implementation component and the shape of its CSS Module.
 - Spinner: 1em, 2px, `currentColor`, 800ms linear rotation; static at reduced motion.
 - Skeleton: sunken base with a 1.4s shimmer; static at reduced motion; always `aria-hidden`
   with a visually hidden status text nearby.
+
+### PointerStage (`PointerStage.tsx` / `PointerStage.module.css`)
+
+- Anatomy: page head (serif title "Pointer view" + lede) above a two-column
+  `.pointer-layout` grid: `PointerStage` (`section`, labelled by "Pointer model") and
+  `ModelReadout` (`aside`). The grid is `minmax(0, 1.55fr) minmax(17rem, 0.8fr)` with a
+  24px gap and `align-items: start` on desktop, and one column with a 16px gap at or below
+  720px (`@container auris (max-width: 45rem)` in the HTML design source; media queries in
+  the product). Main column uses the shared `--layout-max` measure and `--gutter`.
+- The stage is a rounded dark surface (`--stage-bg`, 1px `--stage-line`, radius
+  `--radius-card`, overflow hidden). The stage bar is `--stage-panel` with a bottom
+  `--stage-line` divider and 12×16px padding; it holds the "Pointer model" heading (14px
+  600 `--stage-text`), the "Provisional" mono badge (11px, 1px `--stage-line` outline,
+  pill radius, `--stage-muted`) and the preset group (`div`, `role="group"`,
+  `aria-label="View preset"`).
+- Presets: four `StagePreset` buttons in order `Front`, `Back`, `Top`, `Reset view`; Front
+  is pressed by default. The group is a flex-wrap row with a 2px gap, 3px padding, 1px
+  `--stage-line` border, radius `--radius-control` and `--stage-bg` fill. Preset states and
+  sizing live in `StagePreset`.
+- Figure and viewport: the stage figure contains a viewport (`--stage-bg` with a subtle
+  dot grid `--stage-grid` and radial wash) and a caption. The desktop viewport has a 336px
+  floor (`min-height: clamp(15rem, 34vw, 21rem)`, 16px padding); mobile lowers the floor
+  to 13rem with 12px padding. Ready shows the interactive Three.js canvas
+  (`canvas#stageCanvas`, `role="img"`, per-view `aria-label`, `aria-describedby` the current
+  view description) filling the viewport. In the HTML and FigCraft design source Ready
+  shows the static provisional illustration (`viewBox="0 0 660 300"`, max-width 46rem)
+  with Front, Back and Top groups: Front and Top ghost the back-side ToF zone
+  (`--stage-tof`, dashed) and draw no beam; Back tilts the board (-8°) and draws the amber
+  beam cone perpendicular to the back face along the aperture normal, not sideways along
+  the board. The static illustration is the design reference, not the production geometry.
+- **Views and camera (Three.js).** Geometry comes from `src/lib/pointer-model.ts`, which
+  reads the canonical provisional `electronics/pointer/handheld/handheld-layout.json`
+  (wiring-driven placement; blockout heights from
+  `electronics/pointer/handheld/solidcraft/`). The scene draws the board slab and edge,
+  every fitted component block in `--stage-module` with edge lines (including DNP R1/R2
+  with the same look), the SW1 thumb cap and U3 aperture cylinders, the USB connector block
+  at the +X edge, zones and, in Back only, the amber beam cone and rings oriented along the
+  beam direction. Front-only details (the SW1 thumb cap and USB connector shell) hide in
+  Back; the USB shell is drawn there as dashed through-board ghost edges, while front-side
+  components (including DNP R1/R2) ghost as dashed outlines. Each view has its own camera
+  orientation: Front raised from +Z; Back a legible back-face view from below and behind
+  with a slight tilt (direction 0.08, −0.86, −0.5; +X stays screen-right so U3 stays far
+  left and the beam points up-screen along its normal); Top looking straight down.
+  `fitCameraView` centers the target on the oriented bounds and solves the distance so the
+  farthest bound lands inside a 0.8 NDC margin (FOV 38, 1.02 safety factor, near 0.1, far
+  distance × 4 + 200), refitting on every resize. The Back bounds include the beam cone;
+  Front and Top exclude it because the beam is normal to the page and is not drawn.
+  `Reset view` returns to Front.
+- **Zones, DNP and keep-out.** The front zone is filled with `--stage-front-zone` beneath
+  its dashed `--stage-front` outline; the back ToF zone is filled with `--stage-tof-zone`
+  on the Back face and ghosted dashed in `--stage-tof` on Front/Top; Back ghosts front-side
+  parts dashed. DNP R1/R2 exist in the model data and geometry but have no special visual
+  style (same module material/edge as other parts; no unexplained line-style encoding).
+  The ESP32 antenna keep-out is modeled in the layout data and tests but is not drawn in
+  the stage.
+- **Illustration labels.** Desktop-only HTML overlay spans (`div#stageLabels`,
+  `aria-hidden="true"`, pointer-events none, hidden at or below 720px) are anchored to
+  layout points and positioned by `placeLabels` from the scene projection through local
+  custom properties `--label-x` / `--label-y` (projected percentages) plus `--label-dx` /
+  `--label-dy` (chosen pixel nudge). Those four properties are projection outputs set by
+  the component, not design tokens (do not export them). Each label is placed inside safe
+  viewport padding (at least 8px horizontal / 6px vertical, or 2% / 2.5% of the viewport)
+  using a fixed sequence of offset nudges that also avoid overlapping a previously placed
+  label by 4px; labels whose projection is outside 0–100% or that fit nowhere inside the
+  safe area are hidden. The labels are 9px mono (0.5625rem) in `--stage-muted`,
+  `--stage-tof`, `--stage-front` or `--stage-beam` and cover dimensions, part names
+  including `USB` on Front, zone labels and the Back-view beam labels. The description,
+  summary, caption and readout retain every name on mobile and for assistive technology.
+- **State switching.** States are `ready`, `loading` and `unavailable`, with `loading` the
+  initial route state until the renderer is ready and Ready the default settled state. All
+  three share the stage bar and caption; presets are disabled during loading and
+  unavailable. Loading centers a 20px amber spinner, a serif "Preparing the pointer
+  model…" title, body copy and two skeleton bars (100% / 62%, `--stage-panel`,
+  `aria-hidden`); the viewport is `role="status"` and the stage carries
+  `aria-busy="true"`. Unavailable viewport is left-aligned, padded 24px desktop / 16px
+  mobile, `role="alert"` labelled by its heading, with heading "3D view unavailable", body
+  copy, a five-item list (`--stage-muted` text, amber markers) and a secondary `Try again`
+  button. The caption has a top `--stage-line` divider, 8×16px padding, 12px mono
+  `--stage-muted` copy and wraps.
+- **Retry and focus.** `Try again` re-arms renderer/scene initialisation in place (the old
+  scene is disposed; no route reload) and returns to Loading. Initial page load does not
+  move focus. After a successful retry, focus moves to the stage heading (`Pointer model`,
+  made programmatically focusable with `tabindex="-1"`); after a repeated failure, the
+  state stays Unavailable and focus moves to `Try again` (the fallback alert announces the
+  failure). A lost WebGL context (`webglcontextlost`) hides the canvas and moves the stage
+  to Unavailable.
+- Loading and unavailable content is content-sized inside the viewport floor; when the
+  fallback facts exceed the floor on mobile the stage grows and the footer follows. On
+  desktop the readout column (731px) is taller than the stage in every state, so the page
+  height tracks the readout rather than a fixed state height.
+- Copy strings are listed verbatim in `handoff.md`; do not substitute generic state copy.
+
+### StagePreset (`StagePreset.tsx` / `StagePreset.module.css`)
+
+- Anatomy: a single text button: 12px sans 500, line-height 1, `white-space: nowrap`,
+  radius 4px (local nested-tab radius), horizontal padding `--spacing-12`, min-height
+  `--control-height` (40px fine pointer, 44px coarse pointer).
+- States and variants: Default (transparent, `--stage-muted`); Hover while not disabled
+  (`--stage-panel` fill, `--stage-text`); Active/pressed (`aria-pressed="true"`:
+  `--stage-panel`, `--stage-text`, inset `0 0 0 1px var(--stage-border)`); Focus-visible
+  (3px `--stage-beam` outline, 1px offset); Disabled (native `disabled`, opacity 0.55,
+  not-allowed cursor); ActiveDisabled (pressed while disabled, used during loading and
+  unavailable so the current view stays legible). `Reset view` is an action, not a toggle,
+  and never receives `aria-pressed`.
+- Transition background-color and color at `--duration-fast` with `--ease-standard`;
+  hover/active rules never apply while disabled.
+- FigCraft `Core/StagePreset` has these six static variants; the HTML/implementation uses
+  `:hover:not(:disabled)`, `[aria-pressed="true"]`, `:focus-visible` and `:disabled`.
+
+### ModelReadout (`ModelReadout.tsx` / `ModelReadout.module.css`)
+
+- Anatomy: `aside` labelled by its `h2` "Model notes", a `dl` of eight rows and a closing
+  note. Visible in every stage state (including loading and unavailable); it is the
+  non-3D reference for the model.
+- Card: `--surface`, 1px `--border`, `--radius-card`, 24px padding at desktop and mobile,
+  `--shadow-card` desktop only (no shadow at or below 720px). Rows stack with a 12px gap.
+- Row: 2px gap, 12px bottom padding, 1px `--border` bottom divider; the last row drops
+  both divider and padding. Term 12px semibold/18.6 `--text-muted` in a flex row with an
+  8px gap; optional 10px square swatch (`--radius-xs`, `aria-hidden`) before the term:
+  Board (`--stage-board` + inset 1px `--stage-board-edge`), Beam emitter (`--stage-tof`),
+  Beam (`--stage-beam`), Sensors (`--stage-front`). Value 14px/21.7 `--text`, wrapping;
+  note 14px/19.6 `--text-muted`.
+- Rows in order (copy verbatim in `handoff.md`): Board, Beam emitter, Beam, Thumb button,
+  Controller, Sensors, Passives, Zones. Not interactive; no controls. Desktop shell width
+  346px; full width on mobile (350px at the 390px frame).
+- FigCraft `Domain/PointerReadout` has Desktop and Mobile variants; both carry the same
+  eight rows, the four swatches and the provisional note.
+
+### Pointer view page (`src/routes/pointer.tsx` / `pointer.module.css`)
+
+- Route `/pointer` needs no database read and does not sit behind the admin session gate.
+  It renders the light page shell (AppHeader with the Dashboard action, main, AppFooter)
+  for a researcher checking the provisional pointer layout.
+- Route state: `view` (default `front`), `stageState` (initial `loading`) and `attempt`
+  (incremented by `Try again`). `PointerStage` reports `onReady`/`onUnavailable` once scene
+  setup settles; retry sets Loading and re-arms the scene attempt. No dev-only state toggle
+  exists.
+- Main is the shared `--layout-max` column with the pointer vertical gap (32px desktop /
+  24px mobile), page head (title "Pointer view", lede) and `.pointer-layout` grid holding
+  `PointerStage` and `ModelReadout`.
+- At 320px the layout is one column, the stage canvas/illustration scales to the available
+  width and the readout wraps; the text description stays available even when illustration
+  labels are hidden. Spacing is rem-based so 200% text zoom reflows both columns without a
+  fixed state height.
 
 ## CSS Module contract
 
@@ -403,6 +666,34 @@ variants as classes, tokens as CSS custom properties.
 | AppShell | `src/layouts/AppShell.tsx` | `styles/layouts/AppShell.module.css` | `div#appShell` |
 | Sign-in page | `src/routes/login.tsx` | `styles/pages/login.module.css` | `main#loginPage` |
 | Home page | `src/routes/index.tsx` | `styles/pages/home.module.css` | `section#homePage` |
+| Pointer view page | `src/routes/pointer.tsx` | `styles/pages/pointer.module.css` | `div#pointerPage` |
+| PointerStage | `src/components/PointerStage.tsx` | `styles/components/PointerStage.module.css` | `section#pointerStage` |
+| StagePreset | `src/components/StagePreset.tsx` | `styles/components/StagePreset.module.css` | `button#stagePreset` |
+| ModelReadout | `src/components/ModelReadout.tsx` | `styles/components/ModelReadout.module.css` | `aside#modelReadout` |
+
+`/pointer` selector mapping (design source classes → implementation):
+
+| Design source class | Implementation selector / component |
+| --- | --- |
+| `.page.page-pointer` | `div#pointerPage` in `pointer.module.css` |
+| `.pointer-main`, `.pointer-layout` | `main#pointerMain`, `div#pointerLayout` |
+| `.page-head`, `.page-title`, `.page-lede` | page head elements (title/lede as on home) |
+| `.pointer-stage` | `section#pointerStage` in `PointerStage.module.css` |
+| `.stage-bar`, `.stage-heading`, `.stage-title`, `.stage-badge` | `div#stageBar`, `div#stageHeading`, `h2#stageTitle`, `span#stageBadge` |
+| `.stage-presets` | `div#stagePresets` |
+| `.stage-preset` | `button#stagePreset` in `StagePreset.module.css` (attribute states, no extra variant class) |
+| `.stage-figure`, `.stage-viewport`, `.stage-art` | `figure#stageFigure`, state viewport blocks, illustration/Three.js canvas |
+| `.stage-state`, `.stage-fallback`, `.fallback-facts`, `.stage-caption` | state viewport content (`#stageStatus` loading, `div#stageFallback` alert fallback, `ul#fallbackFacts`), `footer#stageCaption` |
+| `.stage-labels`, `.stage-label` (`.tof` / `.front` / `.beam`) | `div#stageLabels` (`aria-hidden` overlay), `span.stageLabel` in `PointerStage.module.css`; positioned by local `--label-x` / `--label-y` / `--label-dx` / `--label-dy` projection outputs (not exported tokens) |
+| `.pointer-readout` | `aside#modelReadout` in `ModelReadout.module.css` |
+| `.readout-title`, `.readout-list`, `.readout-row`, `.readout-term`, `.readout-value`, `.readout-swatch`, `.readout-note` | `h2#readoutTitle`, `dl#readoutList`, repeated `.readoutRow` groups, `.readoutTerm`, `.readoutValue`, `.readoutSwatch` (`.board` / `.tof` / `.beam` / `.front`), `.readoutNote` |
+
+`AppHeader` accepts `variant` (`"home"` default, `"pointer"`), `signedIn` and `onSignOut`;
+the home variant renders the quiet `Pointer view` link and `Sign out`/`Sign in`, and the
+pointer variant renders the quiet `Dashboard` link. `AppFooter`, `Button`, `Spinner` and
+`Icon` are reused unchanged apart from `Icon` gaining `pointer` and `arrowLeft` names.
+Repeated presets and readout rows use the shared component or shared row markup, never
+flat duplicates.
 
 Naming inside a module: root id is the element's role (`field`, `alert`, `button`); child ids
 are `parentRole + ChildRole` (`fieldLabel`, `fieldInput`, `fieldHint`, `fieldError`,
@@ -478,6 +769,23 @@ set:
 
   /* Color: focus */
   --focus: #9C5800;
+
+  /* Color: dark stage (/pointer only; never applied to light surfaces) */
+  --stage-bg: #0E1412;
+  --stage-panel: #161F1B;
+  --stage-border: #5E6E64;
+  --stage-line: #2E3A34;
+  --stage-grid: #1B2521;
+  --stage-text: #E9EDE8;
+  --stage-muted: #A9B4AC;
+  --stage-board: #1D2722;
+  --stage-board-edge: #55655B;
+  --stage-module: #2B3630;
+  --stage-beam: #E8A94C;
+  --stage-tof: #7FB0CC;
+  --stage-tof-zone: #14232B;
+  --stage-front: #C08475;
+  --stage-front-zone: #261B18;
 
   /* Type */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -585,36 +893,67 @@ The editable component library and screen compositions live in
 variables, styles and vectors only; token tables, states and handoff notes stay here and in
 `handoff.md`.
 
-- **Pages:** `Design System` (specimens and component gallery) and `Screens` (route frames
-  `/login · Desktop 1280`, `/login · Mobile 390`, `/ · Desktop 1280`, `/ · Mobile 390`, each
-  containing its state frames, default state first).
-- **Variables (collection `Auris`, mode `Light`, 95):** `color/*` (the 28 semantic colour
-  tokens above), `type/*` (sizes, leading, weights, tracking, measure), `space/spacing-*`,
-  `size/*`, `radius/*`, `motion/duration-*`, `motion/ease-*`, `layout/*`, `breakpoint/*`,
-  `font/*`, `elevation/shadow-*`. Colour variables are bound on the palette swatches;
-  component fills carry the resolved hex values.
+- **Pages:** `Design System` (specimens and component gallery, including the pointer view
+  specimens and the `StagePreset`, `PointerStage`, `PointerReadout` and `PointerShell`
+  sets) and `Screens` (route frames `/login · Desktop 1280`, `/login · Mobile 390`,
+  `/ · Desktop 1280`, `/ · Mobile 390`, `/pointer · Desktop 1280`, `/pointer · Mobile 390`,
+  each containing its state frames, default state first).
+- **Variables (collection `Auris`, mode `Light`, 110):** `color/*` (43: the 28 light
+  semantic colour tokens above plus the 15 `color/stage-*` tokens),
+  `type/*` (19: sizes, leading, weights, tracking, measure), `space/spacing-*` (12),
+  `size/*` (10), `radius/*` (4), `motion/duration-*` (5), `motion/ease-*` (3), `layout/*`
+  (4), `breakpoint/*` (5), `font/*` (3), `elevation/shadow-*` (2). Colour variables are
+  bound on the palette swatches (43 swatches, including the 15 stage swatches) and on the
+  pointer component layers; the remaining illustration shadows use literal black opacity.
 - **Text styles (13):** `Type/Display` (Georgia 48/52/-0.72), `Type/Page title`
   (Georgia 44/48/-0.66), `Type/Card title` (Georgia 28/34/-0.28), `Type/Empty title`
   (Georgia 28/36/-0.28), `Type/Gate title` (Georgia 22/29/-0.22), `Type/Wordmark`
   (Georgia 22/22/-0.22), `Type/Lede` (Noto Sans 18/28), `Type/Body` (Noto Sans 16/25),
   `Type/Body small` (Noto Sans 14/20), `Type/Label` (Noto Sans Medium 14/20),
   `Type/Alert title` (Noto Sans Semi Bold 14/20), `Type/Button` (Noto Sans Medium 14/14),
-  `Type/Meta` (Liberation Mono 12/17/+0.48).
+  `Type/Meta` (Liberation Mono 12/17/+0.48). Pointer stage and readout layers carry
+  per-layer font properties matching the CSS rules (Georgia 22/28.6 title, 14/21.7 values,
+  12/18.6 terms, 9px illustration labels, 11px badge).
 - **Effect styles (2):** `Elevation/Card`, `Elevation/Raised` matching `--shadow-card` and
-  `--shadow-raised`.
-- **Component sets (14):** `Draw/Icon`, `Draw/Dial`, `Primitive/Skeleton`, `Core/Button`,
-  `Core/TextField`, `Core/Alert`, `Domain/EmptyState`, `Domain/SessionGate`,
-  `Domain/SkeletonList`, `Domain/LoginCard`, `Domain/LoginShell`, `Layout/AppHeader`,
-  `Layout/AppFooter`, `Layout/AppShell`, plus single components `Wordmark` and `Spinner`.
-  Variant property names mirror the CSS variants and viewports: `Variant` (Primary,
-  Secondary, Quiet), `State` (Default, Hover, Focus, Active, Disabled, Loading, Success),
-  `Kind` (Text, Password), `Tone` (Danger, Success, Info), `Size` (Inline, Panel),
-  `Layout` (Row, Stacked), `Viewport` (Desktop, Mobile), `Action` (Sign out, Sign in),
-  `Descriptor` (Shown, Hidden), `Auth` (Active, Expired), `Icon`, `Dial`, `Shape`.
-  `Layout/AppShell` exposes a named `Content` slot and `Domain/LoginShell` a `Panel` slot.
+  `--shadow-raised`; mirror effects appear on desktop `LoginCard`, both `SessionGate`
+  variants, and the desktop `PointerReadout` card (mobile readout has no shadow).
+- **Component sets (19 sets; 104 variants plus 2 standalone components `Wordmark` and
+  `Spinner`; 125 `component.list` entries):** `Draw/Icon` (9: Alert, Check, Info, Eye,
+  EyeOff, SignOut, Clock, Pointer, ArrowLeft), `Draw/Dial` (2), `Primitive/Skeleton` (4),
+  `Core/Button` (19), `Core/TextField` (10), `Core/Alert` (6), `Domain/EmptyState` (2),
+  `Domain/SessionGate` (2), `Domain/LoginCard` (12), `Domain/LoginShell` (2),
+  `Domain/SkeletonList` (2), `Layout/AppHeader` (6: Action=Sign out/Sign in ×
+  Descriptor=Shown/Hidden, plus Action=Dashboard × Descriptor=Shown/Hidden),
+  `Layout/AppFooter` (2), `Layout/AppShell` (4), and the pointer sets:
+  - `Draw/PointerStageArt` (6): `View=Front, Top, Back` × `Viewport=Desktop, Mobile`;
+    660×300 desktop and 330×150 mobile vector compositions. Front and Top ghost the
+    back-side ToF zone and carry the front-zone fill and outline; Back tilts the board and
+    draws the amber cone perpendicular to the back face. Mobile variants omit illustration
+    labels, matching the HTML mobile rule.
+  - `Core/StagePreset` (6): `State=Default, Hover, Active, Focus, Disabled,
+    ActiveDisabled`; 40px high, 4px radius, stage tokens bound to fills, strokes and label.
+  - `Domain/PointerStage` (6): `State=Ready, Loading, Unavailable` ×
+    `Viewport=Desktop, Mobile`. Ready composes the Front `Draw/PointerStageArt` instance
+    and four `Core/StagePreset` instances (Front active); Loading composes spinner,
+    skeleton bars and disabled presets; Unavailable composes fallback facts and a
+    `Core/Button` secondary `Try again` instance with disabled presets. Sizes:
+    670×446 desktop; 350×346 mobile Ready/Loading; 350×509 mobile Unavailable.
+  - `Domain/PointerReadout` (2): `Viewport=Desktop, Mobile`; 346×731 desktop and 350×731
+    mobile, both with the eight rows, four swatches and note; desktop only has the card
+    shadow.
+  - `Layout/PointerShell` (2): `Viewport=Desktop, Mobile`; AppHeader `Action=Dashboard`
+    instance, main with page head and named `Content` slot, and AppFooter instance.
+  Named slots: `Layout/AppShell` `Content`, `Domain/LoginShell` `Panel`,
+  `Layout/PointerShell` `Content`. Variant property names mirror the CSS variants and
+  viewports: `Variant` (Primary, Secondary, Quiet), `State`, `Kind`, `Tone`, `Size`
+  (Inline, Panel), `Layout` (Row, Stacked), `Viewport` (Desktop, Mobile), `Action`
+  (Sign out, Sign in, Dashboard), `Descriptor` (Shown, Hidden), `Auth` (Active, Expired),
+  `Icon`, `Dial`, `Shape`, `View` (Front, Top, Back).
 - **Instances:** screens compose `LoginShell` → `LoginCard`, `AppShell` → `AppHeader`,
-  `EmptyState`, `SkeletonList`, `Alert`, `SessionGate`, `AppFooter`; nothing is pasted as a
-  flat copy.
+  `EmptyState`, `SkeletonList`, `Alert`, `SessionGate`, `AppFooter`, and
+  `PointerShell` → `AppHeader` (Dashboard) + `PointerStage` + `PointerReadout` +
+  `AppFooter`; the stage composes `Core/StagePreset` and `Draw/PointerStageArt`
+  instances. Nothing is pasted as a flat copy.
 
 **FigCraft-specific substitutions (not token changes):**
 
@@ -624,16 +963,32 @@ variables, styles and vectors only; token tables, states and handoff notes stay 
   as variables and specimens but the file does not animate or link prototypes.
 - Viewport variants are fixed Desktop 1280 and Mobile 390 frames; 320px, `sm`, `md` and
   `lg` behaviour is defined by the breakpoint table and handled in the HTML/implementation.
+- The pointer Ready stage is a static vector illustration in place of the live Three.js
+  canvas; the six `Draw/PointerStageArt` variants cover Front, Top and Back on both
+  viewports, while the route frames' Ready state composes the default Front view and the
+  HTML design source is the interactive view-switching reference.
+- Mobile FigCraft pointer frames use the existing 350px content width (20px side gutter)
+  and 32px/36px page title from the scaffold's mobile shell convention; the HTML design
+  source simulated inside a wider browser window derives gutter and title size from the
+  outer window, and at a real 390px viewport uses a 16px gutter and 32px title. Readout
+  heights differ by a few pixels (731px FigCraft vs 723.9px HTML) from local font metrics.
 - The empty-state dial instances are scaled from 120px to 64px (Row) and 48px (Stacked);
   strokes scale with the vector as they do in the HTML SVG.
-- See `handoff.md` §14 for the full mapping, state table, deviations and verification.
+- The live stage's per-view camera fitting, projected HTML label overlay, data-only DNP and
+  antenna keep-out decisions, and renderer-failure alert/retry focus behavior are runtime
+  implementation details recorded in `handoff.md` §15.8; the FigCraft stage remains static
+  vector art and needed no visual change for them.
+- See `handoff.md` §14 and §15 for the full mapping, state table, pointer detail,
+  deviations and verification.
 
 ## Surface state inventory
 
-| Surface | States designed in the scaffold |
+| Surface | States designed in the design source |
 | --- | --- |
 | `/login` | default, validation error, pending submit, authentication error, server unavailable, success transition |
 | `/` (home) | empty (default/no data), loading, read error / backend unavailable, session expired gate |
+| `/pointer` | ready (default settled state; Front/Back/Top view presets and Reset view in the HTML), loading (initial state until the renderer is ready), WebGL/renderer unavailable fallback (`role="alert"`) with `Try again` (retries in place) |
 
-Planned later, not designed now: home with test sessions, session detail, live 3D
-visualisation, device status, audit history. They extend this system; they do not replace it.
+Planned later, not designed now: home with test sessions, session detail, headpiece view,
+live hardware data/device status, audit history. They extend this system; they do not
+replace it. The `/pointer` stage is a provisional model, not live hardware data.

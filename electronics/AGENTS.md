@@ -7,6 +7,7 @@ This directory holds everything about the pointer and headpiece electronics: wir
 - Both connect directly to the host by USB. The host is a Raspberry Pi 5 with a USB audio dongle; the dongle only provides the stereo audio port for the worn headphones.
 - The boards sense and send; ArUco tracking, fusion, and binaural rendering run on the host. Neither board is a Linux-class computer.
 - The USB links are deliberate: the headpiece link carries the camera feed and head IMU samples, the pointer link carries its measurements and is also used to flash the pointer, and the camera feed's latency sits on the headpiece link.
+- Keep each board's SolidCraft 3D model/renders and its dashboard Three.js model in lockstep with that board's schematics, wiring/netlist, PCB layout and component placement, and mechanical/ergonomic records. Component sets, sides, positions, orientations, and connectors in the models must reflect the wiring-driven PCB layout, not a separate visual arrangement. Update them together in the same task whenever the electronic geometry or placement changes; report provisional assumptions instead of presenting 3D visuals as fabrication or measurement authority.
 
 ## Board design constraints
 

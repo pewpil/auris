@@ -529,6 +529,11 @@
       "action": "figcraft_*",
       "resource": "*",
       "effect": "deny"
+    },
+    {
+      "action": "solidcraft_*",
+      "resource": "*",
+      "effect": "deny"
     }
   ],
   "mcp": {
@@ -583,6 +588,24 @@
           ".opencode/scripts/figcraft-mcp"
         ],
         "cwd": ".",
+        "disabled": false,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 120000,
+          "catalog": 60000,
+          "execution": 3600000
+        }
+      },
+      "solidcraft": {
+        "type": "local",
+        "command": [
+          "bash",
+          ".opencode/scripts/solidcraft-mcp"
+        ],
+        "cwd": ".",
+        "environment": {
+          "SOLIDCRAFT_MCP_COMPACT": "1"
+        },
         "disabled": false,
         "protocol": "legacy",
         "timeout": {

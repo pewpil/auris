@@ -1,0 +1,274 @@
+/* Pointer stage: a contained dark instrument window inside the light shell.
+   All colours come from the --stage-* sub-palette; light tokens never appear here. */
+section#pointerStage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--stage-line);
+  border-radius: var(--radius-card);
+  background: var(--stage-bg);
+  color: var(--stage-text);
+
+  & > div#stageBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-bottom: var(--border-width) solid var(--stage-line);
+    background: var(--stage-panel);
+
+    & > div#stageHeading {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-8);
+
+      & > h2#stageTitle {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+        line-height: var(--leading-ui);
+        color: var(--stage-text);
+
+        &:focus-visible {
+          outline: var(--ring-width) solid var(--stage-beam);
+          outline-offset: 2px;
+          border-radius: 2px;
+        }
+      }
+
+      & > span#stageBadge {
+        padding: 1px var(--spacing-8);
+        border: var(--border-width) solid var(--stage-line);
+        border-radius: var(--radius-pill);
+        color: var(--stage-muted);
+        font-family: var(--font-mono);
+        /* 0.6875rem = 11px badge meta: a local size, no 11px token exists. */
+        font-size: 0.6875rem;
+        line-height: 1.5;
+        white-space: nowrap;
+      }
+    }
+
+    & > div#stagePresets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 3px;
+      border: var(--border-width) solid var(--stage-line);
+      border-radius: var(--radius-control);
+      background: var(--stage-bg);
+    }
+  }
+
+  & > figure#stageFigure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+
+    & > div#stageViewport {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(15rem, 34vw, 21rem);
+      padding: var(--spacing-16);
+      overflow: hidden;
+      background-color: var(--stage-bg);
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(233, 237, 232, 0.045), transparent 68%),
+        radial-gradient(var(--stage-grid) 0.7px, transparent 0.7px);
+      background-size: auto, 18px 18px;
+
+      &.fallback {
+        align-items: flex-start;
+        justify-content: center;
+        gap: var(--spacing-12);
+        padding: var(--spacing-24);
+      }
+
+      & > canvas#stageCanvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+
+        &[hidden] {
+          display: none;
+        }
+      }
+
+      & > div#stageStatus {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-8);
+        text-align: center;
+
+        & > div#stageSpinner {
+          font-size: var(--icon-md);
+          color: var(--stage-beam);
+        }
+
+        & > p#stageStateTitle {
+          font-family: var(--font-serif);
+          font-size: var(--text-lg);
+          font-weight: var(--weight-regular);
+          line-height: var(--leading-snug);
+          color: var(--stage-text);
+        }
+
+        & > p#stageStateBody {
+          max-width: 42ch;
+          font-size: var(--text-sm);
+          line-height: var(--leading-ui);
+          color: var(--stage-muted);
+        }
+
+        & > div#stageSkeleton {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--spacing-8);
+          width: min(16rem, 60%);
+          margin-top: var(--spacing-8);
+
+          & > span {
+            height: 0.5rem;
+            border-radius: var(--radius-xs);
+            background: var(--stage-panel);
+
+            &.wide {
+              width: 100%;
+            }
+
+            &.narrow {
+              width: 62%;
+            }
+          }
+        }
+      }
+
+      & > div#stageFallback {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-12);
+        text-align: left;
+
+        & > h2#stageFallbackTitle {
+          font-family: var(--font-serif);
+          font-size: var(--text-md);
+          font-weight: var(--weight-regular);
+          line-height: var(--leading-snug);
+          color: var(--stage-text);
+        }
+
+        & > p#stageFallbackBody {
+          max-width: 52ch;
+          font-size: var(--text-sm);
+          line-height: var(--leading-ui);
+          color: var(--stage-muted);
+        }
+
+        & > ul#fallbackFacts {
+          display: flex;
+          flex-direction: column;
+          gap: var(--spacing-4);
+          margin: 0;
+          padding-left: 1.15em;
+          color: var(--stage-muted);
+          font-size: var(--text-sm);
+          line-height: var(--leading-ui);
+
+          & > li::marker {
+            color: var(--stage-beam);
+          }
+        }
+      }
+
+      & > div#stageLabels {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+
+        /* --label-x/y are the projected anchor positions and --label-dx/dy are
+           the projected pixel offsets written by PointerStage.tsx; they are
+           scene projection data, not design tokens. */
+        & > span.stageLabel {
+          position: absolute;
+          left: var(--label-x, 50%);
+          top: var(--label-y, 50%);
+          transform: translate(-50%, -50%) translate(var(--label-dx, 0px), var(--label-dy, 0px));
+          color: var(--stage-muted);
+          font-family: var(--font-mono);
+          /* 0.5625rem = 9px illustration labels: the design's local size, hidden on mobile. */
+          font-size: 0.5625rem;
+          line-height: 1.2;
+          white-space: nowrap;
+          text-shadow: 0 1px 2px var(--stage-bg);
+
+          &.tof {
+            color: var(--stage-tof);
+          }
+
+          &.front {
+            color: var(--stage-front);
+          }
+
+          &.beam {
+            color: var(--stage-beam);
+          }
+        }
+      }
+    }
+
+    & > p.stageDescription,
+    & > p.stageSummary {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    & > footer#stageCaption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-4);
+      padding: var(--spacing-8) var(--spacing-16);
+      border-top: var(--border-width) solid var(--stage-line);
+      color: var(--stage-muted);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+  }
+}
+
+/* One column context: the viewport floor drops and the illustration labels hide. */
+@media (max-width: 719.98px) {
+  section#pointerStage {
+    & > figure#stageFigure {
+      & > div#stageViewport {
+        min-height: 13rem;
+        padding: var(--spacing-12);
+
+        &.fallback {
+          padding: var(--spacing-16);
+        }
+
+        & > div#stageLabels {
+          display: none;
+        }
+      }
+    }
+  }
+}

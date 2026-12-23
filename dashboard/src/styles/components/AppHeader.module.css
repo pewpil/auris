@@ -1,8 +1,9 @@
 header#appHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-16);
+  gap: var(--spacing-8) var(--spacing-16);
   min-height: var(--header-height);
   padding: 0 var(--gutter);
   border-bottom: var(--border-width) solid var(--border);
@@ -22,9 +23,18 @@ header#appHeader {
       white-space: nowrap;
     }
   }
+
+  & > div#appHeaderActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-4);
+    margin-left: auto;
+  }
 }
 
-/* The descriptor hides on the narrow header so the action never clips. */
+/* The descriptor hides on the narrow header so the actions never clip. */
 @media (max-width: 719.98px) {
   header#appHeader {
     & > div#appHeaderBrand > span#appHeaderDescriptor {

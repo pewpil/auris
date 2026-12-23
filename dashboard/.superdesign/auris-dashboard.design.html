@@ -49,6 +49,23 @@
   /* Color: focus */
   --focus: #9C5800;
 
+  /* Color: dark stage (pointer view; never used on light surfaces) */
+  --stage-bg: #0E1412;
+  --stage-panel: #161F1B;
+  --stage-border: #5E6E64;
+  --stage-line: #2E3A34;
+  --stage-grid: #1B2521;
+  --stage-text: #E9EDE8;
+  --stage-muted: #A9B4AC;
+  --stage-board: #1D2722;
+  --stage-board-edge: #55655B;
+  --stage-module: #2B3630;
+  --stage-beam: #E8A94C;
+  --stage-tof: #7FB0CC;
+  --stage-tof-zone: #14232B;
+  --stage-front: #C08475;
+  --stage-front-zone: #261B18;
+
   /* Type */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
@@ -659,6 +676,12 @@ svg { display: block; }
 .form { display: flex; flex-direction: column; gap: var(--spacing-20); }
 .form .button.block { margin-top: var(--spacing-4); }
 
+/* Motion preferences: stop looping decoration, keep state text */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  .skeleton::after { animation: none; }
+}
+
 /* ============================================================
    Product pages
    ============================================================ */
@@ -732,15 +755,30 @@ svg { display: block; }
   min-height: 560px;
 }
 
+.page-pointer {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+}
+
 .app-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-16);
+  gap: var(--spacing-8) var(--spacing-16);
   min-height: var(--header-height);
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--border);
   background: var(--bg);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
 }
 
 .brand { display: flex; align-items: center; gap: var(--spacing-12); min-width: 0; }
@@ -791,6 +829,245 @@ svg { display: block; }
   color: var(--text-subtle);
 }
 
+/* Pointer view ---------------------------------------------- */
+.pointer-main { gap: var(--spacing-32); }
+
+.pointer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.8fr);
+  gap: var(--spacing-24);
+  align-items: start;
+}
+
+.pointer-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius-card);
+  background: var(--stage-bg);
+  color: var(--stage-text);
+}
+
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-12);
+  padding: var(--spacing-12) var(--spacing-16);
+  border-bottom: 1px solid var(--stage-line);
+  background: var(--stage-panel);
+}
+
+.stage-heading { display: flex; align-items: center; gap: var(--spacing-8); }
+
+.stage-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--stage-text);
+}
+
+.stage-badge {
+  padding: 1px var(--spacing-8);
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius-pill);
+  color: var(--stage-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.stage-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius-control);
+  background: var(--stage-bg);
+}
+
+.stage-preset {
+  min-height: var(--control-height);
+  padding: 0 var(--spacing-12);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--stage-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.stage-preset:hover:not(:disabled) { background: var(--stage-panel); color: var(--stage-text); }
+
+.stage-preset[aria-pressed="true"] {
+  background: var(--stage-panel);
+  color: var(--stage-text);
+  box-shadow: inset 0 0 0 1px var(--stage-border);
+}
+
+.stage-preset:focus-visible { outline: var(--ring-width) solid var(--stage-beam); outline-offset: 1px; }
+.stage-preset:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.stage-figure { margin: 0; display: flex; flex-direction: column; }
+
+.stage-viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(15rem, 34vw, 21rem);
+  padding: var(--spacing-16);
+  background-color: var(--stage-bg);
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(233, 237, 232, 0.045), transparent 68%),
+    radial-gradient(var(--stage-grid) 0.7px, transparent 0.7px);
+  background-size: auto, 18px 18px;
+}
+
+.stage-art { display: block; width: 100%; max-width: 46rem; height: auto; }
+.stage-art text { font-family: var(--font-mono); }
+
+.stage-label { font-size: 9px; fill: var(--stage-muted); }
+.stage-label-tof { fill: var(--stage-tof); }
+.stage-label-front { fill: var(--stage-front); }
+.stage-label-beam { fill: var(--stage-beam); }
+
+.stage-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  padding: var(--spacing-8) var(--spacing-16);
+  border-top: 1px solid var(--stage-line);
+  color: var(--stage-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.stage-state {
+  flex-direction: column;
+  gap: var(--spacing-8);
+  text-align: center;
+}
+
+.stage-spinner { width: var(--icon-md); height: var(--icon-md); color: var(--stage-beam); }
+
+.stage-state-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  color: var(--stage-text);
+}
+
+.stage-state-body {
+  max-width: 42ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--stage-muted);
+}
+
+.stage-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-8);
+  width: min(16rem, 60%);
+  margin-top: var(--spacing-8);
+}
+
+.stage-skeleton-bar { height: 0.5rem; border-radius: var(--radius-xs); background: var(--stage-panel); }
+.stage-skeleton-bar.wide { width: 100%; }
+.stage-skeleton-bar.narrow { width: 62%; }
+
+.stage-fallback {
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing-12);
+  padding: var(--spacing-24);
+  text-align: left;
+}
+
+.stage-fallback .stage-state-title { font-size: var(--text-md); }
+
+.fallback-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin: 0;
+  padding-left: 1.15em;
+  color: var(--stage-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.fallback-facts li::marker { color: var(--stage-beam); }
+
+.stage-fallback .button { margin-top: var(--spacing-4); }
+
+.pointer-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+  min-width: 0;
+  padding: var(--spacing-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.readout-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.readout-list { display: flex; flex-direction: column; gap: var(--spacing-12); margin: 0; }
+
+.readout-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--spacing-12);
+  border-bottom: 1px solid var(--border);
+}
+
+.readout-row:last-child { padding-bottom: 0; border-bottom: 0; }
+
+.readout-term {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+}
+
+.readout-value { font-size: var(--text-sm); color: var(--text); }
+.readout-value code { font-family: var(--font-mono); font-size: 0.8125rem; }
+
+.readout-swatch { width: 0.625rem; height: 0.625rem; flex: none; border-radius: var(--radius-xs); }
+.readout-swatch.tof { background: var(--stage-tof); }
+.readout-swatch.front { background: var(--stage-front); }
+.readout-swatch.beam { background: var(--stage-beam); }
+.readout-swatch.board { background: var(--stage-board); box-shadow: inset 0 0 0 1px var(--stage-board-edge); }
+
+.readout-note { font-size: var(--text-sm); line-height: var(--leading-ui); color: var(--text-muted); }
+
 /* ============================================================
    Responsive: container queries against the simulated viewport
    ============================================================ */
@@ -822,6 +1099,14 @@ svg { display: block; }
   .empty { flex-direction: column; gap: var(--spacing-16); padding-block: var(--spacing-32); }
   .empty-mark { width: var(--spacing-48); height: var(--spacing-48); }
   .gate { padding: var(--spacing-24); margin-block: var(--spacing-12); }
+
+  .pointer-main { gap: var(--spacing-24); }
+  .pointer-layout { grid-template-columns: 1fr; gap: var(--spacing-16); }
+  .stage-bar { align-items: flex-start; }
+  .stage-viewport { min-height: 13rem; padding: var(--spacing-12); }
+  .stage-label { display: none; }
+  .stage-fallback { padding: var(--spacing-16); }
+  .pointer-readout { padding: var(--spacing-24); box-shadow: none; }
 }
 
 /* ============================================================
@@ -967,6 +1252,20 @@ svg { display: block; }
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="10" cy="10" r="7.25" />
         <path d="M10 6v4.3l2.8 1.7" />
+      </g>
+    </symbol>
+    <symbol id="icon-pointer" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="9" r="4.25" />
+        <path d="M9 1.75v3M9 13.25v2M1.75 9h3M13.25 9h2" />
+        <path d="m12.5 12.5 4 4" />
+        <circle cx="16.5" cy="16.5" r="1" />
+      </g>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 10H4" />
+        <path d="m9.5 4.5-5.5 5.5 5.5 5.5" />
       </g>
     </symbol>
 
@@ -1222,6 +1521,30 @@ svg { display: block; }
         <span class="spinner" aria-hidden="true"></span>
       </div>
     </div>
+
+    <div class="specimen">
+      <h3 class="specimen-title">Pointer stage controls</h3>
+      <div class="specimen-stage">
+        <div class="specimen-item">
+          <span class="specimen-label">view presets · ready</span>
+          <div class="stage-presets" role="group" aria-label="View preset">
+            <button class="stage-preset" type="button" aria-pressed="true">Front</button>
+            <button class="stage-preset" type="button" aria-pressed="false">Back</button>
+            <button class="stage-preset" type="button" aria-pressed="false">Top</button>
+            <button class="stage-preset" type="button">Reset view</button>
+          </div>
+        </div>
+        <div class="specimen-item">
+          <span class="specimen-label">view presets · disabled</span>
+          <div class="stage-presets" role="group" aria-label="View preset, disabled">
+            <button class="stage-preset" type="button" aria-pressed="true" disabled>Front</button>
+            <button class="stage-preset" type="button" aria-pressed="false" disabled>Back</button>
+            <button class="stage-preset" type="button" aria-pressed="false" disabled>Top</button>
+            <button class="stage-preset" type="button" disabled>Reset view</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ============================================================
@@ -1402,14 +1725,20 @@ svg { display: block; }
                 <span class="wordmark">Auris</span>
                 <span class="brand-note">Test administration</span>
               </div>
-              <a class="button quiet" href="#frame-login" data-when="empty loading error">
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
-                Sign out
-              </a>
-              <a class="button quiet" href="#frame-login" data-when="expired" hidden>
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
-                Sign in
-              </a>
+              <div class="header-actions">
+                <a class="button quiet" href="#frame-pointer">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pointer" /></svg>
+                  Pointer view
+                </a>
+                <a class="button quiet" href="#frame-login" data-when="empty loading error">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+                  Sign out
+                </a>
+                <a class="button quiet" href="#frame-login" data-when="expired" hidden>
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
+                  Sign in
+                </a>
+              </div>
             </header>
             <main class="app-main">
               <header class="page-head">
@@ -1471,6 +1800,325 @@ svg { display: block; }
                   </section>
                 </div>
               </section>
+            </main>
+            <footer class="app-footer">
+              <span>Auris dashboard</span>
+              <span>Local network only</span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ========================================================
+         Pointer view · /pointer
+         ======================================================== -->
+    <article class="frame" id="frame-pointer" data-state="ready" data-viewport="desktop">
+      <div class="frame-bar">
+        <div class="frame-id">
+          <span class="frame-kicker">Route</span>
+          <span class="frame-name">/pointer</span>
+        </div>
+        <div class="frame-controls">
+          <div class="tabs" role="group" aria-label="Pointer state">
+            <button class="tab" type="button" data-set-state="ready" aria-pressed="true">Ready</button>
+            <button class="tab" type="button" data-set-state="loading" aria-pressed="false">Loading</button>
+            <button class="tab" type="button" data-set-state="unavailable" aria-pressed="false">Unavailable</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Viewport">
+            <button class="tab" type="button" data-set-viewport="desktop" aria-pressed="true">Desktop</button>
+            <button class="tab" type="button" data-set-viewport="mobile" aria-pressed="false">Mobile</button>
+          </div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="viewport">
+          <div class="page page-pointer">
+            <header class="app-header">
+              <div class="brand">
+                <span class="wordmark">Auris</span>
+                <span class="brand-note">Test administration</span>
+              </div>
+              <div class="header-actions">
+                <a class="button quiet" href="#frame-home">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-left" /></svg>
+                  Dashboard
+                </a>
+              </div>
+            </header>
+            <main class="app-main pointer-main">
+              <header class="page-head">
+                <h1 class="page-title">Pointer view</h1>
+                <p class="page-lede">A provisional model of the handheld pointer. Choose a view to inspect the layout; the notes beside it name each part.</p>
+              </header>
+              <div class="pointer-layout">
+                <section
+                  class="pointer-stage"
+                  aria-labelledby="stage-title"
+                  data-attr-when="loading"
+                  data-attr="aria-busy"
+                  data-attr-value="true"
+                >
+                  <div class="stage-bar">
+                    <div class="stage-heading">
+                      <h2 class="stage-title" id="stage-title">Pointer model</h2>
+                      <span class="stage-badge">Provisional</span>
+                    </div>
+                    <div class="stage-presets" role="group" aria-label="View preset">
+                      <button class="stage-preset" type="button" data-view="front" aria-pressed="true" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Front</button>
+                      <button class="stage-preset" type="button" data-view="back" aria-pressed="false" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Back</button>
+                      <button class="stage-preset" type="button" data-view="top" aria-pressed="false" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Top</button>
+                      <button class="stage-preset" type="button" data-view="reset" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Reset view</button>
+                    </div>
+                  </div>
+                  <figure class="stage-figure" aria-describedby="stage-summary">
+                    <div class="stage-viewport" data-when="ready">
+                      <svg class="stage-art" viewBox="0 0 660 300" role="img" aria-labelledby="stage-art-title stage-art-desc">
+                        <title id="stage-art-title">Pointer model</title>
+                        <desc id="stage-art-desc">A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.</desc>
+
+                        <!-- stage floor -->
+                        <ellipse cx="360" cy="242" rx="252" ry="12" fill="#000000" opacity=".30" />
+                        <ellipse cx="360" cy="242" rx="150" ry="7" fill="#000000" opacity=".22" />
+
+                        <!-- board: thickness edge, then the face (front and top plan views) -->
+                        <g data-view-group="front top">
+                          <rect x="120" y="226" width="480" height="9" rx="4" fill="var(--stage-board-edge)" opacity=".35" />
+                          <rect x="120" y="64" width="480" height="165" rx="10" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+
+                          <g stroke="var(--stage-line)" stroke-width="1">
+                            <path d="M120 256v8M600 256v8M120 260h480" />
+                            <path d="M616 64v165M612 64h8M612 229h8" />
+                          </g>
+                          <text class="stage-label" x="360" y="278" text-anchor="middle">160 mm</text>
+                          <text class="stage-label" x="626" y="146">55 mm</text>
+                        </g>
+
+                        <!-- front view (default): beam points out of the page normal, so it is not drawn here -->
+                        <g data-view-group="front">
+                          <!-- ToF is on the back face; dashed ghost only -->
+                          <rect x="150" y="118" width="78" height="54" rx="5" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".55" />
+                          <rect x="158" y="128" width="62" height="34" rx="3" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".55" />
+                          <text class="stage-label stage-label-tof" x="150" y="112">ToF · back side</text>
+                          <path d="M184 114v10" stroke="var(--stage-tof)" stroke-width="1" opacity=".5" />
+
+                          <rect x="234" y="70" width="357" height="153" rx="6" fill="var(--stage-front-zone)" stroke="var(--stage-front)" stroke-width="1" stroke-dasharray="3 5" />
+
+                          <!-- GY-271 (HMC5883L) upper-left, GY-521 (MPU6050) lower-left -->
+                          <rect x="258" y="72" width="63" height="46" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" />
+                          <rect x="258" y="140" width="63" height="50" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" />
+
+                          <!-- decoupling caps C1, C2, C3 near the sensor cluster -->
+                          <g fill="var(--stage-board-edge)">
+                            <rect x="235" y="175" width="13" height="6" rx="1" />
+                            <rect x="260" y="199" width="13" height="6" rx="1" />
+                            <rect x="271" y="130" width="13" height="6" rx="1" />
+                          </g>
+
+                          <!-- top-right strip above U1: C4, R1, R2 -->
+                          <g fill="var(--stage-board-edge)">
+                            <rect x="452" y="80" width="10" height="5" rx="1" />
+                            <rect x="452" y="96" width="10" height="5" rx="1" />
+                            <rect x="452" y="112" width="10" height="5" rx="1" />
+                          </g>
+
+                          <rect x="432" y="124" width="150" height="99" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" stroke-width="1.5" />
+                          <g stroke="var(--stage-line)" stroke-width="1">
+                            <path d="M442 132v83M450 132v83M458 132v83" />
+                          </g>
+                          <g fill="var(--stage-board-edge)">
+                            <rect x="472" y="128" width="5" height="4" rx="1" /><rect x="481" y="128" width="5" height="4" rx="1" /><rect x="490" y="128" width="5" height="4" rx="1" /><rect x="499" y="128" width="5" height="4" rx="1" /><rect x="508" y="128" width="5" height="4" rx="1" /><rect x="517" y="128" width="5" height="4" rx="1" /><rect x="526" y="128" width="5" height="4" rx="1" /><rect x="535" y="128" width="5" height="4" rx="1" /><rect x="544" y="128" width="5" height="4" rx="1" /><rect x="553" y="128" width="5" height="4" rx="1" /><rect x="562" y="128" width="5" height="4" rx="1" />
+                            <rect x="472" y="215" width="5" height="4" rx="1" /><rect x="481" y="215" width="5" height="4" rx="1" /><rect x="490" y="215" width="5" height="4" rx="1" /><rect x="499" y="215" width="5" height="4" rx="1" /><rect x="508" y="215" width="5" height="4" rx="1" /><rect x="517" y="215" width="5" height="4" rx="1" /><rect x="526" y="215" width="5" height="4" rx="1" /><rect x="535" y="215" width="5" height="4" rx="1" /><rect x="544" y="215" width="5" height="4" rx="1" /><rect x="553" y="215" width="5" height="4" rx="1" /><rect x="562" y="215" width="5" height="4" rx="1" />
+                          </g>
+                          <rect x="582" y="158" width="18" height="26" rx="3" fill="var(--stage-board-edge)" stroke="var(--stage-line)" />
+
+                          <!-- thumb button left of the ESP32, clear grip area below -->
+                          <rect x="351" y="151" width="36" height="36" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" />
+                          <circle cx="369" cy="169" r="10" fill="none" stroke="var(--stage-muted)" />
+                          <circle cx="369" cy="169" r="3" fill="var(--stage-muted)" />
+                          <g fill="var(--stage-board-edge)">
+                            <circle cx="355" cy="155" r="1.6" /><circle cx="383" cy="155" r="1.6" />
+                            <circle cx="355" cy="183" r="1.6" /><circle cx="383" cy="183" r="1.6" />
+                          </g>
+
+                          <text class="stage-label stage-label-front" x="234" y="60">Front side</text>
+                          <path d="M240 62v8" stroke="var(--stage-front)" stroke-width="1" opacity=".6" />
+                          <text class="stage-label" x="289.5" y="98" text-anchor="middle">HMC5883L</text>
+                          <text class="stage-label" x="289.5" y="168" text-anchor="middle">MPU6050</text>
+                          <text class="stage-label" x="251" y="181">C2</text>
+                          <text class="stage-label" x="277" y="205">C1</text>
+                          <text class="stage-label" x="288" y="135">C3</text>
+                          <text class="stage-label" x="507" y="180" text-anchor="middle">ESP32 DevKit V1</text>
+                          <text class="stage-label" x="591" y="152" text-anchor="middle">USB</text>
+                          <text class="stage-label" x="369" y="146" text-anchor="middle">SW1</text>
+                          <text class="stage-label" x="369" y="212" text-anchor="middle">grip area</text>
+                          <text class="stage-label" x="466" y="88">C4</text>
+                          <text class="stage-label" x="466" y="104">R1</text>
+                          <text class="stage-label" x="466" y="120">R2</text>
+                        </g>
+
+                        <!-- back view: tilted board; beam projects from the back-face aperture along the face normal -->
+                        <g data-view-group="back" hidden>
+                          <g transform="rotate(-8 360 146)">
+                            <rect x="120" y="74" width="480" height="165" rx="10" fill="var(--stage-board-edge)" opacity=".28" />
+                            <rect x="120" y="64" width="480" height="165" rx="10" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+
+                            <g stroke="var(--stage-line)" stroke-width="1">
+                              <path d="M120 256v8M600 256v8M120 260h480" />
+                              <path d="M616 64v165M612 64h8M612 229h8" />
+                            </g>
+                            <text class="stage-label" x="360" y="278" text-anchor="middle">160 mm</text>
+                            <text class="stage-label" x="626" y="146">55 mm</text>
+
+                            <!-- front-side parts ghosted on the back face -->
+                            <g opacity=".45">
+                              <rect x="258" y="72" width="63" height="46" rx="3" fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4" />
+                              <rect x="258" y="140" width="63" height="50" rx="3" fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4" />
+                              <g fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4">
+                                <rect x="235" y="175" width="13" height="6" rx="1" />
+                                <rect x="260" y="199" width="13" height="6" rx="1" />
+                                <rect x="271" y="130" width="13" height="6" rx="1" />
+                              </g>
+                              <g fill="var(--stage-board-edge)">
+                                <rect x="452" y="80" width="10" height="5" rx="1" />
+                                <rect x="452" y="96" width="10" height="5" rx="1" />
+                                <rect x="452" y="112" width="10" height="5" rx="1" />
+                              </g>
+                              <rect x="432" y="124" width="150" height="99" rx="4" fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4" />
+                              <rect x="582" y="158" width="18" height="26" rx="3" fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4" />
+                              <rect x="351" y="151" width="36" height="36" rx="4" fill="none" stroke="var(--stage-muted)" stroke-dasharray="3 4" />
+                              <text class="stage-label" x="289.5" y="98" text-anchor="middle">HMC5883L</text>
+                              <text class="stage-label" x="289.5" y="168" text-anchor="middle">MPU6050</text>
+                              <text class="stage-label" x="507" y="180" text-anchor="middle">ESP32 · front</text>
+                              <text class="stage-label" x="369" y="146" text-anchor="middle">SW1 · front</text>
+                              <text class="stage-label" x="369" y="212" text-anchor="middle">grip area</text>
+                            </g>
+
+                            <!-- ToF on the back face: U3 aperture at far left -->
+                            <rect x="150" y="118" width="78" height="54" rx="5" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.5" stroke-dasharray="4 4" />
+                            <rect x="158" y="128" width="62" height="34" rx="3" fill="var(--stage-module)" stroke="var(--stage-tof)" stroke-width="1.5" />
+                            <circle cx="189" cy="145" r="7.5" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.5" />
+                            <circle cx="189" cy="145" r="3.4" fill="var(--stage-tof)" />
+                            <text class="stage-label stage-label-tof" x="150" y="112">U3 · VL53L1X on back</text>
+                          </g>
+
+                          <!-- beam cone in screen space: perpendicular to the board face, out the back -->
+                          <polygon points="183.6,169.8 130.5,58.0 217.7,45.8 197.4,167.8" fill="var(--stage-beam)" opacity=".10" />
+                          <path d="M183.6 169.8 130.5 58.0M197.4 167.8 217.7 45.8" stroke="var(--stage-beam)" stroke-width="1" opacity=".55" fill="none" />
+                          <ellipse cx="174.1" cy="51.9" rx="44" ry="15" transform="rotate(-8 174.1 51.9)" fill="var(--stage-beam)" fill-opacity=".08" stroke="var(--stage-beam)" stroke-width="1" opacity=".6" />
+                          <ellipse cx="181.6" cy="101.6" rx="28" ry="9.5" transform="rotate(-8 181.6 101.6)" fill="none" stroke="var(--stage-beam)" stroke-width="1" opacity=".32" />
+                          <ellipse cx="186.0" cy="134.7" rx="18" ry="6" transform="rotate(-8 186.0 134.7)" fill="none" stroke="var(--stage-beam)" stroke-width="1" opacity=".32" />
+                          <path d="M190.5 168.8 174.1 51.9" stroke="var(--stage-beam)" stroke-width="1" stroke-dasharray="4 4" opacity=".55" fill="none" />
+                          <path d="M202.4 167.2 200.7 155.4 188.8 157.0" stroke="var(--stage-muted)" stroke-width="1" opacity=".6" fill="none" />
+                          <circle cx="190.5" cy="168.8" r="7" fill="none" stroke="var(--stage-beam)" stroke-width="1.5" />
+                          <circle cx="190.5" cy="168.8" r="2.5" fill="var(--stage-beam)" />
+                          <text class="stage-label stage-label-beam" x="226" y="44">beam out the back face</text>
+                          <text class="stage-label" x="226" y="56">normal to the board</text>
+                        </g>
+
+                        <!-- top view: plan only; the beam is normal to this view, so it is not drawn -->
+                        <g data-view-group="top" hidden>
+                          <rect x="234" y="70" width="357" height="153" rx="6" fill="var(--stage-front-zone)" stroke="var(--stage-front)" stroke-width="1" stroke-dasharray="3 5" />
+                          <path d="M120 146h480" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 6" opacity=".4" />
+                          <rect x="150" y="118" width="78" height="54" rx="5" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".55" />
+                          <rect x="158" y="128" width="62" height="34" rx="3" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".55" />
+                          <text class="stage-label stage-label-tof" x="150" y="112">ToF · back side</text>
+                          <rect x="258" y="72" width="63" height="46" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" />
+                          <rect x="258" y="140" width="63" height="50" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" />
+                          <g fill="var(--stage-board-edge)">
+                            <rect x="235" y="175" width="13" height="6" rx="1" />
+                            <rect x="260" y="199" width="13" height="6" rx="1" />
+                            <rect x="271" y="130" width="13" height="6" rx="1" />
+                            <rect x="452" y="80" width="10" height="5" rx="1" />
+                            <rect x="452" y="96" width="10" height="5" rx="1" />
+                            <rect x="452" y="112" width="10" height="5" rx="1" />
+                          </g>
+                          <rect x="432" y="124" width="150" height="99" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" stroke-width="1.5" />
+                          <g stroke="var(--stage-line)" stroke-width="1">
+                            <path d="M442 132v83M450 132v83M458 132v83" />
+                          </g>
+                          <rect x="582" y="158" width="18" height="26" rx="3" fill="var(--stage-board-edge)" stroke="var(--stage-line)" />
+                          <rect x="351" y="151" width="36" height="36" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" />
+                          <circle cx="369" cy="169" r="10" fill="none" stroke="var(--stage-muted)" />
+                          <circle cx="369" cy="169" r="3" fill="var(--stage-muted)" />
+                          <text class="stage-label" x="289.5" y="98" text-anchor="middle">HMC5883L</text>
+                          <text class="stage-label" x="289.5" y="168" text-anchor="middle">MPU6050</text>
+                          <text class="stage-label" x="507" y="180" text-anchor="middle">ESP32</text>
+                          <text class="stage-label" x="369" y="146" text-anchor="middle">SW1</text>
+                          <text class="stage-label" x="369" y="212" text-anchor="middle">grip area</text>
+                        </g>
+                      </svg>
+                      <p class="visually-hidden" id="stage-summary">Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.</p>
+                    </div>
+                    <div class="stage-viewport stage-state" data-when="loading" role="status">
+                      <span class="spinner stage-spinner" aria-hidden="true"></span>
+                      <p class="stage-state-title">Preparing the pointer model…</p>
+                      <p class="stage-state-body">The 3D view is starting. The model notes stay available while it loads.</p>
+                      <div class="stage-skeleton" aria-hidden="true">
+                        <span class="stage-skeleton-bar wide"></span>
+                        <span class="stage-skeleton-bar narrow"></span>
+                      </div>
+                    </div>
+                    <!-- Unavailable: the fallback is an alert region (role="alert"),
+                         labelled by its heading. Try again retries renderer start. -->
+                    <div class="stage-viewport stage-state stage-fallback" data-when="unavailable" role="alert" aria-labelledby="fallback-title">
+                      <h2 class="stage-state-title" id="fallback-title">3D view unavailable</h2>
+                      <p class="stage-state-body">This browser couldn't start the interactive model. The essentials of the pointer layout:</p>
+                      <ul class="fallback-facts">
+                        <li>Board 160 × 55 mm, handheld pointer</li>
+                        <li>ToF emitter (U3) on the back side, far left; beam leaves the back face</li>
+                        <li>Thumb button SW1 left of the ESP32, clear board below for grip</li>
+                        <li>ESP32 DevKit V1 on the front right, USB at the edge</li>
+                        <li>Passives C4, R1, R2 above the ESP32; C1–C3 decoupling near the sensors</li>
+                      </ul>
+                      <button class="button secondary" type="button">Try again</button>
+                    </div>
+                    <figcaption class="stage-caption">
+                      <span data-when="ready"><span id="stage-view-label">Front view</span> · provisional handheld layout</span>
+                      <span data-when="loading">Starting the 3D view</span>
+                      <span data-when="unavailable">Static summary · provisional handheld layout</span>
+                    </figcaption>
+                  </figure>
+                </section>
+                <aside class="pointer-readout" aria-labelledby="readout-title">
+                  <h2 class="readout-title" id="readout-title">Model notes</h2>
+                  <dl class="readout-list">
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch board" aria-hidden="true"></span>Board</dt>
+                      <dd class="readout-value">160 × 55 mm handheld pointer</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch tof" aria-hidden="true"></span>Beam emitter</dt>
+                      <dd class="readout-value">U3 · VL53L1X (CJMCU-531) · back left</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch beam" aria-hidden="true"></span>Beam</dt>
+                      <dd class="readout-value">Amber cone out the back face (normal)</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Thumb button</dt>
+                      <dd class="readout-value">SW1 · left of the ESP32; grip below</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Controller</dt>
+                      <dd class="readout-value">ESP32 DevKit V1 · front right, USB edge</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch front" aria-hidden="true"></span>Sensors</dt>
+                      <dd class="readout-value">MPU6050 + HMC5883L · front left</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Passives</dt>
+                      <dd class="readout-value">C4, R1, R2 top-right above ESP32; C1–C3 near sensors</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Zones</dt>
+                      <dd class="readout-value">Blue: ToF back side · Red: front side</dd>
+                    </div>
+                  </dl>
+                  <p class="readout-note">Provisional layout, not live hardware data. SW1 sits within thumb reach of the right-hand grip, with clear board below for support. Positions can change.</p>
+                </aside>
+              </div>
             </main>
             <footer class="app-footer">
               <span>Auris dashboard</span>
@@ -1543,6 +2191,52 @@ svg { display: block; }
     applyViewport(frame);
     frame.classList.add('is-ready');
   });
+
+  /* Pointer stage: view presets switch the static illustration groups. */
+  var pointerFrame = document.getElementById('frame-pointer');
+  if (pointerFrame) {
+    var viewButtons = pointerFrame.querySelectorAll('.stage-preset[data-view]');
+    var viewGroups = pointerFrame.querySelectorAll('[data-view-group]');
+    var viewLabel = pointerFrame.querySelector('#stage-view-label');
+    var viewDesc = pointerFrame.querySelector('#stage-art-desc');
+    var viewSummary = pointerFrame.querySelector('#stage-summary');
+    var viewNames = { front: 'Front view', back: 'Back view', top: 'Top view' };
+    var viewDescriptions = {
+      front: 'A 160 by 55 millimetre handheld pointer board on a dark stage, shown from the front. The time-of-flight emitter U3 sits on the back face at the far left and is hidden in this view. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.',
+      back: 'The same handheld pointer board tilted to show its back face. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face, and its amber beam cone projects perpendicularly out of the back face along the aperture normal, not sideways along the board. The ESP32, SW1, passives and sensor breakouts on the front side are dashed. The layout is provisional.',
+      top: 'The handheld pointer board seen in plan. The time-of-flight emitter U3 is on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. The layout is provisional.'
+    };
+    var viewSummaries = {
+      front: 'Handheld pointer model on a dark stage, shown from the front. A 160 by 55 millimetre board. The time-of-flight emitter U3 sits on the back face at the far left, hidden in this view, so no beam is drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below it for thumb support. Passives C4, R1 and R2 sit in the top-right strip above the ESP32, which is on the front right with USB at the edge. Two sensor breakouts sit front-left: the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.',
+      back: 'Handheld pointer model on a dark stage, shown from the back at a slight tilt. The time-of-flight emitter U3 (VL53L1X/CJMCU-531) sits at the far left of the back face. Its amber beam cone projects perpendicularly out of the back face, along the aperture normal. The front-side parts, including SW1 left of the ESP32, passives C4, R1 and R2 in the top-right strip, and the HMC5883L and MPU6050 breakouts with decoupling caps C1 to C3, are dashed because they are on the other side. This is a provisional layout, not live hardware data.',
+      top: 'Handheld pointer model on a dark stage, shown in plan. The time-of-flight emitter U3 sits on the back face at the far left, so the beam projects out of the page and is not drawn. The thumb button SW1 sits left of the ESP32 controller, with clear board below for grip, and passives C4, R1 and R2 sit in the top-right strip above the ESP32. The sensor breakouts are the HMC5883L (GY-271) upper-left and the MPU6050 (GY-521) lower-left, with decoupling caps C1 to C3 beside them. This is a provisional layout, not live hardware data.'
+    };
+
+    var setView = function (view) {
+      viewGroups.forEach(function (group) {
+        var groups = (group.getAttribute('data-view-group') || '').split(/\s+/);
+        if (groups.indexOf(view) !== -1) {
+          group.removeAttribute('hidden');
+        } else {
+          group.setAttribute('hidden', '');
+        }
+      });
+      viewButtons.forEach(function (btn) {
+        if (btn.getAttribute('data-view') === 'reset') return;
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-view') === view));
+      });
+      if (viewLabel) viewLabel.textContent = viewNames[view] || 'Front view';
+      if (viewDesc && viewDescriptions[view]) viewDesc.textContent = viewDescriptions[view];
+      if (viewSummary && viewSummaries[view]) viewSummary.textContent = viewSummaries[view];
+    };
+
+    viewButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var view = btn.getAttribute('data-view');
+        setView(view === 'reset' ? 'front' : view);
+      });
+    });
+  }
 })();
 </script>
 </body>

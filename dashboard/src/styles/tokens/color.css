@@ -38,4 +38,21 @@
 
   /* Color: focus */
   --focus: #9c5800;
+
+  /* Color: dark stage (/pointer only; never applied to light surfaces) */
+  --stage-bg: #0e1412;
+  --stage-panel: #161f1b;
+  --stage-border: #5e6e64;
+  --stage-line: #2e3a34;
+  --stage-grid: #1b2521;
+  --stage-text: #e9ede8;
+  --stage-muted: #a9b4ac;
+  --stage-board: #1d2722;
+  --stage-board-edge: #55655b;
+  --stage-module: #2b3630;
+  --stage-beam: #e8a94c;
+  --stage-tof: #7fb0cc;
+  --stage-tof-zone: #14232b;
+  --stage-front: #c08475;
+  --stage-front-zone: #261b18;
 }

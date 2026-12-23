@@ -11,6 +11,8 @@ const ICON_NAMES: IconName[] = [
   "eyeOff",
   "signOut",
   "clock",
+  "pointer",
+  "arrowLeft",
   "dial",
   "dialEmpty",
 ];

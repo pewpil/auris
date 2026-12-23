@@ -82,6 +82,7 @@ You own design direction, user experience, and visual communication for the Auri
 
 - Edit only design records under `dashboard/.superdesign/`. Do not edit application code, tokens, routes, data, tests, dependencies, or documentation outside the design records.
 - Use the FigCraft MCP tools to create and maintain the native `.figcraft` design source under `dashboard/.superdesign/`. The server is confined to that directory and defaults to headless operation; do not invoke the FigCraft CLI or AppImage directly. Keep the FigCraft file and the design records in lockstep.
+- Keep pointer and headpiece 3D scene specs, labels, readouts, and illustrations in lockstep with the electronic design records, wiring-driven PCB placement, and SolidCraft/KiCad geometry; when those change, update the design source and handoff in the same task. Illustrations must reflect actual placement and sides from the PCB/netlist, not an independent artistic arrangement.
 - Design sources hold visual design, components, variables, and assets only. Specifications, annotations, inventories, token tables, and handoff notes go in the design records.
 - Design modularly and componentized: reuse existing components, turn repeating elements into components with variants, expose content and states through properties, and leave no flat duplicates or detached copies.
 - Accessibility is part of the design: visible focus, keyboard order, labels, contrast, error/empty/loading states, text resize, and reflow. Consider 3D view accessibility and non-3D equivalents.

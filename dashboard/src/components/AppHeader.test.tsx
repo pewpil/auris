@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render } from "@solidjs/testing-library";
+import { fireEvent, render, within } from "@solidjs/testing-library";
 import { AppHeader } from "./AppHeader";
 
 describe("AppHeader", () => {
@@ -26,5 +26,32 @@ describe("AppHeader", () => {
 
     expect(getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
     expect(queryByRole("button", { name: "Sign out" })).toBeNull();
+  });
+
+  it("puts the Pointer view link before the session action", () => {
+    const signedOut = render(() => <AppHeader signedIn={false} onSignOut={vi.fn()} />);
+    const signedOutLinks = within(signedOut.getByRole("banner")).getAllByRole("link");
+
+    expect(signedOutLinks.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
+      "Pointer view",
+      "Sign in",
+    ]);
+    expect(signedOutLinks[0]).toHaveAttribute("href", "/pointer");
+    signedOut.unmount();
+
+    const signedIn = render(() => <AppHeader signedIn onSignOut={vi.fn()} />);
+    const actions = within(signedIn.getByRole("banner")).getByRole("link", { name: "Pointer view" })
+      .parentElement;
+    expect(actions).not.toBeNull();
+    expect(actions?.lastElementChild).toHaveTextContent("Sign out");
+  });
+
+  it("shows only the Dashboard action on the pointer variant", () => {
+    const { getByRole, queryByRole } = render(() => <AppHeader variant="pointer" />);
+    const links = within(getByRole("banner")).getAllByRole("link");
+
+    expect(links.map((link: HTMLElement): string => link.textContent ?? "")).toEqual(["Dashboard"]);
+    expect(links[0]).toHaveAttribute("href", "/");
+    expect(queryByRole("button")).toBeNull();
   });
 });

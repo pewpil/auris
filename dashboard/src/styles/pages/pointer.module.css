@@ -1,0 +1,63 @@
+/* Pointer view page: light shell around the dark stage and the readout.
+   Two columns from 720px; one column below, stage first. */
+div#pointerPage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+
+  & > main#pointerMain {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    width: 100%;
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: var(--spacing-32) var(--gutter) var(--spacing-48);
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+    padding-bottom: max(var(--spacing-48), env(safe-area-inset-bottom));
+
+    & > header#pageHead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-8);
+
+      & > h1#pageTitle {
+        font-family: var(--font-serif);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: var(--weight-regular);
+        line-height: var(--leading-tight);
+        letter-spacing: var(--tracking-tight);
+      }
+
+      & > p#pageLede {
+        max-width: 52ch;
+        color: var(--text-muted);
+      }
+    }
+
+    & > div#pointerLayout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--spacing-16);
+      align-items: start;
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  div#pointerPage {
+    & > main#pointerMain {
+      gap: var(--spacing-32);
+      padding-top: clamp(2rem, 5vw, 4rem);
+
+      & > div#pointerLayout {
+        grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.8fr);
+        gap: var(--spacing-24);
+      }
+    }
+  }
+}

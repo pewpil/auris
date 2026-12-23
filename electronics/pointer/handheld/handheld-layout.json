@@ -1,0 +1,436 @@
+{
+  "schema": "auris.pointer.handheld-layout/1",
+  "status": "PROVISIONAL - not fabrication",
+  "units": "mm",
+  "coordinate_frame": "KiCad board frame in plan: +x to the right (USB end), +y downward on the drawn page, +z out of the front (F.Cu) face; -z is out of the back (B.Cu) face. The outline is x 0..160, y 0..55; the ToF end is -x (left) and the grip/USB end is +x (right). 'Above' means smaller y. The ToF beam is along -z (board normal, out of the back face), so it is out of the page in this plan view. See handheld-layout.md.",
+  "board": {
+    "outline": {
+      "x1": 0.0,
+      "y1": 0.0,
+      "x2": 160.0,
+      "y2": 55.0,
+      "width": 160.0,
+      "height": 55.0
+    },
+    "layers": 2,
+    "thickness": 1.6,
+    "material": "FR4",
+    "copper_weight_note": "1 oz assumed; fab order choice (unchanged from pcb-design.md)"
+  },
+  "zones": {
+    "tof_blue": {
+      "x1": 10.0,
+      "y1": 18.0,
+      "x2": 36.0,
+      "y2": 36.0,
+      "side": "B",
+      "purpose": "Time-of-flight sensor only. U3 sits here on the back side, optical face away from the hand. Keep clear of hands and obstructions."
+    },
+    "red": {
+      "x1": 38.0,
+      "y1": 2.0,
+      "x2": 157.0,
+      "y2": 53.0,
+      "side": "F",
+      "purpose": "Every non-ToF component. Front side, facing the user/hand side of the board."
+    },
+    "antenna_keepout": {
+      "x1": 101.0,
+      "y1": 21.0,
+      "x2": 110.5,
+      "y2": 49.0,
+      "side": "F",
+      "purpose": "ESP32 PCB antenna keep-out at U1's -x end: rule area bans copper pour on both F.Cu and B.Cu; no tracks, vias, pads or other components may sit in it."
+    }
+  },
+  "ergonomics": {
+    "grip": {
+      "x1": 75.0,
+      "y1": 18.0,
+      "x2": 160.0,
+      "y2": 55.0,
+      "description": "Hand grip and support region at the right end of the board. The palm wraps the right end around the ESP32 (U1); the thumb reaches left across the board to SW1, which sits left of the ESP32 at the middle of the board's lower half. The area below the button (13.725 mm of board height, x 76.725..89.275, y 41.275..55) is clear board for hand support so the pointer does not slip. The free top-right strip above U1 holds the C4/R1/R2 passives."
+    },
+    "thumb_button_zone": {
+      "center": [
+        83.0,
+        35.0
+      ],
+      "radius": 13.0,
+      "description": "Reach envelope of the thumb around the 12 mm button SW1, which sits left of the ESP32. The thumb reaches left from the right-end grip onto the button; the palm/grip stays around the right end."
+    },
+    "clear_below_button": {
+      "x1": 76.725,
+      "y1": 41.275,
+      "x2": 89.275,
+      "y2": 55.0,
+      "description": "Clear board directly below SW1 (13.725 mm high, full button width) kept free of components for hand support so the pointer does not slip."
+    },
+    "tof_beam": {
+      "origin": [
+        23.0,
+        27.0
+      ],
+      "origin_face": "back",
+      "direction": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "direction_frame": "+x right/USB, +y down the page, +z out of the front face; -z out of the back face",
+      "side": "back",
+      "half_angle_deg": 12.5,
+      "length": 30.0,
+      "description": "The VL53L1X aperture on U3 faces out the back side (B.Cu, away from the front/user side), so the beam exits the back-side aperture at U3's optical centre (23, 27) along the board normal, perpendicular to the board plane: direction [0, 0, -1] (out of the back face, away from the front/hand side). In this plan view the beam is out of the page, not in-plane. Half-angle and length are provisional assumptions."
+    },
+    "usb_edge": {
+      "edge": "+x",
+      "x": 160.0,
+      "description": "USB connector on the ESP32 DevKit at the +x/right end for power, flashing, and the host link."
+    },
+    "bottom_edge_margin": {
+      "value": 13.725,
+      "description": "Clear board below the button: SW1 courtyard bottom (y=41.275) to the board bottom edge (y=55), kept free of components for hand support."
+    },
+    "u1_bottom_edge_margin": {
+      "value": 5.225,
+      "description": "U1 courtyard bottom (y=49.775) to the board bottom edge (y=55)."
+    },
+    "button_to_esp32_gap": {
+      "value": 14.45,
+      "description": "SW1 courtyard right edge (x=89.275) to U1 courtyard left edge (x=103.725): the button sits left of the ESP32, aligned with its vertical centre."
+    }
+  },
+  "components": [
+    {
+      "ref": "U3",
+      "value": "CJMCU-531 (VL53L1X)",
+      "footprint": "CJMCU531_VL53L1X_Module",
+      "side": "B",
+      "origin": [
+        23.0,
+        27.0
+      ],
+      "rotation_deg": 180,
+      "dnp": false,
+      "zone": "tof_blue",
+      "courtyard_offsets": {
+        "x": [
+          -10.275,
+          10.275
+        ],
+        "y": [
+          -6.775,
+          6.775
+        ]
+      },
+      "courtyard": {
+        "x1": 12.725,
+        "y1": 20.225,
+        "x2": 33.275,
+        "y2": 33.775
+      },
+      "role": "Time-of-flight range sensor. Back side, far left, forward of the grip."
+    },
+    {
+      "ref": "U1",
+      "value": "ESP32 DevKit V1 (30-pin)",
+      "footprint": "ESP32_DevKit_V1_30pin",
+      "side": "F",
+      "origin": [
+        130.0,
+        35.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -26.275,
+          26.275
+        ],
+        "y": [
+          -14.775,
+          14.775
+        ]
+      },
+      "courtyard": {
+        "x1": 103.725,
+        "y1": 20.225,
+        "x2": 156.275,
+        "y2": 49.775
+      },
+      "role": "MCU and USB-UART. USB connector at the +x end. Sits in the right-end grip, right of the button; the palm wraps it."
+    },
+    {
+      "ref": "SW1",
+      "value": "Tactile push button 12 mm 4-leg",
+      "footprint": "SW_Push_4Leg_12mm",
+      "side": "F",
+      "origin": [
+        83.0,
+        35.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -6.275,
+          6.275
+        ],
+        "y": [
+          -6.275,
+          6.275
+        ]
+      },
+      "courtyard": {
+        "x1": 76.725,
+        "y1": 28.725,
+        "x2": 89.275,
+        "y2": 41.275
+      },
+      "role": "Thumb button left of the ESP32 (14.45 mm courtyard gap); 13.725 mm of clear board below it for hand support."
+    },
+    {
+      "ref": "U4",
+      "value": "GY-271 (HMC5883L)",
+      "footprint": "GY271_HMC5883L_Module",
+      "side": "F",
+      "origin": [
+        56.5,
+        10.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -10.775,
+          10.775
+        ],
+        "y": [
+          -7.775,
+          7.775
+        ]
+      },
+      "courtyard": {
+        "x1": 45.725,
+        "y1": 2.225,
+        "x2": 67.275,
+        "y2": 17.775
+      },
+      "role": "Magnetometer, upper-left of the red zone."
+    },
+    {
+      "ref": "U2",
+      "value": "GY-521 (MPU6050)",
+      "footprint": "GY521_MPU6050_Module",
+      "side": "F",
+      "origin": [
+        56.5,
+        33.5
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -10.775,
+          10.775
+        ],
+        "y": [
+          -8.275,
+          8.275
+        ]
+      },
+      "courtyard": {
+        "x1": 45.725,
+        "y1": 25.225,
+        "x2": 67.275,
+        "y2": 41.775
+      },
+      "role": "IMU, lower-left of the red zone."
+    },
+    {
+      "ref": "C3",
+      "value": "100nF",
+      "footprint": "C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "side": "F",
+      "origin": [
+        51.42,
+        23.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          3.575
+        ],
+        "y": [
+          -1.575,
+          1.575
+        ]
+      },
+      "courtyard": {
+        "x1": 50.345,
+        "y1": 21.425,
+        "x2": 54.995,
+        "y2": 24.575
+      },
+      "role": "100 nF decoupling between U4 and U2."
+    },
+    {
+      "ref": "C1",
+      "value": "100nF",
+      "footprint": "C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "side": "F",
+      "origin": [
+        47.61,
+        46.5
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          3.575
+        ],
+        "y": [
+          -1.575,
+          1.575
+        ]
+      },
+      "courtyard": {
+        "x1": 46.535,
+        "y1": 44.925,
+        "x2": 51.185,
+        "y2": 48.075
+      },
+      "role": "100 nF decoupling near U2."
+    },
+    {
+      "ref": "C2",
+      "value": "100nF",
+      "footprint": "C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "side": "F",
+      "origin": [
+        39.2,
+        38.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          3.575
+        ],
+        "y": [
+          -1.575,
+          1.575
+        ]
+      },
+      "courtyard": {
+        "x1": 38.125,
+        "y1": 36.425,
+        "x2": 42.775,
+        "y2": 39.575
+      },
+      "role": "ToF supply decoupling, at the red zone's left edge, just below the blue zone."
+    },
+    {
+      "ref": "C4",
+      "value": "100uF 50V",
+      "footprint": "CP_Radial_D5.0mm_P2.00mm",
+      "side": "F",
+      "origin": [
+        112.0,
+        6.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.775,
+          3.775
+        ],
+        "y": [
+          -2.775,
+          2.775
+        ]
+      },
+      "courtyard": {
+        "x1": 110.225,
+        "y1": 3.225,
+        "x2": 115.775,
+        "y2": 8.775
+      },
+      "role": "Bulk electrolytic in the free top-right strip above the ESP32."
+    },
+    {
+      "ref": "R1",
+      "value": "4.7k",
+      "footprint": "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "side": "F",
+      "origin": [
+        112.0,
+        12.0
+      ],
+      "rotation_deg": 0,
+      "dnp": true,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          8.695
+        ],
+        "y": [
+          -1.525,
+          1.525
+        ]
+      },
+      "courtyard": {
+        "x1": 110.925,
+        "y1": 10.475,
+        "x2": 120.695,
+        "y2": 13.525
+      },
+      "role": "SDA pull-up. DNP by default (populate after the pull-up audit). Top-right strip above the ESP32."
+    },
+    {
+      "ref": "R2",
+      "value": "4.7k",
+      "footprint": "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "side": "F",
+      "origin": [
+        112.0,
+        17.0
+      ],
+      "rotation_deg": 0,
+      "dnp": true,
+      "zone": "red",
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          8.695
+        ],
+        "y": [
+          -1.525,
+          1.525
+        ]
+      },
+      "courtyard": {
+        "x1": 110.925,
+        "y1": 15.475,
+        "x2": 120.695,
+        "y2": 18.525
+      },
+      "role": "SCL pull-up. DNP by default (populate after the pull-up audit). Top-right strip above the ESP32."
+    }
+  ]
+}

@@ -21,3 +21,7 @@ Open interface items:
 - The marker's orientation is not used for the beam direction: the inertial units supply orientation and the marker supplies position.
 - Keeping the compute and audio hardware off the headpiece is deliberate; the headpiece stays a sensing and transport device.
 - The USB link is deliberate for low camera-to-sound latency; the USB version or connector and the ESP32 module or variant are not pinned. The camera stream is the heaviest link in the system and its interface/latency budget must be verified as part of the headpiece design.
+
+## 3D model lockstep
+
+When the headpiece layout is designed, maintain its SolidCraft 3D model/renders under this directory and its dashboard Three.js model in lockstep with the headpiece schematic, wiring/netlist, PCB layout and component placement, camera/IMU/magnetometer mounting, fields of view, and mechanical/ergonomic records. Component positions, sides, orientations, and connectors in the models must reflect the wiring-driven PCB placement. Update the electronic design files, SolidCraft model/renders, and dashboard scene geometry/readouts/design records/tests in the same task whenever that geometry or placement changes; record provisional assumptions and do not present visualization as measurement authority.

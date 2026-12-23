@@ -36,10 +36,15 @@ The recovered pin map records `VN` at both ends of the top row; verify the physi
 
 ## Board layout
 
-The current placement constraint comes from the user's proportional markup (mapped 1:1 from SVG units to mm, giving a 313 × 89 mm board):
+The current placement follows the provisional handheld layout in `handheld/handheld-layout.json` (explained in `handheld/handheld-layout.md`; re-run `python3 handheld/check_layout.py` after changes). The earlier proportional markup that gave a 313 × 89 mm board was erroneous and is superseded.
 
-- **ToF (U3, CJMCU-531) — back side inside the blue zone** (`x=43..76 mm`, `y=30..59 mm`), optical sensor facing away from the user; keep the zone clear of other components and obstructions.
-- **All other components — front side inside the red zone** (`x=86..305 mm`, `y=2..87 mm`), facing the user, with SW1 within thumb reach and the ESP32 USB connector accessible for flashing.
+- **ToF (U3, CJMCU-531) — back side inside the blue zone** (`x=10..36 mm`, `y=18..36 mm`), optical aperture facing out the back so the beam runs along the board normal away from the user; keep the zone clear of other components, hands, and obstructions.
+- **All other components — front side inside the red zone** (`x=38..157 mm`, `y=2..53 mm`), facing the user; SW1 sits directly left of the ESP32 for thumb reach, the strip below the button stays clear for hand support, and the ESP32 USB connector is at the `+x`/right board edge for flashing.
+- **Antenna keep-out** (`x=101..110.5 mm`, `y=21..49 mm`) tracks U1's `-x` antenna end: no copper or pour inside.
+
+## 3D model lockstep
+
+The SolidCraft model/renders under `handheld/solidcraft/` and the dashboard's Three.js pointer scene are views of this electronic design, not independent art. Keep them in lockstep with `handheld/handheld-layout.json`, the wiring/netlist, and the KiCad PCB: component positions, sides, orientations, and connector/aperture locations must reflect the PCB placement that realizes the wiring. Any change to board outline, component placement, side/orientation, ToF aperture/beam axis (normal to the back face), or ergonomic clearances updates the layout data, KiCad PCB, SolidCraft model/renders, and dashboard Three.js scene/design records/tests in the same task. Use `handheld/handheld-layout.json` as the canonical provisional geometry source and report mismatches.
 
 ## Working rules
 

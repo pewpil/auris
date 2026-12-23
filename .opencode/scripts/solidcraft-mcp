@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Serve SolidCraft's MCP server headlessly for pointer hardware visualization.
+# The AppImage is discovered in ~/Applications (override SOLIDCRAFT_APPIMAGE);
+# files are confined to electronics/pointer (override SOLIDCRAFT_ALLOW_PATH).
+# SOLIDCRAFT_APPIMAGE_CLI=1 routes the AppImage runtime through its bundled
+# command-line entry so agent calls never open or take over a desktop window.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ALLOW_ROOT="${SOLIDCRAFT_ALLOW_PATH:-$ROOT/electronics/pointer}"
+
+APPIMAGE="${SOLIDCRAFT_APPIMAGE:-}"
+if [[ -z "$APPIMAGE" ]]; then
+  if [[ -x "$HOME/Applications/solidcraft.AppImage" ]]; then
+    APPIMAGE="$HOME/Applications/solidcraft.AppImage"
+  else
+    APPIMAGE="$(ls -1t "$HOME"/Applications/solidcraft-*.AppImage 2>/dev/null | head -n 1 || true)"
+  fi
+fi
+if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
+  echo "solidcraft-mcp: no executable SolidCraft AppImage found in ~/Applications (set SOLIDCRAFT_APPIMAGE)" >&2
+  exit 1
+fi
+
+if [[ ! -d "$ALLOW_ROOT" ]]; then
+  echo "solidcraft-mcp: automation directory does not exist: $ALLOW_ROOT" >&2
+  exit 1
+fi
+
+exec env SOLIDCRAFT_APPIMAGE_CLI=1 SOLIDCRAFT_NO_DESKTOP_INTEGRATION=1 \
+  "$APPIMAGE" mcp --headless --allow-path "$ALLOW_ROOT" "$@"

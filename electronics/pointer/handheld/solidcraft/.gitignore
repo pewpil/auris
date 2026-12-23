@@ -1,0 +1,4 @@
+# SolidCraft lock/temp artifacts: never commit host or user metadata
+.~*.lock
+*.bak
+__pycache__/

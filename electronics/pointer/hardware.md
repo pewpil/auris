@@ -8,7 +8,7 @@ Source markers used below: **[H]** recovered from history, **[DS]** datasheet/ge
 
 ## Current pointer components
 
-The current board design uses the recovered **30-pin ESP32 DevKit V1** for now (the architecture itself does not depend on a particular ESP32 module). The carrier PCB is two-sided: the ToF is on the back (away from the user), and the remaining components are on the front (toward the user).
+The current board design uses the recovered **30-pin ESP32 DevKit V1** for now (the architecture itself does not depend on a particular ESP32 module). The carrier PCB is two-sided: the ToF is on the back (away from the user), with its optical aperture facing out the back so the beam runs along the board normal away from the user, and the remaining components are on the front (toward the user). The carrier is the provisional **160 x 55 mm** handheld board recorded in [`handheld/handheld-layout.json`](handheld/handheld-layout.json) and [`handheld-layout.md`](handheld/handheld-layout.md).
 
 | Ref | Component | Part | Notes |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Design target at 3.3 V and 400 kHz on short board runs is a few kΩ per line (ro
 - **SW1 contact pairs must be on opposite sides.** The two legs on one side are internally joined; the other pair is the other contact side. Wire one side to `BUTTON` and the other to `GND`. Wiring across one side reads pressed permanently; a missing connection reads unpressed.
 - **Common ground is required.** U1, U2, U3, U4, SW1, and C1–C4 returns all share the `GND` rail. I²C needs a real common ground, not a shared 3V3.
 - **Power sources [H].** Laptop USB (power and data), a USB power bank (power only, plugged into the USB port), or a LiPo through a charger/booster producing a regulated 5 V into the USB port or `5V` pin. The **3V3 rail is an output, not a battery input**: a fresh LiPo is 4.2 V and must never connect directly to `3V3` or the `+` rail. Never feed the `5V` pin and a USB cable simultaneously without checking the board's back-feed protection. A sagging supply shows as a brownout reset.
-- **Decoupling placement.** Place C1, C2, C3 at their respective module `VCC`/`GND` pins, not stretched across the board. On the current carrier PCB, the red-zone placement rule puts C2 (ToF decoupling) on the front side just inside the red zone (~21.5 mm from U3 via transitions at y = 62); verify VL53L1X supply integrity at bring-up (see [`pcb-design.md`](pcb-design.md)). C4 is bulk decoupling near the ESP32 supply entry, with correct polarity.
+- **Decoupling placement.** Place C1, C2, C3 at their respective module `VCC`/`GND` pins, not stretched across the board. On the current carrier PCB, the red-zone placement rule puts C2 (ToF decoupling) on the front side at the red zone's left edge, 10.83 mm (straight line) from U3.1, with the `+3V3` link as a B.Cu stub into C2's through-hole pad and the GND side through the U3.2 via at (26.81, 37.2) and the pours; verify VL53L1X supply integrity at bring-up (see [`pcb-design.md`](pcb-design.md)). C4 is bulk decoupling near the ESP32 supply entry, with correct polarity.
 - **Power budget.** The three sensor modules draw a few tens of milliamps at most between them (the magnetometer is the smallest load), well within the DevKit's 3V3 regulator.
 
 ## GY-271 HMC5883L magnetometer (new component)
@@ -143,12 +143,13 @@ At its 75 Hz maximum ODR, a status read plus a 6-byte data read is a few hundred
 - **Hard-iron calibration** (offset) and **soft-iron calibration** (scale/skew) are required for a usable heading; raw output is not a heading.
 - The magnetometer supplies an absolute heading reference the MPU6050 alone cannot, addressing the historical "yaw is unobservable" limitation. **Whether and how the firmware fuses it is a firmware decision and is not made here**; on the hardware side the sensor is connected to the shared I²C bus.
 
-## Board layout zones (user constraint)
+## Board layout zones (handheld layout)
 
-The supplied proportional markup defines two placement zones on the board (working assumption: 1 SVG unit = 1 mm, giving a 313 × 89 mm board):
+The board follows the provisional handheld layout in [`handheld/handheld-layout.json`](handheld/handheld-layout.json) (explained in [`handheld-layout.md`](handheld-layout.md)): a **160 x 55 mm** board. The earlier proportional markup (mapped 1:1 from SVG units to mm, which gave a 313 x 89 mm board) was erroneous for a hand-held device and is superseded.
 
-- **Blue ToF zone:** x = 43–76 mm, y = 30–59 mm (33 × 29 mm). U3 (CJMCU-531) mounts on the **back** side, inside this zone, so its optical sensor faces away from the user. Keep this zone clear of other components and obstructions.
-- **Red user-side zone:** x = 86–305 mm, y = 2–87 mm (219 × 85 mm). All other components mount on the **front** side inside this zone; the front side faces the user, with the button reachable by the thumb and the ESP32 USB connector accessible for flashing.
+- **Blue ToF zone:** x = 10–36 mm, y = 18–36 mm (26 x 18 mm) on the **back** side. U3 (CJMCU-531) mounts inside it with its optical aperture facing out the back, so the ToF beam runs along the board normal (`-z`, out of the back face, away from the user) rather than in the board plane. Keep this zone clear of other components and obstructions, and keep hands out of the beam.
+- **Red user-side zone:** x = 38–157 mm, y = 2–53 mm on the **front** side. All other components mount inside it; the front side faces the user. SW1 sits directly left of the ESP32 (14.45 mm courtyard gap) for thumb reach, the 13.725 mm strip below the button is clear board for hand support, and the ESP32 USB connector is at the `+x` (right) board edge for flashing.
+- **Antenna keep-out:** x = 101–110.5 mm, y = 21–49 mm, at U1's `-x` antenna end. No copper or pour inside.
 
 The KiCad project and detailed placement/routing record live in this directory: `pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`, and [`pcb-design.md`](pcb-design.md).
 
@@ -159,7 +160,7 @@ The KiCad project and detailed placement/routing record live in this directory: 
 - [ ] Confirm U4 is an HMC5883L at `0x1E` (identity `"H43"`) and not a QMC5883L at `0x0D`.
 - [ ] Measure U2 and U4 onboard pull-ups; decide whether to populate or leave DNP R1/R2.
 - [ ] Confirm the module powers cleanly from 3V3 and SDA/SCL never exceed 3.3 V.
-- [ ] Complete and verify the carrier PCB layout: ERC, DRC, routing, zone placement, and the ToF back-side orientation.
+- [ ] Physical fit check of the provisional 160 x 55 mm handheld board: button reach, clear hand-support area below the button, ToF aperture normal to the board, and USB access. The KiCad layout itself is complete and verified (ERC/DRC/parity 0, `check_pcb.py` 0 failures; see [`pcb-design.md`](pcb-design.md)).
 - [ ] Plan magnetometer placement away from ferromagnetic parts, cable, and battery; perform hard/soft-iron calibration.
 - [ ] Firmware integration (how magnetometer data is read, timestamped, and fused; whether DRDY is used) is **not** covered here.
 - [ ] Verify C1–C4 assembly/polarity and pull-up population on the built board.

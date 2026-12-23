@@ -29,7 +29,7 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 | Agent ID | Role | Delegate when | Main outputs |
 |---|---|---|---|
 | `embedded-firmware` | Embedded Firmware Engineer | ESP32 firmware, sensor drivers, sampling and timestamps, USB device transport, flashing and firmware tests need work | Firmware changes, timing and build evidence, interface notes |
-| `embedded-hardware` | Embedded Hardware Engineer | Schematics, PCB, power, USB, connectors, sensor and camera integration, BOM, or manufacturing checks need work | Board design and checks, part choices, bring-up requirements |
+| `embedded-hardware` | Embedded Hardware Engineer | Schematics, PCB, power, USB, connectors, sensor and camera integration, BOM, 3D mechanical visualization, or manufacturing checks need work | Board design and checks, part choices, 3D mockups and renders, bring-up requirements |
 | `embedded-systems` | Embedded Systems Architect | Interfaces, USB topology, Pi integration, timing and latency budgets, or cross-board decisions need work | Architecture notes, interface contracts, decision records, risk list |
 | `sensing-fusion` | Sensing and Fusion Engineer | Coordinate frames, calibration, ArUco or inertial processing, time sync, or landing-point estimation need work | Algorithms, calibration and test data, error and uncertainty metrics |
 | `audio-rendering` | Audio Rendering Engineer | Binaural rendering, spatial cues, DSP, USB audio output, or audio latency behavior need work | Renderer design or code, latency and cost estimates or measurements |
@@ -42,6 +42,8 @@ The orchestrator is the only agent that edits `AGENTS.md`, `.opencode/opencode.j
 | `reviewer` | Independent Reviewer (dashboard) | Dashboard changes need independent review for correctness, security, Solid 2.0 and Three.js behavior, accessibility, or conventions | Findings by severity with file/line, verdict, follow-ups |
 | `tester` | Tester (dashboard) | Automated tests for test-administration behavior, Solid reactivity, or boundaries need work | Tests added, commands and results, defects, coverage gaps |
 | `uiux-designer` | UI/UX Designer (dashboard) | Design direction, test-administration flows, component/state specifications, the `dashboard/.superdesign/` design source, or native FigCraft design work need work | Flows, screens, tokens, component specs, handoff and evidence, native `.figcraft` design source via the FigCraft MCP server |
+
+**3D model lockstep:** the pointer and headpiece SolidCraft models/renders (`embedded-hardware`, MCP server `solidcraft`) and the dashboard Three.js models (`frontend`, with scene specs by `uiux-designer` and review by `reviewer`) are kept in lockstep with the electronic design records under `electronics/`. When board geometry, wiring-driven component placement, orientation, apertures/beam axes, or ergonomic clearances change, update all affected models, renders, scene data/readouts, design records, and tests in the same task; component sets, sides, positions, and connectors in the models must reflect the schematic/wiring netlist and PCB layout rather than a separate arrangement. Report mismatches rather than leaving stale visuals.
 
 ## Skill assignments
 

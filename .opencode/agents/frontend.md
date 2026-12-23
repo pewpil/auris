@@ -195,6 +195,7 @@ You are the Frontend engineer for the Auris dashboard, the local-network-only we
 
 - Implement pages, layouts, and reusable components for the dashboard.
 - Build the 3D test-administration visualizations with Three.js. Use Three.js for all 3D rendering; do not substitute another 3D library.
+- **Keep the Three.js pointer and headpiece models in lockstep with the electronic design.** Treat the layout/geometry records, wiring/netlist, PCB placement, and SolidCraft models/renders under `electronics/` as the source of truth for board dimensions, component placement/side/orientation, apertures and beam axes, and ergonomic clearances. The scene's component set and positions must mirror the wiring-driven PCB layout; do not substitute a visually convenient arrangement or omit fitted parts. When those change, update the Three.js scene geometry, labels/readouts, and geometry-focused tests in the same task; route design-record changes through `uiux-designer`/the orchestrator and report any mismatch instead of inventing dimensions.
 - Build the interface with Solid 2.0 (`solid-js` 2.x and `@solidjs/web`). Use the installed official Solid 2.0 skills for the component model, reactivity diagnostics, server components, and reactive evidence loops instead of Solid 1.x or React patterns.
 - Implement styling, layout, responsive behavior, and design-token use through the project's CSS Module and design system rules.
 - Implement component state, interaction, rendering behavior, forms, validation feedback, and progressive enhancement where the flow allows it.

@@ -30,6 +30,14 @@ function renderHome(): ReturnType<typeof render> {
   });
 }
 
+function headerOf(view: ReturnType<typeof render>): HTMLElement {
+  const header: Element | null = view.container.querySelector("header");
+  if (!(header instanceof HTMLElement)) {
+    throw new Error("missing page header");
+  }
+  return header;
+}
+
 function deferredSessions(): {
   promise: Promise<TestSessionsResult>;
   resolve: (value: TestSessionsResult) => void;
@@ -77,6 +85,20 @@ describe("/", () => {
     ).toBeInTheDocument();
     expect(view.getByText("Auris dashboard")).toBeInTheDocument();
     expect(view.getByText("Local network only")).toBeInTheDocument();
+    expect(view.getByRole("link", { name: "Pointer view" })).toHaveAttribute("href", "/pointer");
+  });
+
+  it("keeps the Pointer view link ahead of the session action in the header", async () => {
+    listTestSessionsMock.mockResolvedValue({ ok: true, sessions: [] });
+    const view = renderHome();
+    await view.findByText("No test sessions yet");
+
+    const header = headerOf(view);
+    const links = within(header).getAllByRole("link");
+    expect(links.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
+      "Pointer view",
+    ]);
+    expect(within(header).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 
   it("keeps a populated result on the authenticated empty surface", async () => {
@@ -151,6 +173,11 @@ describe("/", () => {
     expect(within(gate).getByRole("heading", { level: 2, name: "Your session ended" })).toBeInTheDocument();
     expect(within(gate).getByText("Sign in again to continue.")).toBeInTheDocument();
     expect(within(gate).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    const headerLinks = within(headerOf(view)).getAllByRole("link");
+    expect(headerLinks.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
+      "Pointer view",
+      "Sign in",
+    ]);
     const signInLinks = view.getAllByRole("link", { name: "Sign in" });
     expect(signInLinks).toHaveLength(2);
     for (const link of signInLinks) {

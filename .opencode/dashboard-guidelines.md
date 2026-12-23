@@ -386,6 +386,14 @@ The design tool's prototype connections are part of the lockstep, not a separate
 - Prototype links match the GUI's route, trigger area, and state behavior. A GUI change updates the prototype link in the same task.
 - Prototype navigation covers the canonical routes and surface states; do not leave orphan screens or unreachable states.
 
+### Electronic model lockstep
+
+The pointer and headpiece 3D models are visualizations of the electronics, not independent art. The electronic design records under `electronics/` — canonical layout data, wiring/netlist connections, KiCad schematic and PCB contact/footprint placement, and SolidCraft models/renders — are authoritative for board dimensions, component placement and orientation, sides, apertures and beam axes, and mechanical/ergonomic clearances. Component positions in the models must trace back to the wiring connections and PCB layout (the physical outlet of the netlist, not a separate visual arrangement). The dashboard's Three.js pointer and headpiece scenes use that geometry and its readouts.
+
+- When an electronic design change alters board geometry, wiring-driven placement, side/orientation, aperture/beam direction, or clearances, update the SolidCraft model/renders and the dashboard Three.js scene data/components, the affected `.superdesign/` scene specs and readouts, and geometry-focused tests in the same task.
+- Keep a single canonical geometry source where practical (for example the handheld layout JSON) and derive scene/model data from it; report mismatches instead of freezing stale geometry. A model that omits or invents components, nets, sides, or connectors compared with the schematic/PCB is drift and must be corrected.
+- Scene states, controls, and fallback copy must describe the same provisional/verified status as the electronics records; a visualization must not claim measured or live hardware data the electronics do not provide.
+
 ## Design files and records
 
 - The canonical design directory is `dashboard/.superdesign/`. The project's canonical design file and any tool-specific design files live there.
