@@ -1,0 +1,77 @@
+/* Alert: tinted background, matching border and text, one icon. */
+div#alert {
+  --alert-bg: var(--surface);
+  --alert-border: var(--border);
+  --alert-fg: var(--text);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  padding: var(--spacing-12) var(--spacing-16);
+  border: var(--border-width) solid var(--alert-border);
+  border-radius: var(--radius-control);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+
+  & > svg {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  & > div#alertBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+
+    & > p#alertTitle {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-ui);
+    }
+
+    & > p#alertText {
+      font-size: var(--text-sm);
+      line-height: var(--leading-ui);
+    }
+
+    & > div#alertAction {
+      margin-top: var(--spacing-12);
+      align-self: flex-start;
+    }
+  }
+
+  &.danger {
+    --alert-bg: var(--danger-tint);
+    --alert-border: var(--danger-border);
+    --alert-fg: var(--danger-text);
+  }
+
+  &.success {
+    --alert-bg: var(--success-tint);
+    --alert-border: var(--success-border);
+    --alert-fg: var(--success-text);
+  }
+
+  &.info {
+    --alert-bg: var(--info-tint);
+    --alert-border: var(--info-border);
+    --alert-fg: var(--info-text);
+  }
+
+  &.panel {
+    max-width: 44rem;
+    padding: var(--spacing-20);
+
+    & > div#alertBody > p#alertTitle {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-snug);
+    }
+
+    & > div#alertBody > p#alertText {
+      max-width: 48ch;
+    }
+  }
+}

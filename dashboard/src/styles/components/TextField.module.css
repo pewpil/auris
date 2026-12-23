@@ -1,0 +1,116 @@
+/* Field: label, control (with optional reveal toggle), then one message slot.
+   The input needs a unique DOM id for `for`/`aria-describedby`, so the
+   associated elements are styled by class. */
+div#field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+
+  & > label.fieldLabel {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-ui);
+    color: var(--text);
+  }
+
+  & > div#fieldControl {
+    position: relative;
+    display: flex;
+
+    & > input.fieldInput {
+      width: 100%;
+      min-height: var(--control-height);
+      padding: 0 var(--spacing-12);
+      border: var(--border-width) solid var(--border-strong);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-ui);
+      transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        outline-color var(--duration-fast) var(--ease-standard);
+
+      /* Keep typed text clear of the reveal toggle when one is rendered. */
+      &:has(+ button#fieldToggle) {
+        padding-right: var(--spacing-48);
+      }
+
+      &:hover:not(:disabled):not(.invalid) {
+        border-color: var(--text-muted);
+      }
+
+      &:focus-visible {
+        outline: var(--ring-width) solid var(--focus);
+        outline-offset: var(--ring-offset);
+        border-color: var(--text);
+      }
+
+      &.invalid {
+        border-color: var(--danger);
+      }
+
+      &.invalid:focus-visible {
+        outline-color: var(--danger);
+      }
+
+      &:disabled {
+        background: var(--surface-sunken);
+        border-color: var(--border);
+        color: var(--text-subtle);
+        cursor: not-allowed;
+      }
+    }
+
+    & > button#fieldToggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--control-height);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        color: var(--text);
+        background: var(--surface-sunken);
+      }
+
+      /* Inset ring so the field edge does not clip it. */
+      &:focus-visible {
+        outline: var(--ring-width) solid var(--focus);
+        outline-offset: -3px;
+      }
+
+      &:disabled {
+        color: var(--text-subtle);
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  & > p.fieldHint {
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    color: var(--text-muted);
+  }
+
+  & > p.fieldError {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    color: var(--danger-text);
+
+    & > svg {
+      margin-top: 1px;
+    }
+  }
+}

@@ -28,11 +28,18 @@ migration; they come with a later task.
 
 ## Environment
 
-Loaded with `dotenv` (Prisma 7 does not read `.env` itself):
+`prisma7.config.ts` and `seed.ts` load the tracked `dashboard/.env.example`
+directly with `dotenv` (Prisma 7 does not read an env file itself). This is a
+personal-use choice: `.env.example` is both the template and the local env file.
+The path is resolved relative to each file, and `dotenv` does not override
+already-set variables, so externally supplied environment variables win. The
+tracked `.env.example` holds this machine's local personal-use values; never
+reuse or share them in a shared deployment, rotate them if the repository is
+ever shared, and never put production secrets in `.env.example`.
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | Prisma CLI, `db.ts`, `seed.ts` | `postgresql://user:pass@localhost:5433/auris` (devops' compose service). |
+| `DATABASE_URL` | Prisma CLI, `db.ts`, `seed.ts` | `postgresql://auris:auris_dev_password@localhost:5433/auris_dashboard?schema=public` (devops' compose service; must match the `POSTGRES_*` values in `.env.example`). |
 | `ADMIN_EMAIL` | `seed.ts` | Required; normalized to lowercase. |
 | `ADMIN_PASSWORD` | `seed.ts` | Required; at least 12 characters; never logged. |
 | `ADMIN_DISPLAY_NAME` | `seed.ts` | Optional; defaults to `Administrator`. |

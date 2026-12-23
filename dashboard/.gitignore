@@ -3,7 +3,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Environment files (keep the documented example)
+# Environment files: this project loads the tracked `.env.example` directly
+# and does not use `.env`. `.env` stays ignored as a safety net in case one is
+# created by accident.
 .env
 .env.*
 !.env.example

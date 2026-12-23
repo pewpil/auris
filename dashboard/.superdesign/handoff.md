@@ -97,7 +97,8 @@ Default state: **Default** (empty form).
 | Server unreachable | `server` | Request fails, times out, or the service returns 5xx | Values retained; danger alert: "Can't reach the dashboard service. Check that it's running on this network, then try again." Submit re-enabled. |
 | Success | `success` | Server confirms the session | Success alert "Signed in. Opening the dashboard…", button becomes check + "Signed in", controls disabled, then navigate to `/`. |
 
-The password toggle is present in every state, with the same 44px target. There is no
+The password toggle is present in every state at the field's control height target:
+40×40px at fine pointer and 44×44px under `pointer: coarse`. There is no
 "remember me" control and no "forgot password" link (not supported by the local admin login).
 
 ### 4.2 `/` — `#frame-home`
@@ -222,7 +223,7 @@ the "Specimen" column counts the component library on the same page.
 | `AppShell` | default | children | wraps home page | 0 |
 | `Spinner` | default | inherits `currentColor`, 1em | 1 (pending submit) | 1 |
 | `Skeleton` | `line` (`short`/`medium`/`long`), `dot` | decorative (`aria-hidden`) | 9 (3 rows × dot + 2 lines) | 9 |
-| `Icon` sprite | `alert`, `check`, `info`, `eye`, `eye-off`, `sign-out`, `clock`; decorative marks `dial`, `dial-empty` | `size` (sm/md/lg), `aria-hidden`, `currentColor` | 9 icons + 1 dial | 6 |
+| `Icon` (`Icon.tsx`) | inline SVG marks | `name` (`alert`, `check`, `info`, `eye`, `eyeOff`, `signOut`, `clock`, `dial`, `dialEmpty`); `size` (`sm`, `md` default, `lg`, `xl`, `fill`); always `aria-hidden="true"` | 9 icons + 1 dial | 6 |
 
 **Deliberate one-offs** (live in the page module, not a shared component):
 
@@ -296,8 +297,17 @@ viewports; the product uses media queries at the named breakpoints (720px, 1024p
   the alert with `tabindex="-1"`) and keep the message immediately above the submit.
 - **Buttons.** Icon + label for sign-out and sign-in controls; the avatar-less quiet button
   still has a text label. Icon-only controls (password toggle, skeleton) have accessible
-  names or are `aria-hidden`. Minimum target 44×44px, including the toggle inside the
-  40/44px input; on coarse pointers the input and toggle grow to 44px and the toggle to 44px.
+  names or are `aria-hidden`.
+- **Targets.** Buttons, inputs and the password toggle use `--control-height`: 2.5rem
+  (40px) at fine pointer, raised to 2.75rem (44px) under `pointer: coarse`, where
+  `--target-min` (44px) is the target floor for touch and standalone icon controls. At fine
+  pointer the password toggle is 40×40px inside the 40px field; on coarse pointers the
+  input, button and toggle all grow to 44px. The 40×40px fine-pointer toggle exceeds the
+  WCAG 2.5.8 AA minimum target size (24×24 CSS px) but does not meet 44×44px; 44×44px is
+  the coarse-pointer and standalone-icon project target. Raising fine-pointer controls to
+  44px everywhere is a `--control-height` token change that must be applied to tokens, the
+  HTML design source, the FigCraft file and the frontend in lockstep, and is not assumed
+  here.
 - **Loading.** Submit: `aria-busy` on the form, label changes to "Signing in…", spinner is
   `aria-hidden`, button width is stable because it is `block`. Home: content region has
   `aria-busy="true"`, skeleton is `aria-hidden`, visually hidden "Loading test sessions"
@@ -368,8 +378,8 @@ design source together before adding navigation.
       success) and `/` (empty, loading, error, expired), mocking the server functions.
 - [ ] Keyboard pass: Tab order, focus ring visible on every control, Enter submits, toggle
       operates with Space/Enter, alerts announced in a screen reader (manual).
-- [ ] Reflow pass at 320px and 200% text zoom; no horizontal scroll; 44px targets at coarse
-      pointer.
+- [ ] Reflow pass at 320px and 200% text zoom; no horizontal scroll; 40px controls at fine
+      pointer and 44px controls at coarse pointer, including the password toggle.
 - [ ] Colour contrast spot-check against the pairs in `design-system.md`; no axe violations
       in the implemented pages.
 

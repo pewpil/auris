@@ -1,0 +1,5 @@
+/* Elevation tokens: shadows are a whisper, not a material. */
+:root {
+  --shadow-card: 0 1px 0 rgba(20, 26, 23, 0.04), 0 12px 32px -24px rgba(20, 26, 23, 0.28);
+  --shadow-raised: 0 2px 6px -4px rgba(20, 26, 23, 0.16), 0 24px 48px -28px rgba(20, 26, 23, 0.32);
+}

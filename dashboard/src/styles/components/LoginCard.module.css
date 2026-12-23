@@ -1,0 +1,50 @@
+/* Login card: mobile is a full-width panel with no shadow; from 720px it is a
+   raised 400px card. */
+section#loginCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+  width: 100%;
+  padding: var(--spacing-24);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  & > header#cardHead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+
+    & > h2.cardTitle {
+      font-family: var(--font-serif);
+      font-size: var(--text-xl);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-snug);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    & > p#cardSub {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+  }
+
+  & > form#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+
+    /* The submit sits a measured 4px below the last field or alert. */
+    & > button {
+      margin-top: var(--spacing-4);
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  section#loginCard {
+    max-width: var(--form-max);
+    padding: var(--spacing-32);
+    box-shadow: var(--shadow-card);
+  }
+}

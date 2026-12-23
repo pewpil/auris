@@ -1,0 +1,27 @@
+/* Inline SVG marks. Sizes follow the icon tokens; `fill` lets the parent own
+   the mark's box (the login dial and the empty-state dial). */
+svg#icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+
+  &.sm {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  &.lg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  &.xl {
+    width: var(--spacing-40);
+    height: var(--spacing-40);
+  }
+
+  &.fill {
+    width: 100%;
+    height: auto;
+  }
+}

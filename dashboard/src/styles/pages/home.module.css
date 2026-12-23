@@ -1,0 +1,78 @@
+/* Home page: heading plus the state region. Every state is content-sized, so
+   the shell's footer follows the content instead of a fixed height. */
+section#homePage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+
+  & > header#pageHead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+
+    & > h1#pageTitle {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-tight);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    & > p#pageLede {
+      color: var(--text-muted);
+      max-width: 52ch;
+    }
+  }
+
+  & > section#homeContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    /* Loading: skeleton rows with a visually hidden announcement. */
+    & > div#loadingState {
+      display: flex;
+      flex-direction: column;
+
+      & > p#loadingStatus {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      & > div#skeletonList {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-20);
+        max-width: 40rem;
+        padding-block: var(--spacing-16);
+
+        & > div {
+          display: flex;
+          align-items: center;
+          gap: var(--spacing-16);
+
+          & > div:last-child {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-8);
+            flex: 1;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 720px) {
+  section#homePage {
+    gap: var(--spacing-40);
+  }
+}

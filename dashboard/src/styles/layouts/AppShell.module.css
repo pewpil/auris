@@ -1,0 +1,28 @@
+div#appShell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+
+  & > main#appMain {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: var(--spacing-32) var(--gutter) var(--spacing-48);
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+    padding-bottom: max(var(--spacing-48), env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 720px) {
+  div#appShell {
+    & > main#appMain {
+      padding-top: clamp(2rem, 5vw, 4rem);
+    }
+  }
+}

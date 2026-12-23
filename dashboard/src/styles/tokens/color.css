@@ -1,0 +1,41 @@
+/* Colour tokens: warm-neutral surfaces, green-black ink, one amber beam accent.
+   Values are the exact set exported in `.superdesign/design-system.md`. */
+:root {
+  /* Color: surfaces and text */
+  --bg: #f2f4f1;
+  --surface: #fbfcfa;
+  --surface-sunken: #e7ebe6;
+  --text: #141a17;
+  --text-muted: #4e5a53;
+  --text-subtle: #667169;
+  --border: #d5dbd5;
+  --border-strong: #7c8880;
+
+  /* Color: action */
+  --action: #141a17;
+  --action-hover: #2a352f;
+  --action-active: #0a0f0c;
+  --on-action: #fbfcfa;
+
+  /* Color: accent */
+  --accent: #9c5800;
+  --accent-bright: #c77a10;
+  --accent-tint: #f8eedc;
+
+  /* Color: feedback */
+  --danger: #a02a1e;
+  --danger-text: #8a2117;
+  --danger-tint: #fbeae7;
+  --danger-border: #e0b0a8;
+  --success: #1c6647;
+  --success-text: #175a3e;
+  --success-tint: #e7f2eb;
+  --success-border: #a9cdb9;
+  --info: #2a5878;
+  --info-text: #234c68;
+  --info-tint: #e8f0f5;
+  --info-border: #aecadd;
+
+  /* Color: focus */
+  --focus: #9c5800;
+}

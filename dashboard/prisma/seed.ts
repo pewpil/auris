@@ -1,8 +1,19 @@
-import "dotenv/config";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { z } from "zod";
 import { hashPassword } from "../src/server/auth/password";
 import { PrismaClient } from "../src/generated/prisma/client";
+
+// The project keeps its local environment in the tracked `.env.example`
+// (personal use: one file is both the template and the local env file), so it
+// is loaded directly instead of `.env`. This runs before `readSeedEnv()`
+// validates `process.env`; `dotenv` does not override already-set variables, so
+// externally supplied environment variables still win.
+dotenv.config({
+  path: fileURLToPath(new URL("../.env.example", import.meta.url)),
+  quiet: true,
+});
 
 const MIN_ADMIN_PASSWORD_LENGTH: number = 12;
 

@@ -1,0 +1,122 @@
+/* Sign-in page: masthead, identity column with the azimuth dial, and the card.
+   Single column below 1024px; the dial only exists at lg and above. */
+main#loginPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+  min-height: 100dvh;
+  padding: var(--spacing-20);
+  padding-left: max(var(--spacing-20), env(safe-area-inset-left));
+  padding-right: max(var(--spacing-20), env(safe-area-inset-right));
+  background: var(--bg);
+  color: var(--text);
+
+  & > header#loginMasthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-12);
+
+    & > span#mastheadNote {
+      min-width: 0;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+  }
+
+  & > div#loginGrid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-24);
+    align-content: start;
+    align-items: stretch;
+
+    & > section#loginIdentity {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--spacing-16);
+      min-height: 0;
+
+      & > div#identityCopy {
+        display: flex;
+        flex-direction: column;
+
+        & > h1#display {
+          font-family: var(--font-serif);
+          font-size: var(--text-2xl);
+          font-weight: var(--weight-regular);
+          line-height: var(--leading-tight);
+          letter-spacing: var(--tracking-tight);
+          max-width: 18ch;
+          text-wrap: balance;
+        }
+
+        & > p#lede {
+          margin-top: var(--spacing-16);
+          max-width: 42ch;
+          font-size: var(--text-base);
+          line-height: var(--leading-normal);
+          color: var(--text-muted);
+        }
+      }
+
+      & > span#loginDial {
+        display: none;
+      }
+    }
+
+    & > section#loginPanel {
+      display: flex;
+      justify-content: stretch;
+    }
+  }
+}
+
+/* md: wider type once the column has room. */
+@media (min-width: 720px) {
+  main#loginPage {
+    gap: var(--spacing-40);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    padding-left: max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-left));
+    padding-right: max(clamp(1.25rem, 4vw, 2.5rem), env(safe-area-inset-right));
+
+    & > div#loginGrid > section#loginIdentity > div#identityCopy > h1#display {
+      font-size: clamp(2rem, 4.4vw, 3rem);
+      max-width: 14ch;
+    }
+
+    & > div#loginGrid > section#loginIdentity > div#identityCopy > p#lede {
+      font-size: var(--text-md);
+    }
+  }
+}
+
+/* lg: two columns and the decorative azimuth dial. */
+@media (min-width: 1024px) {
+  main#loginPage {
+    & > div#loginGrid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr);
+      gap: clamp(2rem, 6vw, 6rem);
+      align-content: stretch;
+      align-items: center;
+
+      & > section#loginIdentity {
+        min-height: 26rem;
+        gap: var(--spacing-32);
+
+        & > span#loginDial {
+          display: block;
+          width: min(20rem, 40vw);
+          align-self: flex-end;
+          color: var(--border-strong);
+        }
+      }
+
+      & > section#loginPanel {
+        justify-content: flex-end;
+      }
+    }
+  }
+}

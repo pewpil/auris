@@ -1,0 +1,55 @@
+/* Skeleton bar: sunken base with a shimmer that stops at reduced motion. */
+div#skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-xs);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 72%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s var(--ease-standard) infinite;
+  }
+
+  &.dot {
+    width: var(--spacing-32);
+    height: var(--spacing-32);
+    border-radius: var(--radius-pill);
+    flex: none;
+  }
+
+  &.line {
+    height: 0.625rem;
+  }
+
+  &.short {
+    width: 28%;
+  }
+
+  &.medium {
+    width: 52%;
+  }
+
+  &.long {
+    width: 78%;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div#skeleton {
+    &::after {
+      animation: none;
+      transform: none;
+    }
+  }
+}

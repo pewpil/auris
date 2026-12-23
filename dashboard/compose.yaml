@@ -7,7 +7,9 @@
 # needs the database.
 #
 # The host port defaults to 5433 because this machine already has a Postgres
-# listening on 5432. Override POSTGRES_PORT in .env if 5433 is taken too.
+# listening on 5432. Override POSTGRES_PORT in .env.example if 5433 is taken
+# too. The compose scripts pass `--env-file .env.example`, so that file is
+# what compose reads.
 
 name: auris-dashboard
 

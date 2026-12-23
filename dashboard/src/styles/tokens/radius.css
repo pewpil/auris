@@ -1,0 +1,7 @@
+/* Radius tokens. */
+:root {
+  --radius-xs: 2px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+}

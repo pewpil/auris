@@ -16,7 +16,8 @@ the interface; mono type carries data and environment facts.
 2. **State is the content.** Every surface ships its default, loading, empty, error, and
    session states; none is a blank region.
 3. **Honest surfaces.** No control without a function and no navigation item without a route.
-4. **Legible at arm's length.** High contrast, 16px inputs, 44px targets, no colour-only meaning.
+4. **Legible at arm's length.** High contrast, 16px inputs, 40px controls at fine pointer
+   and 44px coarse-pointer targets, no colour-only meaning.
 5. **Light shell, dark stage.** The dashboard is a light instrument surface. Future Three.js
    visualisations are dark stages embedded inside it, so the shell never competes with them.
 
@@ -159,9 +160,9 @@ Sizing and shape tokens:
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--control-height` | 2.5rem | Inputs and buttons at pointer widths |
-| `--control-height-lg` | 2.75rem | Coarse/touch controls |
-| `--target-min` | 2.75rem | Minimum interactive target |
+| `--control-height` | 2.5rem | Buttons, inputs and toggle at fine pointer (40px); `pointer: coarse` raises it to 2.75rem (44px) |
+| `--control-height-lg` | 2.75rem | Larger control height (44px), matches coarse-pointer height |
+| `--target-min` | 2.75rem | Coarse-pointer and standalone icon target floor (44px) |
 | `--icon-sm` | 1rem | Inline icon in text and errors |
 | `--icon-md` | 1.25rem | Default icon |
 | `--icon-lg` | 1.5rem | Standalone icon |
@@ -224,7 +225,8 @@ Motion rules:
 - Sizes: `--icon-sm` inside text and error lines, `--icon-md` by default, `--icon-lg` for
   standalone marks.
 - Decorative icons are `aria-hidden="true"` and `focusable="false"`. An icon-only control
-  needs an accessible name (`aria-label`) and a 44px target.
+  needs an accessible name (`aria-label`) and follows the control-height target: 40×40px at
+  fine pointer, 44×44px under `pointer: coarse` (see Focus, targets, and accessibility).
 - Match stroke weight to adjacent text weight (500); never mix filled and outlined icons in
   one surface.
 
@@ -232,8 +234,16 @@ Motion rules:
 
 - Focus: `outline: var(--ring-width) solid var(--focus); outline-offset: var(--ring-offset);`
   on `:focus-visible` only. On error fields the ring may use `--danger`.
-- Target size: 44×44px minimum for every interactive element, including icon buttons and the
-  password toggle. The WCAG 2.5.8 floor is 24px; the project target is 44px.
+- Target size: base controls (buttons, inputs, password toggle) use
+  `--control-height` 2.5rem (40px) at fine pointer. Under
+  `@media (pointer: coarse)` `--control-height` becomes 2.75rem (44px), matching
+  `--control-height-lg` and `--target-min`. `--target-min` (44px) is the coarse-pointer
+  and standalone icon-control floor; it is not the fine-pointer control height. The
+  40×40px password toggle at fine pointer exceeds the WCAG 2.5.8 AA minimum target size
+  of 24×24 CSS px, but does not meet 44×44px; 44×44px is the project target for touch
+  (coarse pointer) and standalone icon controls. Raising fine-pointer controls to 44px
+  everywhere would require a `--control-height` token change in the tokens, HTML design
+  source, FigCraft file and frontend in lockstep, and is not done here.
 - Every control has a persistent visible label. Placeholders are never labels.
 - Errors: field-level text is tied with `aria-describedby`; form-level errors use
   `role="alert"`. Move focus to the error summary after a failed submit.
@@ -252,7 +262,7 @@ in media conditions, so they are documented, not exported.
 
 | Name | Width | Change |
 | --- | --- | --- |
-| base | 320–479px | Single column; 16px gutter; mobile header; 44px controls |
+| base | 320–479px | Single column; 16px gutter; mobile header; controls 44px on coarse pointers |
 | `sm` | 480px | Same structure; wider support copy |
 | `md` | 720px | Home header shows the wordmark descriptor; footer returns to one row |
 | `lg` | 1024px | Sign-in becomes two columns (identity + form); content max 1120px |
@@ -286,7 +296,8 @@ Each rule names the implementation component and the shape of its CSS Module.
 - Variants: `.primary` (ink fill), `.secondary` (surface + strong border), `.quiet` (text
   only), `.block` (full width).
 - States: default, hover, focus-visible, active, disabled, loading (`aria-busy`).
-- Height `--control-height`, radius `--radius-control`, horizontal padding `--spacing-16`,
+- Height `--control-height` (2.5rem / 40px at fine pointer; 2.75rem / 44px under
+  `pointer: coarse`), radius `--radius-control`, horizontal padding `--spacing-16`,
   gap `--spacing-8`, label 14px/500.
 - Loading keeps the button's width (set `min-width` from the default label) so the layout does
   not jump. Disabled uses the sunken surface and subtle text.
@@ -296,11 +307,12 @@ Each rule names the implementation component and the shape of its CSS Module.
 
 - Anatomy: `label`, `input`, optional hint, optional error, optional password toggle.
 - States: default, hover, focus, filled, invalid (`aria-invalid="true"`), disabled.
-- Input height `--control-height` (44px on coarse pointers), 16px text, radius
-  `--radius-control`, border `--border-strong`.
+- Input height `--control-height` (2.5rem / 40px at fine pointer, raised to 2.75rem / 44px
+  under `pointer: coarse`), 16px text, radius `--radius-control`, border `--border-strong`.
 - Hint and error occupy the same slot: an error replaces the hint, never stacks below it.
 - Error text is 14px `--danger-text` with a 16px alert icon.
-- The password toggle is a 44px icon button inside the field's trailing edge; the input gets
+- The password toggle is an icon button sized by `--control-height` inside the field's
+  trailing edge (40×40px at fine pointer, 44×44px on coarse pointers); the input gets
   trailing padding so text never runs under it.
 
 ### Alert (`Alert.tsx` / `Alert.module.css`)
@@ -341,6 +353,21 @@ Each rule names the implementation component and the shape of its CSS Module.
 - No navigation items until routes exist. The descriptor is hidden below 720px.
 - Height `--header-height`, bottom border, page background.
 
+### AppFooter (`AppFooter.tsx` / `AppFooter.module.css`)
+
+- Anatomy: two mono environment facts, "Auris dashboard" and "Local network only".
+- Stacked column below 720px (`md`) with `--spacing-4` gap; one row from 720px up.
+- Top border only, `--spacing-16` block padding, `--gutter` inline padding; bottom padding
+  respects `env(safe-area-inset-bottom)`. Not interactive.
+
+### Icon (`Icon.tsx` / `Icon.module.css`)
+
+- One inline SVG component with a `name` prop (`alert`, `check`, `info`, `eye`, `eyeOff`,
+  `signOut`, `clock`, `dial`, `dialEmpty`) and a `size` prop (`sm`, `md` default, `lg`,
+  `xl`, `fill`); the SVG is always `aria-hidden="true"`.
+- Sizes map to `--icon-sm`, `--icon-md`, `--icon-lg`, `--spacing-40` (40px) and `fill`
+  (100% width of the parent, used for the login dial). Stroke is `currentColor`.
+
 ### AppShell (`src/layouts/AppShell.tsx` / `AppShell.module.css`)
 
 - Anatomy: header, `main`, footer.
@@ -369,6 +396,8 @@ variants as classes, tokens as CSS custom properties.
 | SessionGate | `src/components/SessionGate.tsx` | `styles/components/SessionGate.module.css` | `section#sessionGate` |
 | LoginCard | `src/components/LoginCard.tsx` | `styles/components/LoginCard.module.css` | `section#loginCard` |
 | AppHeader | `src/components/AppHeader.tsx` | `styles/components/AppHeader.module.css` | `header#appHeader` |
+| AppFooter | `src/components/AppFooter.tsx` | `styles/components/AppFooter.module.css` | `footer#appFooter` |
+| Icon | `src/components/Icon.tsx` | `styles/components/Icon.module.css` | `svg#icon` |
 | Spinner | `src/components/Spinner.tsx` | `styles/components/Spinner.module.css` | `span#spinner` |
 | Skeleton | `src/components/Skeleton.tsx` | `styles/components/Skeleton.module.css` | `div#skeleton` |
 | AppShell | `src/layouts/AppShell.tsx` | `styles/layouts/AppShell.module.css` | `div#appShell` |
@@ -379,7 +408,10 @@ Naming inside a module: root id is the element's role (`field`, `alert`, `button
 are `parentRole + ChildRole` (`fieldLabel`, `fieldInput`, `fieldHint`, `fieldError`,
 `fieldToggle`, `alertIcon`, `alertBody`, `alertTitle`, `alertText`). Variants are single
 camelCase words: `.primary`, `.secondary`, `.quiet`, `.block`, `.panel`, `.danger`,
-`.success`, `.info`, `.short`, `.medium`, `.long`.
+`.success`, `.info`, `.short`, `.medium`, `.long`, `.sm`, `.md`, `.lg`, `.xl`, `.fill`,
+`.invalid`. `Icon` is the only component whose root is `svg#icon` (sized by `.sm`/`.md`
+default/`.lg`/`.xl`/`.fill`); `AppFooter` is the shell's mono environment-fact footer
+(`footer#appFooter`, stacked below 720px, one row from 720px).
 
 Example shape:
 

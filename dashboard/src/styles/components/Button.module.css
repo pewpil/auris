@@ -1,0 +1,98 @@
+/* Button: native button and in-app link share one shape. Variants carry the
+   visual weight; the base shape is the same in both. */
+button#button,
+a#button {
+  --button-bg: transparent;
+  --button-fg: var(--text);
+  --button-border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: var(--control-height);
+  padding: 0 var(--spacing-16);
+  border: var(--border-width) solid var(--button-border);
+  border-radius: var(--radius-control);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  & > span#buttonLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  &:focus-visible {
+    outline: var(--ring-width) solid var(--focus);
+    outline-offset: var(--ring-offset);
+  }
+
+  &.primary {
+    --button-bg: var(--action);
+    --button-fg: var(--on-action);
+    --button-border: var(--action);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--action-hover);
+      --button-border: var(--action-hover);
+    }
+
+    &:active:not(:disabled) {
+      --button-bg: var(--action-active);
+      --button-border: var(--action-active);
+    }
+  }
+
+  &.secondary {
+    --button-bg: var(--surface);
+    --button-fg: var(--text);
+    --button-border: var(--border-strong);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--surface-sunken);
+      --button-border: var(--text-muted);
+    }
+
+    &:active:not(:disabled) {
+      --button-bg: var(--surface-sunken);
+      --button-border: var(--text);
+    }
+  }
+
+  &.quiet {
+    --button-fg: var(--text-muted);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--surface-sunken);
+      --button-fg: var(--text);
+    }
+
+    &:active:not(:disabled) {
+      --button-bg: var(--border);
+      --button-fg: var(--text);
+    }
+  }
+
+  &.block {
+    width: 100%;
+  }
+
+  &:disabled {
+    --button-bg: var(--surface-sunken);
+    --button-fg: var(--text-subtle);
+    --button-border: var(--border);
+    cursor: not-allowed;
+  }
+}

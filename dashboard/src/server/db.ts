@@ -1,13 +1,15 @@
 import { PrismaPg } from "@prisma/adapter-pg";
+import { env } from "virtual:solid-env/server";
 import { PrismaClient } from "../generated/prisma/client";
 
-// TODO(env): replace the direct process.env read with the validated app env from
-// devops' `env.ts` / `virtual:solid-env/server` once that module lands.
-const connectionString: string | undefined = process.env.DATABASE_URL;
+// `env.DATABASE_URL` is validated at boot by env.ts (Zod), read from
+// process.env through the plugin's server env module. Under Vitest the module
+// is aliased to vitest-env-server-stub, which reads process.env live.
+const connectionString: string | undefined = env.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error(
-    "DATABASE_URL is not set. Define it in .env (see .env.example) before starting the dashboard server.",
+    "DATABASE_URL is not set. Define it in .env.example before starting the dashboard server.",
   );
 }
 

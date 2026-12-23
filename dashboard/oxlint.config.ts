@@ -18,6 +18,7 @@ export default defineConfig({
     'test-results',
     'src/generated/**',
     '**/*.gen.*',
+    'file-routes.d.ts',
     'prisma/migrations/**',
   ],
   settings: solidV2.settings,

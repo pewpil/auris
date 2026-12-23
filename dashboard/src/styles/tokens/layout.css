@@ -1,0 +1,8 @@
+/* Layout tokens. Breakpoints are media-query values, documented in
+   `.superdesign/design-system.md`, so they are not exported here. */
+:root {
+  --layout-max: 70rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header-height: 4rem;
+  --form-max: 25rem;
+}

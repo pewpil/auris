@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "node --env-file-if-exists=.env dist/server/node.js",
+    "start": "node --env-file-if-exists=.env.example dist/server/node.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint .",
@@ -24,10 +24,10 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "compose:up": "docker compose up -d",
-    "compose:down": "docker compose down",
-    "compose:logs": "docker compose logs -f",
-    "compose:ps": "docker compose ps"
+    "compose:up": "docker compose --env-file .env.example up -d",
+    "compose:down": "docker compose --env-file .env.example down",
+    "compose:logs": "docker compose --env-file .env.example logs -f",
+    "compose:ps": "docker compose --env-file .env.example ps"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
