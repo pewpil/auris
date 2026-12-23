@@ -13,7 +13,7 @@ The pointer's previous hardware was removed at commit `c8117ea` (all deleted). I
 | ToF | **VL53L1X breakout on CJMCU-531**, sold mislabeled "VL53L0X" | Identity `EA CC 10 FF` (`0xEACC`) at 16-bit index `0x010F`; fixed I²C address `0x29`; feed from 3V3 only. |
 | Magnetometer (new) | **GY-271 HMC5883L 3-axis compass/magnetometer module (3–5 V)** | Shares the I²C bus; HMC5883L is `0x1E`. Verify the delivered chip and address before relying on it (some GY-271 boards ship a QMC5883L at `0x0D`). |
 | Input | **Tactile push button, momentary, 4-leg** | One pair of opposite-side legs: one to `D18` (GPIO18), one to ground; `INPUT_PULLUP`, idle HIGH, pressed LOW. |
-| Passives | **2 × 4.7 kΩ** (footprints, **DNP by default**), **3 × 100 nF ceramic**; optional **100 µF, 50 V electrolytic** | One 100 nF at each sensor module; pull-up population decided after measuring the GY-521 and GY-271 onboard pull-ups. |
+| Passives | **2 × 4.7 kΩ** (footprints, **DNP by default**), **3 × 100 nF ceramic**; **100 µF, 50 V electrolytic** (fitted by default) | One 100 nF at each sensor module; pull-up population decided after measuring the GY-521 and GY-271 onboard pull-ups. |
 | Common | Carrier PCB with 2.54 mm module headers; USB data cable | The recovered half-size breadboard and jumpers are history only. |
 | No laser diode | The "beam" is the VL53L1X invisible IR beam | There is no separate laser output pin. |
 
@@ -32,7 +32,7 @@ Do not carry forward the old **38-pin NodeMCU-32S** ESP-NOW bridge: in the curre
 
 I²C addresses: MPU6050 `0x68` (`AD0` grounded), VL53L1X `0x29`, HMC5883L `0x1E` — no address conflict if the module really carries an HMC5883L.
 
-The recovered pin map records `VN` at both ends of the top row; verify the physical board silkscreen (a standard board normally has `VIN` at one end and `VN` at the other). The `hardware.md` wiring section is the authoritative netlist. KiCad schematic/layout files and the local symbol/footprint libraries live in this directory.
+The recovered pin map records `VN` at both ends of the top row; verify the physical board silkscreen (a standard board normally has `VIN` at one end and `VN` at the other). The `hardware.md` wiring section is the authoritative netlist. KiCad schematic/layout files (`pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`), the local symbol/footprint libraries, and the design record [`pcb-design.md`](pcb-design.md) live in this directory.
 
 ## Board layout
 

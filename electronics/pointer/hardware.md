@@ -19,7 +19,7 @@ The current board design uses the recovered **30-pin ESP32 DevKit V1** for now (
 | SW1 | Input | **Tactile push button, momentary, 4-leg** | One internally connected contact side to `BUTTON` (GPIO18), the other side to `GND`; `INPUT_PULLUP`, idle HIGH, pressed LOW. |
 | R1, R2 | I²C pull-ups | **2 × 4.7 kΩ** | SDA/SCL pull-ups to `+3V3`. Footprints fitted on the PCB; **DNP by default** pending the pull-up audit of the GY-521 and GY-271 onboard pull-ups. |
 | C1–C3 | Decoupling | **3 × 100 nF ceramic** | One at each sensor module (`VCC`–`GND`), non-polarized. |
-| C4 | Bulk decoupling | **100 µF, 50 V electrolytic** (recovered optional part) | Across `+3V3`/`GND` near the ESP32; `+` to `+3V3`, stripe to `GND`. |
+| C4 | Bulk decoupling | **100 µF, 50 V electrolytic** (recovered optional part) | Across `+3V3`/`GND` near the ESP32; `+` to `+3V3`, stripe to `GND`. Fitted by default in the current board design (only R1/R2 are DNP). |
 | — | Laser diode | **None** | The "beam" is the VL53L1X invisible IR beam; there is no separate laser output pin. |
 | — | Historical common parts | Half-size breadboard, jumper wires, USB **data** cable | Recovered breadboard-era items; not fitted on the carrier PCB. |
 
@@ -57,7 +57,7 @@ The pointer uses one 400 kHz I²C bus shared by three sensor modules and one but
 | Net | Connected pins |
 |---|---|
 | `+3V3` | U1 `3V3`; U2 `VCC`; U3 `VCC`; U4 `VCC`; R1 pull-up end; R2 pull-up end; C1/C2/C3 each one end (non-polarized); C4 positive (`+`) end |
-| `GND` | U1 bottom-row `GND`; U2 `GND` and `AD0`; U3 `GND`; U4 `GND`; SW1 ground-side contact pair; C1/C2/C3 other ends; C4 negative/stripe end |
+| `GND` | U1 bottom-row `GND` and top-row `GND`; U2 `GND` and `AD0`; U3 `GND`; U4 `GND`; SW1 ground-side contact pair; C1/C2/C3 other ends; C4 negative/stripe end |
 | `I2C_SDA` | U1 `D21`/GPIO21; U2 `SDA`; U3 `SDA`; U4 `SDA`; R1 other end |
 | `I2C_SCL` | U1 `D22`/GPIO22; U2 `SCL`; U3 `SCL`; U4 `SCL`; R2 other end |
 | `TOF_XSHUT` | U1 `D27`/GPIO27; U3 `XSHUT` |
@@ -107,7 +107,7 @@ Design target at 3.3 V and 400 kHz on short board runs is a few kΩ per line (ro
 - **SW1 contact pairs must be on opposite sides.** The two legs on one side are internally joined; the other pair is the other contact side. Wire one side to `BUTTON` and the other to `GND`. Wiring across one side reads pressed permanently; a missing connection reads unpressed.
 - **Common ground is required.** U1, U2, U3, U4, SW1, and C1–C4 returns all share the `GND` rail. I²C needs a real common ground, not a shared 3V3.
 - **Power sources [H].** Laptop USB (power and data), a USB power bank (power only, plugged into the USB port), or a LiPo through a charger/booster producing a regulated 5 V into the USB port or `5V` pin. The **3V3 rail is an output, not a battery input**: a fresh LiPo is 4.2 V and must never connect directly to `3V3` or the `+` rail. Never feed the `5V` pin and a USB cable simultaneously without checking the board's back-feed protection. A sagging supply shows as a brownout reset.
-- **Decoupling placement.** Place C1, C2, C3 at their respective module `VCC`/`GND` pins, not stretched across the board. C4 is bulk decoupling near the ESP32 supply entry, with correct polarity.
+- **Decoupling placement.** Place C1, C2, C3 at their respective module `VCC`/`GND` pins, not stretched across the board. On the current carrier PCB, the red-zone placement rule puts C2 (ToF decoupling) on the front side just inside the red zone (~21.5 mm from U3 via transitions at y = 62); verify VL53L1X supply integrity at bring-up (see [`pcb-design.md`](pcb-design.md)). C4 is bulk decoupling near the ESP32 supply entry, with correct polarity.
 - **Power budget.** The three sensor modules draw a few tens of milliamps at most between them (the magnetometer is the smallest load), well within the DevKit's 3V3 regulator.
 
 ## GY-271 HMC5883L magnetometer (new component)
@@ -150,7 +150,7 @@ The supplied proportional markup defines two placement zones on the board (worki
 - **Blue ToF zone:** x = 43–76 mm, y = 30–59 mm (33 × 29 mm). U3 (CJMCU-531) mounts on the **back** side, inside this zone, so its optical sensor faces away from the user. Keep this zone clear of other components and obstructions.
 - **Red user-side zone:** x = 86–305 mm, y = 2–87 mm (219 × 85 mm). All other components mount on the **front** side inside this zone; the front side faces the user, with the button reachable by the thumb and the ESP32 USB connector accessible for flashing.
 
-The KiCad project and detailed placement/routing record live in this directory.
+The KiCad project and detailed placement/routing record live in this directory: `pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`, and [`pcb-design.md`](pcb-design.md).
 
 ## Open items / verification checks
 
