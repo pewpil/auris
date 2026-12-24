@@ -1,7 +1,7 @@
 ---
 description: Delegation orchestrator agent for Auris and its dashboard web GUI. Default primary agent and launchable by chat as a subagent; assigns tasks to embedded and dashboard specialist subagents, integrates and verifies results, and maintains or creates role markdown files.
 mode: all
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#c084fc"
 permissions:
   - action: subagent

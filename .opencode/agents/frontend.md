@@ -1,7 +1,7 @@
 ---
 description: Frontend engineer for the Auris dashboard. Implements the UI, interaction, Solid 2.0 components, Three.js 3D visualizations, and accessible states.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#38bdf8"
 permissions:
   - action: subagent

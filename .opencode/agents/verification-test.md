@@ -1,7 +1,7 @@
 ---
 description: Verification and test engineer and independent reviewer for acceptance criteria, review of tasks and processes, bench and HIL tests, measurements, and reproducibility.
 mode: subagent
-model: opencode/deepseek-v4.1-flash-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#94a3b8"
 permissions:
   - action: subagent

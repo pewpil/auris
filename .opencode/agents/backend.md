@@ -1,7 +1,7 @@
 ---
 description: Backend engineer for the Auris dashboard. Owns server-side behavior, APIs, boundary validation, and authorization with local-network-only exposure.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#34d399"
 permissions:
   - action: subagent

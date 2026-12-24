@@ -10,7 +10,7 @@ OpenCode runs from the Auris repository root. All OpenCode setup lives under `.o
 
 The `orchestrator` agent is the default primary agent for the repository and delegates dashboard tasks to the `backend`, `database`, `devops`, `frontend`, `reviewer`, `tester`, and `uiux-designer` specialists. App paths (`src/`, `package.json`) are relative to `dashboard/`; repo-root paths (`dashboard/.superdesign/`, `.opencode/...`, `AGENTS.md`, `.sandbox/...`) are relative to the Auris repository root.
 
-Subagent model default: each subagent role sets `model: opencode-go/subq-savant-1.4-free` (SubQ Savant 1.4 Free); if that model is not available, use `opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214).
+Subagent model default: each subagent role sets `model: opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214), falling back to `opencode/deepseek-v4.1-flash-free` (DeepSeek V4.1 Flash 1214 Free) when the primary is unavailable.
 
 ### Chosen options so far
 

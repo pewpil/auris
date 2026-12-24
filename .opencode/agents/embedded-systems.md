@@ -1,7 +1,7 @@
 ---
 description: Embedded systems architect for cross-board interfaces, USB topology, Pi integration, timing budgets, and design decisions.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#a78bfa"
 permissions:
   - action: subagent

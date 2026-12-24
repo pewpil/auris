@@ -1,7 +1,7 @@
 ---
 description: HCI research engineer for accessibility, user studies, evaluation design, ethics, metrics, and evidence-backed thesis claims.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#fb7185"
 permissions:
   - action: subagent

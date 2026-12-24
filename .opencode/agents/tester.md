@@ -1,7 +1,7 @@
 ---
 description: Tester for the Auris dashboard. Designs and writes automated tests that prove test-administration behavior, Solid reactivity, and boundaries.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#a78bfa"
 permissions:
   - action: subagent

@@ -1,7 +1,7 @@
 ---
 description: "Embedded firmware engineer for the ESP32 boards: sensor drivers, deterministic sampling, USB device transport, and firmware tests."
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#38bdf8"
 permissions:
   - action: subagent

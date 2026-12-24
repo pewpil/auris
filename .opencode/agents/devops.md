@@ -1,7 +1,7 @@
 ---
 description: DevOps engineer for the Auris dashboard. Owns build tooling, environment configuration, and local-network-only deployment and health checks.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#f97316"
 permissions:
   - action: subagent

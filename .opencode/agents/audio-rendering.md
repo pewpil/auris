@@ -1,7 +1,7 @@
 ---
 description: Audio rendering engineer for binaural synthesis, spatial audio, DSP, USB audio output, and latency behavior.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#f472b6"
 permissions:
   - action: subagent

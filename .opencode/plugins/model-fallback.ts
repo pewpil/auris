@@ -1,15 +1,14 @@
 import { Plugin } from "@opencode/plugin"
 
-// Model fallback chains for Auris subagents. OpenCode 2.6.6 has no native
-// fallback-model configuration, so this local plugin uses the session.retry
-// hook to switch the session to the next model and retry the failed request.
-const SUBQ = { providerID: "opencode-go", id: "subq-savant-1.4-free" }
-const DEEPSEEK_FREE = { providerID: "opencode", id: "deepseek-v4.1-flash-free" }
+// Model fallback chain for Auris subagents: DeepSeek V4.1 Flash 1214
+// (opencode-go) falls back to DeepSeek V4.1 Flash 1214 Free (opencode).
+// OpenCode 2.6.6 has no native fallback-model configuration, so this local
+// plugin uses the session.retry hook to switch models and retry the failed
+// request.
 const DEEPSEEK_PAID = { providerID: "opencode-go", id: "deepseek-v4.1-flash" }
+const DEEPSEEK_FREE = { providerID: "opencode", id: "deepseek-v4.1-flash-free" }
 
-const VERIFICATION_AGENT = "verification-test"
-const VERIFICATION_CHAIN = [DEEPSEEK_FREE, DEEPSEEK_PAID]
-const SUBAGENT_CHAIN = [SUBQ, DEEPSEEK_FREE, DEEPSEEK_PAID]
+const SUBAGENT_CHAIN = [DEEPSEEK_PAID, DEEPSEEK_FREE]
 
 const EXCLUDED_ERROR_TYPES = new Set([
   "provider.invalid-request",
@@ -48,15 +47,10 @@ export default Plugin.define({
         const agentID = event.agent
         if (!agentID) return
 
-        let chain
-        if (agentID === VERIFICATION_AGENT) {
-          chain = VERIFICATION_CHAIN
-        } else {
-          const agents = listOf(await ctx.agent.list())
-          const agent = agents.find((item) => item.id === agentID)
-          if (!agent || (agent.mode !== "subagent" && agent.mode !== "all")) return
-          chain = SUBAGENT_CHAIN
-        }
+        const agents = listOf(await ctx.agent.list())
+        const agent = agents.find((item) => item.id === agentID)
+        if (!agent || (agent.mode !== "subagent" && agent.mode !== "all")) return
+        const chain = SUBAGENT_CHAIN
 
         const currentKey = refKey(event.model)
         const index = chain.findIndex((item) => refKey(item) === currentKey)

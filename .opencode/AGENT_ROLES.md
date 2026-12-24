@@ -76,7 +76,7 @@ Every project or newly installed skill is assigned to at least one subagent that
 
 ## Subagent models and fallback
 
-`verification-test` sets `model: opencode/deepseek-v4.1-flash-free` (DeepSeek V4.1 Flash 1214 Free) and falls back to `opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214). Every other specialist subagent role and `.opencode/agents/orchestrator.md` sets `model: opencode-go/subq-savant-1.4-free` (SubQ Savant 1.4 Free) and falls back to `opencode/deepseek-v4.1-flash-free`, then `opencode-go/deepseek-v4.1-flash`, when the primary is token-exhausted or unavailable. `.opencode/opencode.json` applies the same SubQ default to the built-in `general` and `explore` subagents, which share the SubQ fallback chain. `.opencode/plugins/model-fallback.ts` implements these chains through the `session.retry` hook because OpenCode 2.6.6 has no native fallback-model configuration; a switch persists for the rest of that session. `chat` keeps the session model chosen by the user.
+Every specialist subagent role (including `verification-test`) and `.opencode/agents/orchestrator.md` sets `model: opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash 1214) and falls back to `opencode/deepseek-v4.1-flash-free` (DeepSeek V4.1 Flash 1214 Free) when the primary is token-exhausted or unavailable. `.opencode/opencode.json` applies the same default to the built-in `general` and `explore` subagents, which share that fallback chain. `.opencode/plugins/model-fallback.ts` implements the chain through the `session.retry` hook because OpenCode 2.6.6 has no native fallback-model configuration; a switch persists for the rest of that session. `chat` keeps the session model chosen by the user.
 
 ## Delegation chain
 

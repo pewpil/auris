@@ -1,7 +1,7 @@
 ---
 description: UI/UX designer for the Auris dashboard. Owns design direction, test-administration flows, component and state specifications, and the dashboard/.superdesign/ design source.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#f472b6"
 permissions:
   - action: subagent

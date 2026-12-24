@@ -618,10 +618,10 @@
   },
   "agents": {
     "general": {
-      "model": "opencode-go/subq-savant-1.4-free"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "explore": {
-      "model": "opencode-go/subq-savant-1.4-free"
+      "model": "opencode-go/deepseek-v4.1-flash"
     }
   }
 }

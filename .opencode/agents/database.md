@@ -1,7 +1,7 @@
 ---
 description: Database engineer for the Auris dashboard. Owns the schema, migrations, data access, seed data, and query performance for test-administration data.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#fbbf24"
 permissions:
   - action: subagent

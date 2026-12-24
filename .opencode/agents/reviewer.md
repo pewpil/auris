@@ -1,7 +1,7 @@
 ---
 description: Independent reviewer for the Auris dashboard. Reviews changes for correctness, security, Solid 2.0 and Three.js behavior, accessibility, and project conventions without editing files.
 mode: subagent
-model: opencode-go/subq-savant-1.4-free
+model: opencode-go/deepseek-v4.1-flash
 color: "#94a3b8"
 permissions:
   - action: subagent
