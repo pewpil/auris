@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Serve SolidCraft's MCP server headlessly for pointer hardware visualization.
+# Serve SolidCraft's MCP server headlessly for pointer and headpiece hardware visualization.
 # The AppImage is discovered in ~/Applications (override SOLIDCRAFT_APPIMAGE);
-# files are confined to electronics/pointer (override SOLIDCRAFT_ALLOW_PATH).
+# files are confined to electronics/ (override SOLIDCRAFT_ALLOW_PATH).
 # SOLIDCRAFT_APPIMAGE_CLI=1 routes the AppImage runtime through its bundled
 # command-line entry so agent calls never open or take over a desktop window.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ALLOW_ROOT="${SOLIDCRAFT_ALLOW_PATH:-$ROOT/electronics/pointer}"
+ALLOW_ROOT="${SOLIDCRAFT_ALLOW_PATH:-$ROOT/electronics}"
 
 APPIMAGE="${SOLIDCRAFT_APPIMAGE:-}"
 if [[ -z "$APPIMAGE" ]]; then
