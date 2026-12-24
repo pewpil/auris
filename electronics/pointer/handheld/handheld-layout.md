@@ -164,19 +164,23 @@ symbols (H1-H4, no pins), so ERC and schematic parity stay clean.
   copper clearance are enforced. No separate mechanical copper keep-out is
   defined under the boss envelope: copper and pours may resume at ≥0.25 mm from
   the hole edge.
-- **3D printing:** the casing shells and button cap (`Case_Front`, `Case_Back`,
-  `Case_Button`) are **intended to be 3D printed** (polymer; material/process
-  TBD). The 4× M2.5 hex bolts and hex nuts are standard hardware and are not
-  printed. Print notes (also in `handheld-layout.json` `casing.print_notes`):
-  both shells are open trays, best printed with the outer face on the bed (no
-  supports needed for vertical walls/bosses); the front shell USB slot
-  (8 × 3.6 mm through the side wall) forms a short bridge/lintel that may need
-  bridging or a small support; the separate Ø5.5 × 9.5 mm button cap is a small
-  cylinder (brim/plate adhesion); clearances/shrink are not adjusted (2.0 mm
-  walls, Ø4.4 bosses with Ø2.8 holes = 0.8 mm radial wall, 0.75 mm radial
-  button clearance), the Ø2.8 printed holes may need reaming/drilling for the
-  M2.5 bolts, and no fillets, draft, lip, gasket or thread inserts are modelled.
-  Print tolerances, finish and physical fit remain **open**.
+- **3D printing (shells only):** the two casing shells (`Case_Front`,
+  `Case_Back`) are **intended to be 3D printed** (polymer; material/process
+  TBD). The **button cap/plunger (`Case_Button`) is NOT printed**: it is a
+  separate purchased/actuator part TBD, and the modelled Ø5.5 × 9.5 mm
+  (z 8.1..17.6) cylinder is placeholder geometry — verify its diameter in the
+  Ø7.0 opening (0.75 mm radial placeholder clearance) and the 2.0 mm
+  protrusion when a part is chosen. The 4× M2.5 hex bolts and hex nuts are
+  standard hardware and are not printed. Print notes (also in
+  `handheld-layout.json` `casing.print_notes`): both shells are open trays,
+  best printed with the outer face on the bed (no supports needed for vertical
+  walls/bosses); the front shell USB slot (8 × 3.6 mm through the side wall)
+  forms a short bridge/lintel that may need bridging or a small support;
+  clearances/shrink are not adjusted (2.0 mm walls, Ø4.4 bosses with Ø2.8
+  holes = 0.8 mm radial wall, 0.75 mm radial button clearance), the Ø2.8
+  printed shell holes may need reaming/drilling for the M2.5 bolts, and no
+  fillets, draft, lip, gasket or thread inserts are modelled. Print tolerances,
+  finish and physical fit remain **open**.
 
 ## Regenerate and verify
 
@@ -229,10 +233,11 @@ Measure the 50 mm scale bar at the top right after printing.
   1.0 mm inside the inner cavity on all four sides; every courtyard and the
   board inside the cavity; split plane z = 0.8 inside the 1.6 mm PCB; front/back
   cavity and outer z limits consistent; C4 top and U3 aperture bottom clear the
-  cavity by 1.0 mm; material states the shells/button cap are intended to be
-  3D printed (bolts/nuts not printed), 7 `print_notes` name only `Case_Front`,
-  `Case_Back`, `Case_Button` and cover the USB-slot bridge, hole reaming and
-  unadjusted clearances;
+  cavity by 1.0 mm; material states only the two shells (`Case_Front`,
+  `Case_Back`) are intended to be 3D printed while the button cap
+  (`Case_Button`) and hex bolts/nuts are not printed; 7 `print_notes` name only
+  `Case_Front` and `Case_Back` as printed (and mark `Case_Button` not printed),
+  covering the USB-slot bridge, hole reaming and unadjusted clearances;
 - ToF beam hole centred on U3 at (23, 27) (SolidCraft -57, 0.5), Ø5.0 through
   the back wall z -12..-10, modelled beam radius 1.665 mm (outer face) and
   1.222 mm (inner face) < 2.5 mm hole radius;
@@ -272,7 +277,7 @@ Measure the 50 mm scale bar at the top right after printing.
 - The hand grips the right end around the ESP32; the thumb reaches left onto the button; the time-of-flight sensor is forward of the grip and its beam leaves the back face away from the hand.
 - Four mounting holes H1 to H4, 2.8 millimetres in diameter, let M2.5 hex bolts pass through the board into a two-shell casing.
 - The casing splits into a front shell and a back shell at the middle of the board; the time-of-flight beam leaves through a 5 millimetre hole in the back shell.
-- The casing is intended to be 3D printed, in three printed parts: the front shell, the back shell and the button cap. The M2.5 hex bolts and hex nuts are standard hardware, not printed.
+- The casing shells are intended to be 3D printed, in two printed parts: the front shell and the back shell. The button cap and the M2.5 hex bolts and hex nuts are not printed; the button cap is a separate part to be chosen.
 - The board is provisional and is not a fabrication drawing.
 
 ## Open items and risks
@@ -282,10 +287,11 @@ Measure the 50 mm scale bar at the top right after printing.
   (`solidcraft/`, kept in lockstep with `handheld-layout.json`). The 160 x 55 mm
   size, grip region, shell split, openings and clearances are provisional and
   need a physical fit check with the user against the model and the printed 1:1
-  mockup. The casing is intended to be 3D printed (filament/polymer process TBD;
-  the M2.5 hex bolts/nuts are standard hardware, not printed); print
-  clearances/shrink, supports, finish, and hole reaming are unverified until a
-  test print. The M2.5 hex-bolt/nut hardware dimensions, recess/counterbore,
+  mockup. Only the two shells are intended to be 3D printed (filament/polymer
+  process TBD); the button cap is a separate purchased/actuator part TBD (its
+  Ø5.5 placeholder and 2.0 mm protrusion must be verified) and the M2.5
+  hex bolts/nuts are standard hardware, not printed. Print clearances/shrink,
+  supports, finish, and hole reaming are unverified until a test print. The M2.5 hex-bolt/nut hardware dimensions, recess/counterbore,
   tolerances and finish are unverified assumptions; the head and nut currently
   protrude from the outer shell faces.
 - **ToF beam direction and window:** the beam is along the board normal out of the

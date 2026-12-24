@@ -371,15 +371,21 @@ def check_mechanical() -> None:
         f"hex head/nut across flats ({bolt['across_flats']}/{nut['across_flats']}) fit within the "
         f"Ø{boss['diameter']} boss face envelope")
     mat = str(C.get("material", ""))
-    chk("3D PRINT" in mat.upper() and "not printed" in mat,
-        "casing material states the shells/button cap are intended to be 3D printed "
-        "and the hex bolts/nuts are not printed")
+    mat_u = mat.upper()
+    chk("3D PRINT" in mat_u and "CASE_FRONT" in mat_u and "CASE_BACK" in mat_u
+        and "NOT printed" in mat and "Case_Button" in mat and "hex bolts" in mat
+        and "not printed" in mat,
+        "casing material states only the two shells (Case_Front/Case_Back) are intended to be "
+        "3D printed, and the button cap (Case_Button) and hex bolts/nuts are not printed")
     pn = C.get("print_notes") or []
     chk(isinstance(pn, list) and len(pn) >= 5 and all(isinstance(s, str) and s.strip() for s in pn),
         f"casing print_notes recorded ({len(pn)} non-empty notes)")
     joined = " ".join(pn)
-    chk(all(k in joined for k in ("Case_Front", "Case_Back", "Case_Button")),
-        "print_notes name only Case_Front, Case_Back and Case_Button as printed parts")
+    chk("Print only the two shells, Case_Front and Case_Back" in joined
+        and "Case_Button is NOT printed" in joined
+        and "print Case_Button" not in joined
+        and "print it with a brim" not in joined,
+        "print_notes name Case_Front and Case_Back as the printed parts and mark Case_Button as not printed")
     chk("bridge" in joined.lower() and "reaming" in joined.lower() and "clearance" in joined.lower(),
         "print_notes cover the USB slot bridge, hole reaming and unadjusted clearances")
     chk(bool(C.get("open_items")), "casing open items recorded")

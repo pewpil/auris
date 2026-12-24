@@ -241,10 +241,11 @@ segments.
 - Mounting: four Ø2.8 mm NPTH holes (H1-H4) for M2.5 hex bolts, no enclosure
   edge treatment on the board itself. The mating two-shell casing is modelled in
   SolidCraft (design assist) and recorded provisionally in `handheld-layout.json`
-  `casing`; it is intended to be 3D printed (`Case_Front`, `Case_Back`,
-  `Case_Button`; bolts/nuts are hardware, not printed — see print notes in the
-  JSON and OPEN items) and is not fabrication authority. The 160 x 55 mm
-  rectangle is still provisional.
+  `casing`; only the two shells (`Case_Front`, `Case_Back`) are intended to be
+  3D printed. The button cap (`Case_Button`) is not printed — it is a separate
+  purchased/actuator part TBD with placeholder geometry — and the bolts/nuts
+  are hardware, not printed (see print notes in the JSON and OPEN items); it is
+  not fabrication authority. The 160 x 55 mm rectangle is still provisional.
 
 ## Verification (exact commands and results)
 
@@ -325,9 +326,9 @@ footprints.
 
 | Item | Status / action |
 | --- | --- |
-| Mechanical envelope 160 x 55 mm, grip and button reach | **PROVISIONAL** — from the handheld layout record and 1:1 mockup; needs a physical fit check (and the separate SolidCraft 3D model, kept in lockstep by its owner). Four Ø2.8 NPTH mounting holes (H1-H4) are on the board; the mating two-shell casing is modelled in SolidCraft and recorded in `handheld-layout.json` `casing`. The casing (`Case_Front`, `Case_Back`, `Case_Button`) is intended to be 3D printed; the M2.5 bolts/nuts are standard hardware, not printed. |
+| Mechanical envelope 160 x 55 mm, grip and button reach | **PROVISIONAL** — from the handheld layout record and 1:1 mockup; needs a physical fit check (and the separate SolidCraft 3D model, kept in lockstep by its owner). Four Ø2.8 NPTH mounting holes (H1-H4) are on the board; the mating two-shell casing is modelled in SolidCraft and recorded in `handheld-layout.json` `casing`. The two shells (`Case_Front`, `Case_Back`) are intended to be 3D printed; the button cap (`Case_Button`) is not printed (separate purchased/actuator part TBD, placeholder geometry) and the M2.5 bolts/nuts are standard hardware, not printed. |
 | Casing fastening (4× M2.5 hex bolts + hex nuts) | **PROVISIONAL** — Ø2.8 holes clear a Ø2.5 shank; Ø4.4 bosses and 4.0 mm across-flats head/nut (4.619 across corners), 1.6 mm head and 2.0 mm nut heights, ~30 mm bolt are assumptions. No recess/counterbore; head and nut protrude from the outer faces. The bosses seat on the PCB faces and only the Ø2.8 hole/0.25 mm copper clearance is enforced — no separate copper keep-out under the Ø4.4 boss envelope. Verify hardware, tolerances and fit. |
-| Casing 3D printing | **OPEN** — the shells and button cap are intended to be 3D printed (polymer; material/process TBD); bolts/nuts are not printed. `casing.print_notes` records: print only `Case_Front`/`Case_Back`/`Case_Button`; open trays printed outer-face-down; USB slot (8 × 3.6 mm) bridge may need support; small Ø5.5 × 9.5 mm button cap needs brim; clearances/shrink unadjusted (2.0 mm walls, Ø4.4 boss with Ø2.8 hole = 0.8 mm radial wall, 0.75 mm radial button clearance); Ø2.8 holes may need reaming; no fillets/draft/lip/gasket/thread inserts. Test-print and fit check required. |
+| Casing 3D printing (shells only) | **OPEN** — only the two shells are intended to be 3D printed (polymer; material/process TBD). `Case_Button` is not printed: it is separate placeholder geometry for a purchased button cap/switch actuator (part TBD — verify Ø5.5 placeholder/Ø7 opening, 0.75 mm radial clearance and 2.0 mm protrusion when chosen). Bolts/nuts are not printed. `casing.print_notes` records: print only `Case_Front`/`Case_Back`; open trays printed outer-face-down; USB slot (8 × 3.6 mm) bridge may need support; clearances/shrink unadjusted (2.0 mm walls, Ø4.4 boss with Ø2.8 hole = 0.8 mm radial wall, 0.75 mm radial button clearance); Ø2.8 holes may need reaming; no fillets/draft/lip/gasket/thread inserts. Test-print and fit check required. |
 | ToF beam normal to the board | **ASSUMPTION** — the aperture faces out the back (`-z` board normal), per U3's back-side mounting. Confirm the module's optical centre and aperture geometry on the delivered part. |
 | Module header order (U2 8-pin, U3 6-pin, U4 5-pin) | **OPEN** — assumed from `hardware.md`; verify against delivered physical boards before assembly. Silk labels every header pin by function; if an order differs, the footprint pad positions/nets must be corrected (schematic symbols stay per-function). |
 | ESP32 DevKit V1 header order and silk `VN`/`VIN` duplicate | **OPEN** — recovered pin map has `VN` twice; both are NC here, and the used pins (`3V3, GND, D18, D21, D22, D27`) are unambiguous. Check physical silkscreen and header spacing (assumed 22.86 mm rows, 1×15, body 52×29 mm, USB at `+x`). |
@@ -369,7 +370,8 @@ footprints.
 - Casing fit: the four Ø2.8 NPTH holes take M2.5 hex bolts; check the bolt/nut
   stack (hex head on the outer back face, hex nut on the outer front face),
   boss alignment, ToF beam-hole alignment with the U3 aperture, and USB/button
-  opening alignment. Test-print the three printed parts (`Case_Front`,
-  `Case_Back`, `Case_Button`) and check print clearances/shrink, the USB-slot
-  bridge, button-cap brim, and ream the Ø2.8 holes if needed.
+  opening alignment. Test-print the two printed shells (`Case_Front`,
+  `Case_Back`) and check print clearances/shrink, the USB-slot bridge, and ream
+  the Ø2.8 holes if needed; the button cap is a purchased part (placeholder
+  Ø5.5 geometry), so verify its fit and 2.0 mm protrusion when chosen.
 - Open mechanical checks listed above belong with enclosure bring-up.

@@ -5,10 +5,11 @@ Derived 1:1 (mm) from [`../handheld-layout.json`](../handheld-layout.json) (the 
 in the parent folder is the source of truth for placement). Built with the SolidCraft
 MCP tools in a headless session. `pointer-assembly.sc` combines both the handheld board
 and the casing in one document (27 separate bodies) so the board can be seen inside the
-shells and the ToF beam seen leaving through the back-shell hole. `Case_Front`,
-`Case_Back` and `Case_Button` are intended to be 3D printed; the `Bolt_H1`–`H4` /
-`Nut_H1`–`H4` bodies are standard M2.5 hardware reference bodies, not printed (see
-3D printing notes).
+shells and the ToF beam seen leaving through the back-shell hole. Only `Case_Front`
+and `Case_Back` are intended to be 3D printed; `Case_Button` is a separate non-printed
+thumb cap/plunger placeholder (purchased switch/actuator or cap, part TBD), and the
+`Bolt_H1`–`H4` / `Nut_H1`–`H4` bodies are standard M2.5 hardware reference bodies, not
+printed (see 3D printing notes).
 
 ## Files
 
@@ -127,15 +128,17 @@ two-shell clamshell bolted through the board:
 - **USB opening** in the `Case_Front` +X side wall: X 81 … 83, Y [−11.5, −3.5],
   Z [8.4, 12.0] (USB block Y −11 … −4, Z 8.9 … 11.5 → 0.5 mm all round).
 - **Button access:** Ø7 hole in the front top wall at (3, −7.5) (layout 83, 35).
-  `Case_Button` is a separate Ø5.5 thumb plunger from the SW1 cap top (Z 8.1) to
-  Z 17.6 — **2.0 mm proud** of the front outer face (Z 15.6) and level with the hex
-  nut tops — with 0.75 mm radial clearance in the hole. It is a simple representation
-  of a thumb pad, not a mechanism; a spring/return is not modelled.
+  `Case_Button` is a separate Ø5.5 thumb plunger placeholder from the SW1 cap top
+  (Z 8.1) to Z 17.6 — **2.0 mm proud** of the front outer face (Z 15.6) and level with
+  the hex nut tops — with 0.75 mm radial clearance in the hole. It is a non-printed
+  placeholder for the chosen purchased switch/actuator or cap (part TBD), not a
+  mechanism; a spring/return is not modelled.
 - **Appearances (blockout):** `Case_Front` `#2f353d` dark, `Case_Back` `#9aa3ad` light
   grey (contrasting so the split reads), `Case_Button` `#f59e0b` amber,
-  bolts/nuts `#c8ccd0` metallic. Shells and button cap are intended to be 3D printed
-  (polymer/process TBD); bolts/nuts are standard M2.5 hardware reference bodies, not
-  printed. Colours are visual only.
+  bolts/nuts `#c8ccd0` metallic. Only `Case_Front` and `Case_Back` are intended to be
+  3D printed (polymer/process TBD). `Case_Button` is a separate non-printed thumb
+  cap/plunger placeholder (purchased switch/actuator or cap, part TBD); bolts/nuts are
+  standard M2.5 hardware reference bodies, not printed. Colours are visual only.
 
 | Body | Qty | Extent (SolidCraft mm) | Volume each (mm³) |
 | --- | --- | --- | --- |
@@ -162,8 +165,9 @@ the 8 bolt/nut sketches hidden. Every body is a standalone top-level body: hide 
 `Case_Back` and the fasteners to see it in `Case_Front`. The bolts pass through the PCB
 holes H1–H4 and the shell bosses; the ToF beam leaves U3's aperture, passes through the
 Ø5 back-shell hole and extends down to Z −39. The combined document is a viewing and
-fit-check aid only — print `Case_Front`, `Case_Back` and `Case_Button` separately (see
-3D printing notes). Total volume and bbox:
+fit-check aid only — print the two shells `Case_Front` and `Case_Back` separately; the
+`Case_Button` cap/plunger placeholder and fasteners are not printed (see 3D printing
+notes). Total volume and bbox:
 
 - **27 bodies, 104153.212 mm³** = handheld 41110.210 + casing 63043.002 mm³ (exact sum).
 - **Assembly bbox** X [−83, 83], Y [−30.5, 30.5], Z [−39, 17.6] (the beam sets Z min;
@@ -177,12 +181,14 @@ board, U3 and beam in `Case_Front` from below).
 
 ## 3D printing notes
 
-- **Printed parts:** only `Case_Front`, `Case_Back` and the separate `Case_Button` cap
-  are to be 3D printed. `Bolt_H1`–`Bolt_H4` and `Nut_H1`–`Nut_H4` in `pointer-casing.sc`
-  and `pointer-assembly.sc` are standard M2.5 hardware reference bodies, not printed.
-- **Material/process:** not selected (PLA, PETG or resin are options only). Material
-  properties, print shrinkage and dimensional tolerances are unverified; no shrink
-  compensation or tolerance test prints have been done.
+- **Printed parts:** only `Case_Front` and `Case_Back` are to be 3D printed.
+  `Case_Button` is a separate non-printed thumb cap/plunger placeholder (purchased
+  switch/actuator or cap, part TBD). `Bolt_H1`–`Bolt_H4` and `Nut_H1`–`Nut_H4` in
+  `pointer-casing.sc` and `pointer-assembly.sc` are standard M2.5 hardware reference
+  bodies, not printed.
+- **Material/process:** for the printed shells, not selected (PLA, PETG or resin are
+  options only). Material properties, print shrinkage and dimensional tolerances are
+  unverified; no shrink compensation or tolerance test prints have been done.
 - **Orientation/printability:** both shells are open trays. Print `Case_Front` with its
   outer top face on the bed (walls and the Ø4.4 bosses rise vertically; the Ø7 button
   hole and the front-shell Ø2.8 bolt holes are vertical). Print `Case_Back` with its
@@ -190,15 +196,17 @@ board, U3 and beam in `Case_Front` from below).
   back-shell Ø2.8 bolt holes are vertical). No supports should be needed for the
   vertical walls/bosses. With `Case_Front` outer-top-face down, the 8 × 3.6 mm USB slot
   spans 3.6 to 7.2 mm above the bed, so its 8 mm-wide unsupported upper lintel/bridge
-  forms at 7.2 mm above the bed and may need bridging/support or cleanup. The separate
-  Ø5.5 × 9.5 mm button cap is a small cylinder needing brim/adhesion; no retention
-  feature or spring is modelled. There are no fillets, draft, lip/register, gasket
-  relief or thread inserts.
+  forms at 7.2 mm above the bed and may need bridging/support or cleanup. `Case_Button`
+  is not printed: it is a separate purchased switch/actuator or cap placeholder (part
+  TBD); its Ø5.5 × 9.5 mm geometry is a placeholder for the chosen switch/actuator —
+  check fit in the Ø7 hole and the 2.0 mm protrusion (no retention feature or spring
+  is modelled). There are no fillets, draft, lip/register, gasket relief or thread
+  inserts.
 - **Clearances/post-processing:** walls are 2.0 mm; the Ø4.4 bosses leave a **0.8 mm
   radial wall** around the Ø2.8 shell bolt holes, so printed bolt holes may come out
   undersized depending on printer/tolerance and may need drilling or reaming for M2.5
-  bolts. The button cap's 0.75 mm radial clearance in the Ø7 hole and the 1.0 mm
-  board-edge cavity clearance are generous. After printing, check the Ø5 ToF hole
+  bolts. The `Case_Button` placeholder's 0.75 mm radial clearance in the Ø7 hole and
+  the 1.0 mm board-edge cavity clearance are generous. After printing, check the Ø5 ToF hole
   remains clear of the beam cone (design radial gap 0.8349 mm at the outer face and
   1.2783 mm at the inner face). Physical fit and hardware remain unverified/provisional.
 
@@ -455,10 +463,13 @@ inside the `solidcraft` output folder; all are portable/relative.
 
 1. **Heights are blockout values**, not datasheet dimensions (headers, module stack,
    button cap). Revisit when the real parts are chosen.
-2. **Button reachability:** the Ø5.5 plunger now reaches Z 17.6 — 2.0 mm proud of the
-   front shell face (Z 15.6) and level with the hex nut tops — above the U1 module
-   top (Z 11.7), so the thumb can press it; its bottom rests on the assumed SW1 cap
-   top (Z 8.1) and no spring or return is modelled.
+2. **Button reachability:** the Ø5.5 plunger (`Case_Button`) is a separate non-printed
+   thumb cap/plunger placeholder (purchased switch/actuator or cap, part TBD), not a
+   printed part. Its Ø5.5 × 9.5 mm geometry reaches Z 17.6 — 2.0 mm proud of the front
+   shell face (Z 15.6) and level with the hex nut tops — above the U1 module top
+   (Z 11.7), so the thumb can press it. Its bottom rests on the assumed SW1 cap top
+   (Z 8.1); no spring or return is modelled, and the chosen actuator/cap must be
+   checked for fit in the Ø7 hole and the 2.0 mm protrusion.
 3. **ToF geometry:** the aperture is modeled on U3's outer (−Z) face and the beam cone
    starts there along −Z. The current layout JSON gives `direction: [0, 0, -1]`
    (out of the back face). The beam's 30 mm length dominates the model's Z extent
@@ -468,9 +479,11 @@ inside the `solidcraft` output folder; all are portable/relative.
    the board back face Z = 0.
 4. **USB connector** shape/type is illustrative; the USB version and connector are not
    pinned in the project, nor is the mating of the casing opening to a real plug.
-5. **Casing is a provisional concept, not fabrication authority.** The shells and
-   button cap are intended to be 3D printed (polymer/process TBD); the hex bolts/nuts
-   are standard M2.5 hardware reference bodies, not printed. The shells, bosses, bolts,
+5. **Casing is a provisional concept, not fabrication authority.** The two shells
+   (`Case_Front`, `Case_Back`) are intended to be 3D printed (polymer/process TBD);
+   `Case_Button` is a separate non-printed thumb cap/plunger placeholder (purchased
+   switch/actuator or cap, part/material TBD, not printed), and the hex bolts/nuts are
+   standard M2.5 hardware reference bodies, not printed. The shells, bosses, bolts,
    nuts and plunger are blockout geometry: no tolerances, print compensation, fillets,
    draft, radii or surface finish; no print material or process is selected and printed
    properties/tolerances are unverified; hex bolts/nuts/threaded inserts are unspecified

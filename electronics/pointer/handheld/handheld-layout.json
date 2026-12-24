@@ -648,9 +648,9 @@
       },
       "length_note": "Shank needed = 27.6 mm (outer back face to outer front face) + 2.0 mm nut = 29.6 mm; 30 mm bolt leaves ~0.4 mm past the nut."
     },
-    "material": "The casing shells and button cap are INTENDED TO BE 3D PRINTED (polymer; specific material/process TBD, e.g. PLA/PETG). The 4x M2.5 hex bolts and 4x M2.5 hex nuts are standard hardware and are not printed. Print tolerances, finish and material remain open.",
+    "material": "The two casing shells (Case_Front and Case_Back) are INTENDED TO BE 3D PRINTED (polymer; specific material/process TBD, e.g. PLA/PETG). The button cap/plunger (Case_Button) is NOT printed: it is a separate purchased/actuator part TBD (the SolidCraft geometry is a placeholder). The 4x M2.5 hex bolts and 4x M2.5 hex nuts are standard hardware and are not printed. Print tolerances, finish and material remain open.",
     "open_items": [
-      "Casing is intended to be 3D printed; material/process, print orientation, supports, clearances/shrink and post-processing (hole reaming) are unverified until a test print and physical fit check.",
+      "Only the two shells are intended to be 3D printed; material/process, print orientation, supports, clearances/shrink and post-processing (hole reaming) are unverified until a test print and physical fit check. The button cap/plunger is not printed: a purchased part is TBD and its placeholder geometry (dia 5.5, 2.0 mm protrusion) must be verified.",
       "Physical fit, clearances and tolerances of both shells and the bosses are unverified.",
       "Hex-bolt/nut recess, counterbore, or captive features are not designed; the head and nut currently protrude from the outer faces.",
       "The 4.0 mm across-flats head/nut and 1.6/2.0 mm heights are provisional hardware assumptions.",
@@ -659,10 +659,10 @@
       "The \u00d84.4 bosses seat on the PCB faces; only the \u00d82.8 hole and its 0.25 mm copper clearance are enforced. No separate mechanical copper keep-out is defined under the boss envelope: copper and pours may resume at >=0.25 mm from the hole edge."
     ],
     "print_notes": [
-      "Print only Case_Front, Case_Back and Case_Button (the shells and the separate button cap). The hex bolts and hex nuts shown in the SolidCraft model are hardware reference, not printed parts.",
+      "Print only the two shells, Case_Front and Case_Back. Case_Button is NOT printed: it is separate placeholder geometry for a purchased button cap/switch actuator (part TBD) \u2014 when a part is chosen, verify its diameter fits the dia 7.0 opening (placeholder dia 5.5, 0.75 mm radial clearance), its interface with the SW1 cap, and the 2.0 mm protrusion beyond the outer front face (top z 17.6). The hex bolts and hex nuts shown in the SolidCraft model are hardware reference, not printed parts.",
       "Both shells are open trays; print them with the outer face on the bed, so no supports are needed for the vertical walls and bosses.",
       "The front shell USB slot (8 x 3.6 mm through the side wall: y 31..39, z 8.4..12.0) creates a short bridge/lintel over the opening that may need bridging settings or a small support.",
-      "The separate button cap is a small cylinder (dia 5.5 x 9.5 mm: z 8.1..17.6); print it with a brim or plate adhesion for bed contact.",
+      "The separate button cap/actuator is a purchased/separate part TBD, not a print; the modelled dia 5.5 x 9.5 mm (z 8.1..17.6) cylinder and its 2.0 mm protrusion are placeholder geometry to be replaced/verified once the part is selected.",
       "Print clearances/shrink are NOT adjusted in the model: 2.0 mm walls, dia 4.4 bosses with dia 2.8 bolt holes (0.8 mm radial boss wall), 0.75 mm radial button clearance in the dia 7.0 opening. Test-fit coupons or adjust per printer.",
       "The dia 2.8 printed shell holes may need reaming/drilling to clear the M2.5 hex bolts.",
       "No fillets, draft, lip, gasket, or thread inserts are modelled; physical print fit, tolerances and finish are open items."
