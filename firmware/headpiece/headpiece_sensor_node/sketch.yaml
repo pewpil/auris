@@ -1,0 +1,12 @@
+# arduino-cli sketch project for the Auris headpiece sensor-node firmware.
+# One profile, one binary. The board is the same 30-pin ESP32 DevKit V1 as the
+# pointer. Only the ESP32 core's bundled Wire library is used; no external
+# libraries. The OV9281 camera is a separate USB device to the host and has no
+# connection to the ESP32.
+default_fqbn: esp32:esp32:esp32doit-devkit-v1
+
+profiles:
+  headpiece-sensor-node:
+    fqbn: esp32:esp32:esp32doit-devkit-v1
+    platforms:
+      - platform: esp32:esp32 (3.3.12)

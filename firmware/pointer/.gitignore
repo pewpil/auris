@@ -1,0 +1,4 @@
+# arduino-cli build artifacts for the pointer sensor node.
+build/
+dist/
+*.lck

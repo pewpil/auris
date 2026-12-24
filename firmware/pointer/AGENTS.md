@@ -1,8 +1,12 @@
 # Pointer firmware
 
-Source code for the pointer ESP32 binary lives here.
+Source code for the pointer ESP32 binary lives under [`pointer_sensor_node/`](pointer_sensor_node/), with the protocol and bring-up notes in [`README.md`](README.md). The implementation is provisional, host-tested and compiled for the target board, but **not yet flashed or verified on physical hardware**.
 
-- Time the time-of-flight ranging, read the pointer inertial measurement unit, handle the button, and send timestamped measurements to the host over USB.
-- The button gates the measurement: keep the measurement live only while it is held.
-- Keep ranging on a fixed clock. The pointer ESP32 fuses the pointer's own orientation onboard and sends a conclusion; heavier fusion and rendering stay on the Pi.
-- The pointer board is a USB device of the host and is flashed from the Pi over that USB link.
+- The pointer ESP32 is a 30-pin ESP32 DevKit V1 (`esp32:esp32:esp32doit-devkit-v1`, Arduino core 3.3.12). Its USB connector goes to the onboard USB-UART bridge (460800 8N1), not native USB; the same direct USB link to the Pi carries telemetry, console and flashing. No Wi-Fi, ESP-Now or network code.
+- Shared I²C is SDA GPIO21 / SCL GPIO22 at 400 kHz on 3V3: MPU6050 on GY-521 at `0x68` (`AD0` grounded, 200 Hz, ±4 g, ±500 dps, DLPF ~94 Hz), HMC5883L on GY-271 at `0x1E` (verify identity `'H43'`; probe `0x0D` only for a QMC5883L diagnostic hint, never read it as an HMC5883L), and VL53L1X on CJMCU-531 at `0x29` (model `0xEACC` at `0x010F`, long mode, 50 ms budget/period, Pololu `VL53L1X` 1.3.1).
+- ToF `XSHUT` is GPIO27, actively driven: 10 ms LOW, release HIGH, wait ≥100 ms before I²C traffic; never floated. Button is GPIO18 `INPUT_PULLUP` (pressed LOW); onboard LED GPIO2 is for fault/provisioning blink only.
+- Keep the 5 ms sensor grid and 10 ms telemetry grid on wrap-safe deadlines with fixed buffers and no dynamic allocation in the loop. A 15 ms debounced press starts continuous ToF ranging and resets the live range to sentinel `-1,255,-1`; while held, emit `P1,` telemetry at nominally 100 Hz, then stop ranging and emit one final `btn=0` packet on release. Print the `#P1,` header at boot and every 5 s; boot/log/status lines begin `#`.
+- Fuse the pointer's own gyro+accel orientation onboard with the Mahony filter at 200 Hz and send the conclusion; yaw is gyro-integrated and unanchored. The magnetometer is streamed raw and scaled in gauss (register X/Z/Y remapped to physical x/y/z), **not** fused onboard; host magnetometer calibration, yaw anchoring and heavier fusion stay on the Pi and are not implemented here.
+- Console commands `@CAL`, `@STATUS`, `@DEFAULTS` and `@REBOOT` use the NVS namespace `auris`; `@CAL` samples 400 bursts at 5 ms with spread limits 8 dps gyro and 0.35 g accel. Never claim hardware timing, calibration, memory or accuracy without a physical run.
+- Build with `arduino-cli compile --profile pointer-sensor-node` (or the explicit FQBN) and flash from the Pi via `arduino-cli upload --profile pointer-sensor-node --port /dev/ttyUSB0`; keep `dist/` and `build/` gitignored and never commit binaries. Run the host tests in `test/test_pointer.cpp` and report them separately from hardware.
+- Update this directory's README and, through the orchestrator, `firmware/AGENTS.md` and the pointer architecture, hardware and sensing records in lockstep when pins, protocol, rates or build flow change.
