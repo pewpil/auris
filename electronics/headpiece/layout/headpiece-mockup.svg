@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>Auris headpiece - provisional carrier layout mockup (1:1)</title>
+  <desc>1:1 printable mockup, 96 x 48 mm carrier; front camera side and back head side; provisional casing outline and strap keepers. Units are millimetres.</desc>
+  <rect x="6" y="6" width="198" height="285" fill="none" stroke="#cccccc" stroke-width="0.3"/>
+  <text x="14" y="15" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3.9" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">AURIS HEADPIECE - PROVISIONAL CARRIER LAYOUT (96 x 48 mm)</text>
+  <text x="14" y="21.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3.2" text-anchor="start" font-weight="bold" font-style="normal" fill="#cc2222">PROVISIONAL - not fabrication. 96 x 48 mm headpiece carrier, 2-layer 1.6 mm FR4.</text>
+  <text x="14" y="27.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">PRINT AT 100% / ACTUAL SIZE - A4 portrait - do not use 'fit to page' or any scaling.</text>
+  <text x="14" y="31.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">After printing, measure the 50 mm scale bar at the top right; it must read exactly 50 mm.</text>
+  <text x="145" y="14.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.6" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">50 mm SCALE BAR</text>
+  <line x1="145" y1="19" x2="195" y2="19" stroke="#111111" stroke-width="0.5" id="scale-bar-50mm"/>
+  <line x1="145" y1="17" x2="145" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="145" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">0</text>
+  <line x1="155" y1="17.8" x2="155" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="155" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">10</text>
+  <line x1="165" y1="17.8" x2="165" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="165" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">20</text>
+  <line x1="175" y1="17.8" x2="175" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="175" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">30</text>
+  <line x1="185" y1="17.8" x2="185" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="185" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">40</text>
+  <line x1="195" y1="17" x2="195" y2="21" stroke="#111111" stroke-width="0.4"/>
+  <text x="195" y="24.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">50</text>
+  <rect x="145" y="18.1" width="10" height="1.8" fill="#111111" stroke="none" stroke-width="0.3"/>
+  <rect x="165" y="18.1" width="10" height="1.8" fill="#111111" stroke="none" stroke-width="0.3"/>
+  <rect x="185" y="18.1" width="10" height="1.8" fill="#111111" stroke="none" stroke-width="0.3"/>
+  <text x="14" y="36.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3.2" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">FRONT VIEW  (camera / outward side, +z out of page)</text>
+  <rect x="27" y="42" width="102" height="54" fill="none" stroke="#8a8a8a" stroke-width="0.35" stroke-dasharray="2 1.2" id="front-casing-outer-outline"/>
+  <circle cx="50" cy="69" r="13" fill="none" stroke="#7c3aed" stroke-width="0.4" stroke-dasharray="1.5 0.9" id="front-casing-camera-aperture"/>
+  <rect x="27" y="64" width="2" height="10" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.4" fill-opacity="0.25" id="front-casing-camera-usb-opening"/>
+  <rect x="30" y="45" width="96" height="48" fill="#fbfbf6" stroke="#111111" stroke-width="0.45" id="front-board-outline"/>
+  <rect x="37.5" y="56.5" width="25" height="25" fill="#d97706" stroke="#d97706" stroke-width="0.35" stroke-dasharray="1.6 0.9" fill-opacity="0.12" id="front-camera-zone"/>
+  <rect x="67" y="55" width="9.5" height="28" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0.35" stroke-dasharray="1.6 0.9" fill-opacity="0.12" id="front-antenna-keepout"/>
+  <rect x="37.5" y="56.5" width="25" height="25" fill="none" stroke="#d97706" stroke-width="0.55" id="front-camera-outline"/>
+  <circle cx="50" cy="69" r="5" fill="none" stroke="#d97706" stroke-width="0.35" stroke-dasharray="1.2 0.8" id="front-camera-lens"/>
+  <circle cx="50" cy="69" r="1" fill="#d97706" stroke="#d97706" stroke-width="0.1"/>
+  <line x1="47.5" y1="69" x2="52.5" y2="69" stroke="#d97706" stroke-width="0.15"/>
+  <line x1="50" y1="66.5" x2="50" y2="71.5" stroke="#d97706" stroke-width="0.15"/>
+  <rect x="37.5" y="64.5" width="3.5" height="9" fill="#d97706" stroke="#d97706" stroke-width="0.3" fill-opacity="0.3" id="front-camera-usb-connector"/>
+  <text x="50" y="84.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.4" text-anchor="middle" font-weight="normal" font-style="normal" fill="#d97706">CAM1 OV9281 (FRONT, MECH ONLY)</text>
+  <text x="50" y="86.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.25" text-anchor="middle" font-weight="normal" font-style="normal" fill="#d97706">assumed 25x25, lens (20,24)</text>
+  <text x="50" y="54.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#d97706">CAMERA MOUNT ZONE (front)</text>
+  <rect x="21" y="39" width="2" height="26" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-left-bar"/>
+  <rect x="21" y="39" width="6" height="2" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-left-top_strut"/>
+  <rect x="21" y="63" width="6" height="2" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-left-bottom_strut"/>
+  <rect x="23" y="41" width="4" height="22" fill="#0b6e4f" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="0.8 0.6" fill-opacity="0.18" id="front-casing-strap-left-opening"/>
+  <text x="25" y="52" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0b6e4f" transform="rotate(-90 25 52)">STRAP</text>
+  <rect x="133" y="39" width="2" height="26" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-right-bar"/>
+  <rect x="129" y="39" width="6" height="2" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-right-top_strut"/>
+  <rect x="129" y="63" width="6" height="2" fill="#8a8a8a" stroke="#111111" stroke-width="0.3" fill-opacity="0.3" id="front-casing-strap-right-bottom_strut"/>
+  <rect x="129" y="41" width="4" height="22" fill="#0b6e4f" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="0.8 0.6" fill-opacity="0.18" id="front-casing-strap-right-opening"/>
+  <text x="131" y="52" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0b6e4f" transform="rotate(-90 131 52)">STRAP</text>
+  <text x="71.75" y="84" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">ANTENNA</text>
+  <text x="71.75" y="86" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">KEEP-OUT</text>
+  <rect x="69.725" y="54.225" width="52.55" height="29.55" fill="none" stroke="#1f5fbf" stroke-width="0.25" stroke-dasharray="1 1"/>
+  <text x="96" y="69.7" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">U1 ESP32 (BACK)</text>
+  <text x="96" y="71.925" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">USB at +x edge</text>
+  <rect x="77.225" y="50.225" width="21.55" height="16.55" fill="none" stroke="#0b6e4f" stroke-width="0.45"/>
+  <text x="88" y="59.27" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">U2 GY-521 IMU</text>
+  <rect x="77.225" y="71.725" width="21.55" height="15.55" fill="none" stroke="#0b6e4f" stroke-width="0.45"/>
+  <text x="88" y="80.27" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">U3 GY-271 MAG</text>
+  <rect x="78.035" y="67.675" width="4.65" height="3.15" fill="none" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="1.4 0.7"/>
+  <text x="80.36" y="69.845" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">C1 100nF</text>
+  <rect x="81.845" y="88.925" width="4.65" height="3.15" fill="none" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="1.4 0.7"/>
+  <text x="84.17" y="91.095" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">C2 100nF</text>
+  <rect x="69.225" y="48.225" width="5.55" height="5.55" fill="none" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="1.4 0.7"/>
+  <text x="72" y="51.595" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">C3 100uF</text>
+  <rect x="100.925" y="46.975" width="9.77" height="3.05" fill="none" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="1.4 0.7"/>
+  <text x="105.81" y="49.095" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">R1 4.7k DNP</text>
+  <rect x="100.925" y="50.975" width="9.77" height="3.05" fill="none" stroke="#0b6e4f" stroke-width="0.3" stroke-dasharray="1.4 0.7"/>
+  <text x="105.81" y="53.095" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">R2 4.7k DNP</text>
+  <circle cx="35" cy="50" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="35" cy="50" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H1"/>
+  <text x="37.6" y="50.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H1</text>
+  <circle cx="121" cy="50" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="121" cy="50" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H2"/>
+  <text x="118.4" y="50.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="end" font-weight="normal" font-style="normal" fill="#111111">H2</text>
+  <circle cx="35" cy="88" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="35" cy="88" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H3"/>
+  <text x="37.6" y="88.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H3</text>
+  <circle cx="121" cy="88" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="121" cy="88" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H4"/>
+  <text x="118.4" y="88.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="end" font-weight="normal" font-style="normal" fill="#111111">H4</text>
+  <circle cx="40" cy="59" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="40" cy="59" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H5"/>
+  <text x="42.6" y="59.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H5</text>
+  <circle cx="60" cy="59" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="60" cy="59" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H6"/>
+  <text x="62.6" y="59.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H6</text>
+  <circle cx="40" cy="79" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="40" cy="79" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H7"/>
+  <text x="42.6" y="79.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H7</text>
+  <circle cx="60" cy="79" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="60" cy="79" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="front-hole-H8"/>
+  <text x="62.6" y="79.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H8</text>
+  <text x="31" y="47.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.8" text-anchor="start" font-weight="normal" font-style="normal" fill="#0b6e4f">FRONT = camera / outward side (+z)</text>
+  <line x1="30" y1="101" x2="126" y2="101" stroke="#111111" stroke-width="0.25"/>
+  <line x1="30" y1="99.8" x2="30" y2="102.2" stroke="#111111" stroke-width="0.25"/>
+  <line x1="126" y1="99.8" x2="126" y2="102.2" stroke="#111111" stroke-width="0.25"/>
+  <text x="78" y="99.31" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">96 mm</text>
+  <line x1="15" y1="45" x2="15" y2="93" stroke="#111111" stroke-width="0.25"/>
+  <line x1="13.8" y1="45" x2="16.2" y2="45" stroke="#111111" stroke-width="0.25"/>
+  <line x1="13.8" y1="93" x2="16.2" y2="93" stroke="#111111" stroke-width="0.25"/>
+  <text x="13" y="69" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111" transform="rotate(-90 13 69)">48 mm</text>
+  <text x="140" y="48" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#d97706">CAM1 OV9281 USB camera:</text>
+  <text x="140" y="52.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">front side, 25x25 mm (assumed),</text>
+  <text x="140" y="56" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">4x M2 NPTH H5-H8 (20x20).</text>
+  <text x="140" y="61.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="bold" font-style="normal" fill="#d97706">Mechanical only: NO pads/nets</text>
+  <text x="140" y="65" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">to ESP32/carrier. Own USB-C</text>
+  <text x="140" y="68.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">cable direct to the Pi host.</text>
+  <text x="140" y="75" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="bold" font-style="normal" fill="#cc2222">CASING (PROVISIONAL): Case_Front + Case_Back</text>
+  <text x="140" y="78" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">Outer 102 x 54 mm, layout x -3..99, y -3..51</text>
+  <text x="140" y="81" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">2 mm wall, 1 mm board clearance, split Z=0.8</text>
+  <text x="140" y="84" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">Dashed = outer outline; strap keepers on Case_Front:</text>
+  <text x="140" y="87" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">L/R 22 x 4 mm openings (Z2..6), x[-7,-3]/[99,103]</text>
+  <text x="140" y="90" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">y[-4,18], for ~20 mm wide x &lt;=4 mm elastic strap</text>
+  <text x="140" y="93" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">Camera aperture Ø26 at (20,24), front wall Z14.1..16.1</text>
+  <text x="140" y="96" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">Cam USB-C opening -X x[-3,-1] y[19,29] Z[6.5,11]</text>
+  <text x="140" y="99" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">ESP32 USB opening +X x[97,99] y[19,29] Z[-10.8,-6.5]</text>
+  <text x="140" y="102" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.75" text-anchor="start" font-weight="normal" font-style="normal" fill="#444444">4x M2.5 hex bolts/nuts at H1-H4 (not printed)</text>
+  <text x="14" y="106" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">Front: CAM1 (left) mechanically mounted only; U2 head IMU and U3 magnetometer in the centre-right column;</text>
+  <text x="14" y="109.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">C1/C2 decouple U2/U3, C3 bulk near U1 3V3, R1/R2 I2C pull-ups (DNP). Dashed grey = provisional casing outer outline and integral strap keepers.</text>
+  <text x="14" y="114.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3.2" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">BACK VIEW  (head side; board frame, +x right as in front view)</text>
+  <rect x="27" y="120" width="102" height="54" fill="none" stroke="#8a8a8a" stroke-width="0.35" stroke-dasharray="2 1.2" id="back-casing-outer-outline"/>
+  <rect x="127" y="142" width="2" height="10" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.4" fill-opacity="0.25" id="back-casing-esp32-usb-opening"/>
+  <rect x="30" y="123" width="96" height="48" fill="#fbfbf6" stroke="#111111" stroke-width="0.45" id="back-board-outline"/>
+  <rect x="37.5" y="134.5" width="25" height="25" fill="#d97706" stroke="#d97706" stroke-width="0.35" stroke-dasharray="1.6 0.9" fill-opacity="0.12" id="back-camera-zone"/>
+  <rect x="67" y="133" width="9.5" height="28" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0.35" stroke-dasharray="1.6 0.9" fill-opacity="0.12" id="back-antenna-keepout"/>
+  <text x="50" y="132.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#d97706">CAMERA MOUNT ZONE (behind here)</text>
+  <text x="71.75" y="162" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">ANTENNA</text>
+  <text x="71.75" y="164" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">KEEP-OUT</text>
+  <rect x="69.725" y="132.225" width="52.55" height="29.55" fill="none" stroke="#1f5fbf" stroke-width="0.45"/>
+  <text x="96" y="147.77" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">U1 ESP32 DevKit (BACK)</text>
+  <rect x="122" y="143.5" width="3.5" height="7" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0.3" fill-opacity="0.25"/>
+  <text x="122" y="142.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">USB</text>
+  <circle cx="35" cy="128" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="35" cy="128" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H1"/>
+  <text x="37.6" y="128.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H1</text>
+  <circle cx="121" cy="128" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="121" cy="128" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H2"/>
+  <text x="118.4" y="128.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="end" font-weight="normal" font-style="normal" fill="#111111">H2</text>
+  <circle cx="35" cy="166" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="35" cy="166" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H3"/>
+  <text x="37.6" y="166.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H3</text>
+  <circle cx="121" cy="166" r="1.75" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="121" cy="166" r="1.4" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H4"/>
+  <text x="118.4" y="166.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="end" font-weight="normal" font-style="normal" fill="#111111">H4</text>
+  <circle cx="40" cy="137" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="40" cy="137" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H5"/>
+  <text x="42.6" y="137.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H5</text>
+  <circle cx="60" cy="137" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="60" cy="137" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H6"/>
+  <text x="62.6" y="137.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H6</text>
+  <circle cx="40" cy="157" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="40" cy="157" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H7"/>
+  <text x="42.6" y="157.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H7</text>
+  <circle cx="60" cy="157" r="1.45" fill="none" stroke="#111111" stroke-width="0.3"/>
+  <circle cx="60" cy="157" r="1.1" fill="#fbfbf6" stroke="#111111" stroke-width="0.4" id="back-hole-H8"/>
+  <text x="62.6" y="157.665" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.9" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H8</text>
+  <text x="31" y="125.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.8" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">BACK = head side (board frame; +x right)</text>
+  <line x1="30" y1="179" x2="126" y2="179" stroke="#111111" stroke-width="0.25"/>
+  <line x1="30" y1="177.8" x2="30" y2="180.2" stroke="#111111" stroke-width="0.25"/>
+  <line x1="126" y1="177.8" x2="126" y2="180.2" stroke="#111111" stroke-width="0.25"/>
+  <text x="78" y="177.31" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111">96 mm</text>
+  <line x1="15" y1="123" x2="15" y2="171" stroke="#111111" stroke-width="0.25"/>
+  <line x1="13.8" y1="123" x2="16.2" y2="123" stroke="#111111" stroke-width="0.25"/>
+  <line x1="13.8" y1="171" x2="16.2" y2="171" stroke="#111111" stroke-width="0.25"/>
+  <text x="13" y="147" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.6" text-anchor="middle" font-weight="normal" font-style="normal" fill="#111111" transform="rotate(-90 13 147)">48 mm</text>
+  <text x="140" y="126" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#1f5fbf">U1 ESP32 DevKit V1 (30-pin):</text>
+  <text x="140" y="130.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">back side (head side), rot 0,</text>
+  <text x="140" y="134" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">origin (66,24); USB feature 92..94</text>
+  <text x="140" y="137.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">at +x edge (board edge x=96).</text>
+  <text x="140" y="143" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">Antenna keep-out x 37..46.5,</text>
+  <text x="140" y="146.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.2" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">y 10..38: no copper either layer.</text>
+  <text x="14" y="184" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">Back: U1 ESP32 on the head side; its USB connector exits the +x edge through the Case_Back wall opening. Antenna keep-out spans both layers.</text>
+  <text x="14" y="187.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">H1-H4 (Ø2.8 NPTH) take 4x M2.5 casing bolts through Case_Front/Case_Back bosses; integral side strap keepers are on Case_Front. H5-H8 mount the camera.</text>
+  <text x="14" y="197" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="3" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">SIDE PROFILE  (front/camera side up, back/head side down)</text>
+  <rect x="26" y="212" width="48" height="0.8" fill="#deded6" stroke="#111111" stroke-width="0.35" id="side-board-outline"/>
+  <text x="26" y="201.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="start" font-weight="normal" font-style="normal" fill="#0b6e4f">FRONT (camera / outward, +z)</text>
+  <text x="26" y="222.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="start" font-weight="normal" font-style="normal" fill="#1f5fbf">BACK (head side)</text>
+  <line x1="32.875" y1="212" x2="32.875" y2="210" stroke="#d97706" stroke-width="0.6"/>
+  <line x1="39.125" y1="212" x2="39.125" y2="210" stroke="#d97706" stroke-width="0.6"/>
+  <rect x="29.75" y="209.2" width="12.5" height="0.8" fill="#d97706" stroke="#d97706" stroke-width="0.35" fill-opacity="0.25" id="side-camera-board"/>
+  <rect x="33.5" y="206.7" width="5" height="2.5" fill="#d97706" stroke="#d97706" stroke-width="0.3" fill-opacity="0.18" id="side-camera-lens"/>
+  <line x1="36" y1="205.2" x2="36" y2="202.7" stroke="#d97706" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+  <polygon points="36,202.7 35.1,204.1 36.9,204.1" fill="#d97706" stroke="#d97706" stroke-width="0.15"/>
+  <text x="70" y="207.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">CAM1: 4.0 mm standoffs, 1.6 mm board,</text>
+  <text x="70" y="209.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#d97706">~5 mm lens; looks +z (all assumed)</text>
+  <rect x="46" y="212.8" width="26" height="5.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0.35" fill-opacity="0.15" id="side-u1-blockout"/>
+  <text x="59" y="215.795" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.7" text-anchor="middle" font-weight="normal" font-style="normal" fill="#1f5fbf">U1 Fab body 52x29 on back (~11 mm, assumed)</text>
+  <line x1="31" y1="210.8" x2="31" y2="214" stroke="#111111" stroke-width="0.35"/>
+  <line x1="41" y1="210.8" x2="41" y2="214" stroke="#111111" stroke-width="0.35"/>
+  <text x="112" y="200" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">SIDE PROFILE (schematic, 1:2)</text>
+  <text x="112" y="203.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">board 1.6 mm thick (0.8 mm at 1:2)</text>
+  <text x="112" y="206.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">CAM1 on front: 4.0 mm standoffs,</text>
+  <text x="112" y="209.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">module board 1.6 mm, lens ~5 mm;</text>
+  <text x="112" y="213.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">blockout z 5.6..12.2 (assumed)</text>
+  <text x="112" y="216.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">U1 on back, protrudes ~11 mm;</text>
+  <text x="112" y="219.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">blockout z -11.0..0 (assumed)</text>
+  <text x="112" y="223.1" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">camera is mechanically mounted only;</text>
+  <text x="112" y="226.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="1.85" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">its own USB-C cable goes to the host</text>
+  <text x="14" y="232" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">COMPONENT COORDINATES (mm, board frame: origin upper-left, +x right, +y down)</text>
+  <text x="14" y="236.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">REF</text>
+  <text x="27" y="236.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">SIDE</text>
+  <text x="39" y="236.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">ORIGIN (x,y)</text>
+  <text x="68" y="236.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="bold" font-style="normal" fill="#111111">COURTYARD (x1,y1)-(x2,y2)</text>
+  <text x="14" y="240.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">C1</text>
+  <text x="27" y="240.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="240.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(49.11, 24.25)</text>
+  <text x="68" y="240.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(48.03,22.68)-(52.69,25.82)</text>
+  <text x="14" y="243.7" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">C2</text>
+  <text x="27" y="243.7" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="243.7" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(52.92, 45.5)</text>
+  <text x="68" y="243.7" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(51.84,43.92)-(56.49,47.08)</text>
+  <text x="14" y="246.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">C3</text>
+  <text x="27" y="246.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="246.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(41, 6)</text>
+  <text x="68" y="246.8" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(39.23,3.23)-(44.77,8.78)</text>
+  <text x="14" y="249.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">CAM1</text>
+  <text x="27" y="249.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="249.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(20, 24)</text>
+  <text x="68" y="249.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(7.50,11.50)-(32.50,36.50)</text>
+  <text x="14" y="253" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">R1</text>
+  <text x="27" y="253" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="253" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(72, 3.5)</text>
+  <text x="68" y="253" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(70.92,1.98)-(80.69,5.03)</text>
+  <text x="14" y="256.1" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">R2</text>
+  <text x="27" y="256.1" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="256.1" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(72, 7.5)</text>
+  <text x="68" y="256.1" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(70.92,5.97)-(80.69,9.03)</text>
+  <text x="14" y="259.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">U1</text>
+  <text x="27" y="259.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">B</text>
+  <text x="39" y="259.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(66, 24)</text>
+  <text x="68" y="259.2" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(39.73,9.22)-(92.28,38.77)</text>
+  <text x="14" y="262.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">U2</text>
+  <text x="27" y="262.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="262.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(58, 13.5)</text>
+  <text x="68" y="262.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(47.23,5.22)-(68.78,21.77)</text>
+  <text x="14" y="265.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">U3</text>
+  <text x="27" y="265.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">F</text>
+  <text x="39" y="265.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(58, 34.5)</text>
+  <text x="68" y="265.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">(47.23,26.73)-(68.78,42.27)</text>
+  <text x="14" y="270.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">Holes: H1-H4 Ø2.8 NPTH at (5,5),(91,5),(5,43),(91,43); H5-H8 Ø2.2 NPTH (CAM1 pads) at (10,14),(30,14),(10,34),(30,34).</text>
+  <text x="14" y="273.9" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="normal" font-style="normal" fill="#111111">Casing: Case_Front + Case_Back provisional; strap keepers integral with Case_Front; 22 x 4 mm strap openings; M2.5 fasteners not printed.</text>
+  <text x="14" y="277.3" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="2.1" text-anchor="start" font-weight="bold" font-style="normal" fill="#cc2222">Two direct host USB links only: CAM1 own USB-C cable + U1 DevKit USB cable. No hub, no camera net on this board.</text>
+</svg>

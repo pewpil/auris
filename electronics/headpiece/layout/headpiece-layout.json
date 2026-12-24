@@ -1,0 +1,1295 @@
+{
+  "schema": "auris.headpiece.layout/1",
+  "status": "PROVISIONAL - not fabrication",
+  "units": "mm",
+  "coordinate_frame": "KiCad board frame in plan: origin at the upper-left outline corner, +x to the right (USB end), +y downward on the drawn page, +z out of the front (F.Cu) face. The outline is x 0..96, y 0..48. The front (F.Cu) face is the camera/outward side; the back (B.Cu) face is the head side. z=0 is the back face and z=1.6 is the front face for the height/blockout records (consistent with the KiCad 1.6 mm board). 'Above' means smaller y. The OV9281 camera (CAM1) sits on the front face and looks along +z. See headpiece-layout.md.",
+  "board": {
+    "outline": {
+      "x1": 0.0,
+      "y1": 0.0,
+      "x2": 96.0,
+      "y2": 48.0,
+      "width": 96.0,
+      "height": 48.0
+    },
+    "layers": 2,
+    "thickness": 1.6,
+    "material": "FR4",
+    "copper_weight_note": "1 oz assumed; fab order choice (provisional)",
+    "faces": {
+      "front": "F.Cu: camera/outward side (CAM1, U2 head IMU, U3 magnetometer, C1-C3, R1/R2)",
+      "back": "B.Cu: head side (U1 ESP32 DevKit V1 only)"
+    }
+  },
+  "zones": {
+    "camera_mount": {
+      "x1": 7.5,
+      "y1": 11.5,
+      "x2": 32.5,
+      "y2": 36.5,
+      "side": "F",
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "purpose": "Camera mechanical mount only: CAM1 25x25 mm outline and its four NPTH camera holes H5-H8. No electrical component pads or nets; no tracks or vias. Four KiCad rule areas CAM_RING_H5..CAM_RING_H8 on F.Cu and B.Cu enforce a 2.5 mm copper-free ring around each camera hole (48-gon vertex radius 2.6 mm, actual minimum inscribed edge distance 2.5944 mm; M2 screw head dia 3.8 mm and standoff dia 4.0 mm clearance); only the four CAM1 NPTH holes lie inside the rings and the check_pcb.py script asserts no copper pad/track/via/pour lies within 2.5 mm. GND pour is allowed and present under the camera body outside the rings. CAM1 is mechanically screwed only and has NO electrical connection to the carrier or ESP32 nets.",
+      "allowed_footprints": [
+        "CAM1"
+      ],
+      "allowed_holes": [
+        "H5",
+        "H6",
+        "H7",
+        "H8"
+      ]
+    },
+    "antenna_keepout": {
+      "x1": 37.0,
+      "y1": 10.0,
+      "x2": 46.5,
+      "y2": 38.0,
+      "side": "both",
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "purpose": "ESP32 PCB antenna keep-out at U1's -x end. KiCad rule area bans copper pour, tracks, vias and pads on F.Cu and B.Cu. No footprint other than U1 (the module carrying the antenna itself) may overlap it; U1 has no pads inside it. The keep-out is blank copper on both layers.",
+      "allowed_footprints": [
+        "U1"
+      ],
+      "note": "U1's own courtyard/body overlaps the zone at its -x antenna end because the module antenna is the reason for the zone; U1's nearest pads (pads 15 and 30) are at x=48.22, outside the zone. Every other footprint is clear of it."
+    },
+    "front_rule": {
+      "side": "F",
+      "description": "All front-side electrical components (U2, U3, C1-C3, R1/R2) and the mechanical CAM1 occupy F.Cu outside the antenna keep-out and outside the camera zone (except CAM1/H5-H8)."
+    },
+    "back_rule": {
+      "side": "B",
+      "description": "U1 ESP32 DevKit V1 only on B.Cu; its USB connector at the +x board edge for power, flashing and the host link."
+    }
+  },
+  "netlist": {
+    "note": "Schematic local labels become /I2C_SDA and /I2C_SCL in the KiCad PCB net names (root-sheet path prefix, same as the pointer board); the nets are recorded here without the leading slash.",
+    "nets": {
+      "+3V3": [
+        "U1.16",
+        "U2.1",
+        "U3.1",
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "R1.1",
+        "R2.1"
+      ],
+      "GND": [
+        "U1.2",
+        "U1.17",
+        "U2.2",
+        "U2.7",
+        "U3.2",
+        "C1.2",
+        "C2.2",
+        "C3.2"
+      ],
+      "I2C_SDA": [
+        "U1.26",
+        "U2.4",
+        "U3.4",
+        "R1.2"
+      ],
+      "I2C_SCL": [
+        "U1.29",
+        "U2.3",
+        "U3.3",
+        "R2.2"
+      ]
+    },
+    "unconnected_note": "All remaining U1/U2/U3 pins are no-connect (each has its own unconnected-(...) PCB net, as on the pointer). R1/R2 are NOT on GND: they are pull-ups from +3V3 to I2C_SDA/I2C_SCL, DNP by default.",
+    "pin_map": {
+      "U1": "30-pin ESP32 DevKit V1 (physical pinout verified from supplied pinout image; footprint pads rotated 180 deg to physical rows, pad numbers/nets retained). Physical component-side horizontal rows, antenna (-x) to USB (+x): top row pads 30..16 = D23, D22(SCL), TX0, RX0, D21(SDA), D19, D18, D5, TX2/GPIO17, RX2/GPIO16, D4, D2, D15, GND, 3V3; bottom row pads 15..1 = EN, GPIO36/VP, GPIO39/VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN. On the B.Cu headpiece board at 0 deg the rows are board-mirrored: board top row y=12.57 mm is pads 15..1 left-to-right (EN..VIN) and board bottom row y=35.43 mm is pads 30..16 left-to-right (D23..3V3), x=48.22..83.78 mm. Pad 1 is physically VIN (retained schematic pin/net name VN: unconnected-(U1-VN-Pad1)), pad 13 VN, pad 14 VP. Used pads: pad16 +3V3 (83.78,35.43), pad17 GND (81.24,35.43), pad2 GND (81.24,12.57), pad26 D21/SDA (58.38,35.43), pad29 D22/SCL (50.76,35.43). Same physical pin map as pointer.",
+      "U2": "GY-521 (MPU6050) 8-pin header: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT (pads 1..8).",
+      "U3": "GY-271 (HMC5883L) 5-pin header: VCC, GND, SCL, SDA, DRDY (pads 1..5).",
+      "CAM1": "No electrical pins/nets. Mechanical only; direct USB cable to the Pi host."
+    }
+  },
+  "components": [
+    {
+      "ref": "U1",
+      "value": "ESP32_DevKit_V1_30pin",
+      "footprint": "ESP32_DevKit_V1_30pin",
+      "side": "B",
+      "origin": [
+        66.0,
+        24.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -26.275,
+          26.275
+        ],
+        "y": [
+          -14.775,
+          14.775
+        ]
+      },
+      "courtyard": {
+        "x1": 39.725,
+        "y1": 9.225,
+        "x2": 92.275,
+        "y2": 38.775
+      },
+      "body_rect": {
+        "x1": 40.0,
+        "y1": 9.5,
+        "x2": 92.0,
+        "y2": 38.5,
+        "width": 52.0,
+        "height": 29.0,
+        "z_range": [
+          -11.0,
+          0.0
+        ],
+        "note": "3D blockout body from the ESP32_DevKit_V1_30pin F.Fab body rect 52 x 29 mm around U1 origin (66,24): layout x 40..92, y 9.5..38.5, Z -11..0. Use this body_rect (not the 52.55 x 29.55 mm courtyard x 39.725..92.275, y 9.225..38.775) for 3D blockouts. The body ends at x=92 and does not overlap the U1 USB footprint feature x 92..94, y 20..28; the courtyard remains unchanged for placement/courtyard checks."
+      },
+      "height_mm": {
+        "z_min": -11.0,
+        "z_max": 0.0,
+        "assumed": true,
+        "basis": "2.54 mm socket headers + 1.6 mm module PCB + tallest module parts/USB shell (~11 mm); protrudes out the head-side face. Verify on the delivered module."
+      },
+      "role": "MCU and USB-UART. Back (head) side, centre-right; USB connector at the +x board end (footprint USB feature drawn x 92..94, y 20..28; courtyard ends x 92.275; board edge x 96) for power, serial telemetry and flashing. I2C master: GPIO21 (pad 26, SDA), GPIO22 (pad 29, SCL). 3V3 is the module's regulated output (pad 16); GND pads 2 and 17. Antenna at the -x end over the keep-out."
+    },
+    {
+      "ref": "U2",
+      "value": "GY-521 (MPU6050)",
+      "footprint": "GY521_MPU6050_Module",
+      "side": "F",
+      "origin": [
+        58.0,
+        13.5
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -10.775,
+          10.775
+        ],
+        "y": [
+          -8.275,
+          8.275
+        ]
+      },
+      "courtyard": {
+        "x1": 47.225,
+        "y1": 5.225,
+        "x2": 68.775,
+        "y2": 21.775
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 13.1,
+        "assumed": true,
+        "basis": "2.54 mm header + 1.6 mm breakout PCB + MPU6050/parts (~11.5 mm above the front face). Verify on the delivered module."
+      },
+      "role": "Head inertial measurement unit. Front side, centre-right top; AD0 (pad 7) grounded for I2C 0x68. Decoupled by C1."
+    },
+    {
+      "ref": "U3",
+      "value": "GY-271 (HMC5883L)",
+      "footprint": "GY271_HMC5883L_Module",
+      "side": "F",
+      "origin": [
+        58.0,
+        34.5
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -10.775,
+          10.775
+        ],
+        "y": [
+          -7.775,
+          7.775
+        ]
+      },
+      "courtyard": {
+        "x1": 47.225,
+        "y1": 26.725,
+        "x2": 68.775,
+        "y2": 42.275
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 12.1,
+        "assumed": true,
+        "basis": "2.54 mm header + 1.6 mm breakout PCB + HMC5883L/regulator parts (~10.5 mm above the front face). Verify on the delivered module."
+      },
+      "role": "Head magnetometer (heading reference). Front side, centre-right bottom, below U2. DRDY (pad 5) no-connect. Decoupled by C2. Keep away from magnets/current paths/headphone drivers."
+    },
+    {
+      "ref": "C1",
+      "value": "100nF",
+      "footprint": "C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "side": "F",
+      "origin": [
+        49.11,
+        24.25
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          3.575
+        ],
+        "y": [
+          -1.575,
+          1.575
+        ]
+      },
+      "courtyard": {
+        "x1": 48.035,
+        "y1": 22.675,
+        "x2": 52.685,
+        "y2": 25.825
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 5.6,
+        "assumed": true,
+        "basis": "disc capacitor ~4 mm above the front face."
+      },
+      "role": "100 nF decoupling at U2 VCC/GND, in the gap between U2 and U3 (pad 1 +3V3 at x=49.11 under U2.1; pad 2 GND)."
+    },
+    {
+      "ref": "C2",
+      "value": "100nF",
+      "footprint": "C_Disc_D3.8mm_W2.6mm_P2.50mm",
+      "side": "F",
+      "origin": [
+        52.92,
+        45.5
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          3.575
+        ],
+        "y": [
+          -1.575,
+          1.575
+        ]
+      },
+      "courtyard": {
+        "x1": 51.845,
+        "y1": 43.925,
+        "x2": 56.495,
+        "y2": 47.075
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 5.6,
+        "assumed": true,
+        "basis": "disc capacitor ~4 mm above the front face."
+      },
+      "role": "100 nF decoupling at U3 VCC/GND, just below U3 (pad 1 +3V3 at x=52.92 aligned with U3.1; pad 2 GND)."
+    },
+    {
+      "ref": "C3",
+      "value": "100uF",
+      "footprint": "CP_Radial_D5.0mm_P2.00mm",
+      "side": "F",
+      "origin": [
+        41.0,
+        6.0
+      ],
+      "rotation_deg": 0,
+      "dnp": false,
+      "courtyard_offsets": {
+        "x": [
+          -1.775,
+          3.775
+        ],
+        "y": [
+          -2.775,
+          2.775
+        ]
+      },
+      "courtyard": {
+        "x1": 39.225,
+        "y1": 3.225,
+        "x2": 44.775,
+        "y2": 8.775
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 8.6,
+        "assumed": true,
+        "basis": "CP_Radial_D5.0mm_P2.00mm footprint describes a 7 mm tall body; 1.6 + 7.0 = 8.6 mm. Verify the chosen capacitor."
+      },
+      "role": "100 uF bulk electrolytic across +3V3/GND near the U1 3V3 feed (top-left of U1, above the antenna keep-out). Pad 1 (+/positive) to +3V3 at (41,6); pad 2 (stripe) to GND. Polarity to confirm for the chosen capacitor."
+    },
+    {
+      "ref": "R1",
+      "value": "4.7k",
+      "footprint": "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "side": "F",
+      "origin": [
+        72.0,
+        3.5
+      ],
+      "rotation_deg": 0,
+      "dnp": true,
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          8.695
+        ],
+        "y": [
+          -1.525,
+          1.525
+        ]
+      },
+      "courtyard": {
+        "x1": 70.925,
+        "y1": 1.975,
+        "x2": 80.695,
+        "y2": 5.025
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 4.9,
+        "assumed": true,
+        "basis": "lying axial 1/4 W resistor ~3.3 mm above the front face."
+      },
+      "role": "I2C_SDA 4.7 kOhm pull-up to +3V3 (pad 1 +3V3 at (72,3.5); pad 2 I2C_SDA at (79.62,3.5)). DNP by default; populate only after the module pull-up audit."
+    },
+    {
+      "ref": "R2",
+      "value": "4.7k",
+      "footprint": "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
+      "side": "F",
+      "origin": [
+        72.0,
+        7.5
+      ],
+      "rotation_deg": 0,
+      "dnp": true,
+      "courtyard_offsets": {
+        "x": [
+          -1.075,
+          8.695
+        ],
+        "y": [
+          -1.525,
+          1.525
+        ]
+      },
+      "courtyard": {
+        "x1": 70.925,
+        "y1": 5.975,
+        "x2": 80.695,
+        "y2": 9.025
+      },
+      "height_mm": {
+        "z_min": 1.6,
+        "z_max": 4.9,
+        "assumed": true,
+        "basis": "lying axial 1/4 W resistor ~3.3 mm above the front face."
+      },
+      "role": "I2C_SCL 4.7 kOhm pull-up to +3V3 (pad 1 +3V3 at (72,7.5); pad 2 I2C_SCL at (79.62,7.5)). DNP by default; populate only after the module pull-up audit."
+    }
+  ],
+  "camera": {
+    "ref": "CAM1",
+    "value": "OV9281 USB Camera",
+    "footprint": "OV9281_USB_Camera_Module",
+    "symbol": "CameraModule",
+    "side": "F",
+    "origin": [
+      20.0,
+      24.0
+    ],
+    "rotation_deg": 0,
+    "outline": {
+      "x1": 7.5,
+      "y1": 11.5,
+      "x2": 32.5,
+      "y2": 36.5,
+      "width": 25.0,
+      "height": 25.0
+    },
+    "courtyard_offsets": {
+      "x": [
+        -12.5,
+        12.5
+      ],
+      "y": [
+        -12.5,
+        12.5
+      ]
+    },
+    "courtyard": {
+      "x1": 7.5,
+      "y1": 11.5,
+      "x2": 32.5,
+      "y2": 36.5
+    },
+    "mounting_holes": [
+      {
+        "ref": "H5",
+        "origin": [
+          10.0,
+          14.0
+        ],
+        "drill": 2.2,
+        "type": "NPTH",
+        "purpose": "Camera module mounting hole (M2 screw/standoff clearance), passes through the carrier; no net; included as a 2.2 mm NPTH pad of the CAM1 footprint."
+      },
+      {
+        "ref": "H6",
+        "origin": [
+          30.0,
+          14.0
+        ],
+        "drill": 2.2,
+        "type": "NPTH",
+        "purpose": "Camera module mounting hole (M2 screw/standoff clearance), passes through the carrier; no net; included as a 2.2 mm NPTH pad of the CAM1 footprint."
+      },
+      {
+        "ref": "H7",
+        "origin": [
+          10.0,
+          34.0
+        ],
+        "drill": 2.2,
+        "type": "NPTH",
+        "purpose": "Camera module mounting hole (M2 screw/standoff clearance), passes through the carrier; no net; included as a 2.2 mm NPTH pad of the CAM1 footprint."
+      },
+      {
+        "ref": "H8",
+        "origin": [
+          30.0,
+          34.0
+        ],
+        "drill": 2.2,
+        "type": "NPTH",
+        "purpose": "Camera module mounting hole (M2 screw/standoff clearance), passes through the carrier; no net; included as a 2.2 mm NPTH pad of the CAM1 footprint."
+      }
+    ],
+    "mounting_hole_spacing": {
+      "x": 20.0,
+      "y": 20.0,
+      "note": "Four holes on a 20 x 20 mm grid centered on (20,24), 2.5 mm from the module outline edges."
+    },
+    "mounting_hole_note": "H5-H8 are the four 2.2 mm NPTH pads inside the OV9281_USB_Camera_Module footprint (no separate H5-H8 footprints, so the holes do not create a courtyard overlap with the camera outline). They are mechanical holes only. Four KiCad rule areas CAM_RING_H5..CAM_RING_H8 on F.Cu and B.Cu enforce a 2.5 mm copper-free ring around each hole (48-gon vertex radius 2.6 mm, minimum inscribed edge distance 2.5944 mm; M2 screw head dia 3.8 mm / standoff dia 4.0 mm); only the NPTH holes lie inside, and no copper pad/track/via/pour lies within 2.5 mm. The GND pour is allowed and present under the camera body outside the rings.",
+    "electrical_connection": {
+      "to_carrier": "none",
+      "to_esp32": "none",
+      "nets": [],
+      "to_host": "direct USB cable from the camera module's own USB-C connector to a Raspberry Pi 5 USB port (independent UVC device; own 5 V and data)",
+      "isolation_note": "The OV9281 is mechanically screwed onto the front of the carrier on standoffs only. Its footprint has NO electrical pads or nets; only four NPTH mounting holes. No camera data, power, ground or GPIO net touches the carrier or the ESP32. The system has exactly two direct host USB links from the headpiece: the camera's own USB cable and the ESP32 DevKit's USB cable. There is no USB hub on the carrier."
+    },
+    "mechanics": {
+      "status": "PROVISIONAL / ASSUMED - [ASSUME], unmeasured on the delivered module",
+      "module_class_assumption": "Common OV9281 USB camera module class: 25 x 25 mm camera board, four corner mounting holes at 20 x 20 mm spacing (M2, 2.2 mm NPTH), lens centered, USB-C connector on one edge. The Shopee listing dimensions could not be retrieved; measure the delivered module before drilling or cutting anything.",
+      "listing_note": "Field of view 120 deg, 1 MP 1280x720, 120 fps, global shutter per hardware.md; exact board outline, hole pattern, lens position and connector edge are UNMEASURED assumptions.",
+      "standoff_height_mm": 4.0,
+      "standoff_assumed": true,
+      "module_board_thickness_mm": 1.6,
+      "module_board_z": [
+        5.6,
+        7.2
+      ],
+      "lens": {
+        "center": [
+          20.0,
+          24.0
+        ],
+        "barrel_diameter_mm": 10.0,
+        "height_above_module_mm": 5.0,
+        "z_range": [
+          7.2,
+          12.2
+        ],
+        "assumed": true,
+        "note": "Assumed lens barrel shown at the camera module centre, pointing +z out of the front face; aperture/lens geometry unmeasured."
+      },
+      "usb_connector": {
+        "edge": "-x",
+        "center": [
+          9.25,
+          24.0
+        ],
+        "body_mm": [
+          3.5,
+          9.0
+        ],
+        "x_range": [
+          7.5,
+          11.0
+        ],
+        "y_range": [
+          19.5,
+          28.5
+        ],
+        "height_above_module_mm": 3.2,
+        "z_range": [
+          7.2,
+          10.4
+        ],
+        "assumed": true,
+        "note": "Assumed USB-C receptacle on the module's -x edge, matching the KiCad footprint Fab rect in OV9281_USB_Camera_Module relative to CAM1 origin (20,24): local (-12.5,-4.5)-(-9.0,4.5) -> layout x 7.5..11.0 (3.5 mm deep into the module from the -x edge), y 19.5..28.5 (9 mm wide, centered on y=24), 3.2 mm tall; center (9.25, 24). Cable exits -x (left). Edge/connector location unmeasured (assumed)."
+      },
+      "blockout": {
+        "camera_assembly_z": [
+          5.6,
+          12.2
+        ],
+        "camera_assembly_note": "Module board sits on 4.0 mm standoffs above the carrier front face (z=1.6 -> module back z=5.6, module front z=7.2); lens top blockout z=12.2; USB-C top z=10.4.",
+        "screw_head_z": [
+          -1.5,
+          0.0
+        ],
+        "screw_assumption": "4x M2 screws from the head/back side through H5-H8 into 4.0 mm standoffs; assumed M2 pan head dia 3.8 mm, height 1.5 mm on the carrier back face. Verify hardware."
+      },
+      "rigid_mount_note": "CAM1 and U2 (head IMU) are rigidly co-mounted on the carrier; any flex between them corrupts the head frame. Verify camera-IMU extrinsics on the assembled headpiece."
+    }
+  },
+  "mounting_holes_note": "H1-H4 are mechanical NPTH holes at the casing/board bolt positions. They take the 4x M2.5 hex bolts through the Case_Front/Case_Back \u00d84.4 bosses (fasteners are standard hardware, not printed). No separate head fixture is now required: the casing's integral side strap keepers attach the head strap. Origin uses the board frame; the footprint courtyard is the same \u00d84.4 boss envelope as the pointer MountingHole_2.8mm_M2_5.",
+  "mounting_holes": [
+    {
+      "ref": "H1",
+      "origin": [
+        5.0,
+        5.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 clearance through the carrier for the casing bolt (Case_Front/Case_Back \u00d84.4 bosses; M2.5 hex bolt + nut); no net, no copper in the hole. Top-left board mounting hole (corner)."
+    },
+    {
+      "ref": "H2",
+      "origin": [
+        91.0,
+        5.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 clearance through the carrier for the casing bolt (Case_Front/Case_Back \u00d84.4 bosses; M2.5 hex bolt + nut); no net, no copper in the hole. Top-right board mounting hole near the U1 USB end."
+    },
+    {
+      "ref": "H3",
+      "origin": [
+        5.0,
+        43.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 clearance through the carrier for the casing bolt (Case_Front/Case_Back \u00d84.4 bosses; M2.5 hex bolt + nut); no net, no copper in the hole. Bottom-left board mounting hole (corner)."
+    },
+    {
+      "ref": "H4",
+      "origin": [
+        91.0,
+        43.0
+      ],
+      "drill": 2.8,
+      "type": "NPTH",
+      "purpose": "M2.5 clearance through the carrier for the casing bolt (Case_Front/Case_Back \u00d84.4 bosses; M2.5 hex bolt + nut); no net, no copper in the hole. Bottom-right board mounting hole near the U1 USB end."
+    }
+  ],
+  "ergonomics_or_mechanical": {
+    "status": "OPEN - provisional geometry/casing only, not fabrication authority",
+    "worn_mount": "The headpiece is carried on the head by the provisional casing's integral side strap keepers (part of Case_Front; left/right 22 x 4 mm tunnel openings, Z2..6) for a standard ~20 mm wide x <=4 mm thick elastic head strap (not modelled; fit/retention OPEN). No separate head fixture is now required; the strap loops are the strap attachment. Casing geometry is recorded in the casing record; the casing must clear the front camera/lens/USB-C and the back U1/U1-USB protrusions.",
+    "casing": "The casing record in this JSON is the authoritative provisional casing geometry (Case_Front + Case_Back, 102 x 54 mm outer footprint, 2.0 mm walls, 1 mm board edge clearance, integral side strap keepers, camera \u00d826 aperture, camera/ESP32 USB openings, 4 integral \u00d84.4 bosses at H1-H4). Only Case_Front and Case_Back are intended to be 3D printed; fasteners and strap are standard/not printed. Casing material/process, tolerances and strap fit are OPEN; the casing record is provisional design-assist, not fabrication authority.",
+    "usb_links": "Two direct USB cables exit the headpiece to the Pi 5 (no hub): (1) CAM1's own USB-C cable assumed exiting the module -x edge (footprint rect x 7.5..11.0, y 19.5..28.5; center 9.25, 24) at the board's left edge (x=7.5); (2) U1's DevKit USB connector at the +x board end (footprint USB feature x 92..94, y 20..28; board edge x 96; U1 Fab body ends at x=92). Cable routing and strain relief are OPEN.",
+    "rigid_camera_imu": "CAM1 and U2 are rigidly screwed/mounted to the same carrier so the camera frame is the head frame; camera-IMU extrinsics and camera mounting orientation (forward/down) are OPEN to measure/calibrate.",
+    "magnetometer_placement": "U3 (GY-271) is on the front side below U2, away from the ESP32 antenna/U1, the camera module and the USB cable exit as far as the provisional 96 x 48 layout allows; keep it away from the headphones' magnets/speakers and perform hard/soft-iron calibration on the host. Orientation relative to the IMU/camera is OPEN.",
+    "antenna": "Keep the antenna zone x 37..46.5, y 10..38 clear of copper on both layers and of all other components; U1's own antenna end sits over it on the back side.",
+    "open_items": [
+      "Measure the delivered OV9281 module board outline, hole pattern, lens position/protrusion, USB-C edge and cable exit; update CAM1 footprint, H5-H8, blockout, casing aperture/opening and this JSON if they differ from the 25x25 mm / 20x20 mm M2 and 120 deg FOV assumptions.",
+      "Verify the delivered ESP32 DevKit V1 silkscreen, body and USB connector position/height. Physical pinout/pad rows are verified from the supplied image and the footprint is corrected: B.Cu board top row y=12.57 mm is pads 15..1 (EN..VIN), bottom row y=35.43 mm is pads 30..16 (D23..3V3); pad 1 is physically VIN (retained net unconnected-(U1-VN-Pad1)), pad 13 VN, pad 14 VP.",
+      "Verify GY-521/GY-271 body sizes, header order and onboard pull-ups; decide R1/R2 population (DNP by default).",
+      "Verify the casing print fit/tolerances, integral strap keeper fit (~20 mm x <=4 mm strap in 22 x 4 mm openings), camera aperture FOV/lens clearance, camera/ESP32 USB opening and cable clearance, and M2.5 bolt length; see casing.open_items. Cable routing and strain relief are OPEN.",
+      "Confirm the camera standoff height (4.0 mm assumed) and screw/standoff hardware so the lens clears the casing aperture and the cable exits through the left-wall opening.",
+      "Confirm camera UVC formats/bandwidth/latency on the Pi 5 host; confirm the two direct USB links enumerate independently.",
+      "Confirm all height/blockout z values on the assembled boards; they are assumed envelopes for 3D lockstep only."
+    ]
+  },
+  "casing": {
+    "status": "PROVISIONAL - not fabrication authority",
+    "record_note": "Provisional casing for the headpiece carrier, modelled in SolidCraft under electronics/headpiece/layout/solidcraft/ (3D design-assist; its owner keeps the .sc model and renders in lockstep with this record). The electronic design records remain authoritative for board geometry. Only Case_Front and Case_Back are intended to be 3D printed; fasteners and the head strap are standard hardware, not printed.",
+    "frame": "Board layout frame x0..96, y0..48, +z out of the front (F.Cu) face; board Z0..1.6, split plane Z=0.8. SolidCraft X=x-48, Y=24-y, Z=z (Z up). Layout and SolidCraft bounds are both recorded where geometry is specified.",
+    "split_plane_z": 0.8,
+    "split_plane_note": "Case_Front and Case_Back mate at the PCB midplane (Z=0.8, inside the 1.6 mm board).",
+    "wall_thickness": 2.0,
+    "board_edge_clearance": 1.0,
+    "outer_shell": {
+      "x1": -3.0,
+      "y1": -3.0,
+      "x2": 99.0,
+      "y2": 51.0,
+      "z1": -14.0,
+      "z2": 16.1,
+      "width": 102.0,
+      "height": 54.0,
+      "depth": 30.1,
+      "solidcraft": {
+        "x": [
+          -51.0,
+          51.0
+        ],
+        "y": [
+          -27.0,
+          27.0
+        ]
+      }
+    },
+    "inner_cavity": {
+      "x1": -1.0,
+      "y1": -1.0,
+      "x2": 97.0,
+      "y2": 49.0,
+      "z1": -12.0,
+      "z2": 14.1,
+      "width": 98.0,
+      "height": 50.0,
+      "depth": 26.1,
+      "solidcraft": {
+        "x": [
+          -49.0,
+          49.0
+        ],
+        "y": [
+          -25.0,
+          25.0
+        ]
+      }
+    },
+    "front_shell": {
+      "name": "Case_Front",
+      "z1": 0.8,
+      "z2": 16.1,
+      "cavity_z1": 0.8,
+      "cavity_z2": 14.1,
+      "outer_wall_z": [
+        14.1,
+        16.1
+      ],
+      "note": "Front/camera shell. Outer wall on the front face is Z14.1..16.1 (2.0 mm)."
+    },
+    "back_shell": {
+      "name": "Case_Back",
+      "z1": -14.0,
+      "z2": 0.8,
+      "cavity_z1": -12.0,
+      "cavity_z2": 0.8,
+      "outer_wall_z": [
+        -14.0,
+        -12.0
+      ],
+      "note": "Back/head shell. Outer wall on the back face is Z-14.0..-12.0 (2.0 mm)."
+    },
+    "height_assumptions": {
+      "status": "ASSUMED envelopes for clearance arithmetic only; verify on the assembled board",
+      "tallest_front_part": {
+        "ref": "CAM1",
+        "item": "lens top",
+        "top_z": 12.2,
+        "clearance_to_front_cavity_top": 1.9
+      },
+      "tallest_back_part": {
+        "ref": "U1",
+        "bottom_z": -11.0,
+        "clearance_to_back_cavity_bottom": 1.0
+      },
+      "note": "Front cavity top Z14.1 is 1.9 mm above the assumed camera lens top Z12.2; back cavity bottom Z-12.0 is 1.0 mm below the assumed U1 blockout Z-11.0."
+    },
+    "camera_aperture": {
+      "center": [
+        20.0,
+        24.0
+      ],
+      "solidcraft_center": [
+        -28.0,
+        0.0
+      ],
+      "diameter": 26.0,
+      "radius": 13.0,
+      "wall": "front",
+      "z": [
+        14.1,
+        16.1
+      ],
+      "fov_deg": 120.0,
+      "fov_half_angle_deg": 60.0,
+      "fov_note": "120 deg full FOV treated as 60 deg half-angle about the optical axis (worst-case simple cone). Verify the actual FOV convention and lens on the delivered OV9281 module.",
+      "lens": {
+        "diameter_mm": 10.0,
+        "radius_mm": 5.0,
+        "top_z": 12.2,
+        "assumed": true
+      },
+      "cone": {
+        "formula": "radius(z) = lens_radius + (z - lens_top_z) * tan(half_angle)",
+        "radius_at_inner_wall_z14_1": 8.291,
+        "radius_at_outer_wall_z16_1": 11.755,
+        "radial_clearance_inner": 4.709,
+        "radial_clearance_outer": 1.245,
+        "clears_aperture": true,
+        "assumed": true,
+        "note": "All cone radii are below the 13.0 mm aperture radius; outer-wall radial clearance ~1.245 mm (worst case). Assumed lens/FOV values."
+      }
+    },
+    "camera_usb_opening": {
+      "wall": "left (-x)",
+      "x_range": [
+        -3.0,
+        -1.0
+      ],
+      "y_range": [
+        19.0,
+        29.0
+      ],
+      "z_range": [
+        6.5,
+        11.0
+      ],
+      "solidcraft": {
+        "x": [
+          -51.0,
+          -49.0
+        ],
+        "y": [
+          -5.0,
+          5.0
+        ],
+        "z": [
+          6.5,
+          11.0
+        ]
+      },
+      "clear": {
+        "cable_diameter_mm": 3.2,
+        "cable_center_z": 8.8,
+        "cable_z_range": [
+          7.2,
+          10.4
+        ],
+        "clearance_below_mm": 0.7,
+        "clearance_above_mm": 0.6,
+        "plug_y_range": [
+          19.5,
+          28.5
+        ],
+        "plug_clearance_y_each_side_mm": 0.5,
+        "note": "Clears the assumed camera USB-C cable (diameter 3.2, Z7.2..10.4 from the camera USB-C blockout) and the assumed 9 mm wide plug (y19.5..28.5) if it reaches the wall."
+      }
+    },
+    "esp32_usb_opening": {
+      "wall": "right (+x)",
+      "x_range": [
+        97.0,
+        99.0
+      ],
+      "y_range": [
+        19.0,
+        29.0
+      ],
+      "z_range": [
+        -10.8,
+        -6.5
+      ],
+      "solidcraft": {
+        "x": [
+          49.0,
+          51.0
+        ],
+        "y": [
+          -5.0,
+          5.0
+        ],
+        "z": [
+          -10.8,
+          -6.5
+        ]
+      },
+      "clear": {
+        "cable_diameter_mm": 3.2,
+        "cable_center_z": -8.6,
+        "cable_z_range": [
+          -10.2,
+          -7.0
+        ],
+        "clearance_below_mm": 0.6,
+        "clearance_above_mm": 0.5,
+        "u1_usb_feature_y_range": [
+          20.0,
+          28.0
+        ],
+        "u1_usb_feature_clearance_y_each_side_mm": 1.0,
+        "note": "Clears the assumed ESP32 DevKit USB cable (diameter 3.2, Z-10.2..-7.0) and the U1 USB feature y20..28."
+      }
+    },
+    "strap_keepers": {
+      "status": "PROVISIONAL - integral with Case_Front; strap not modeled",
+      "integral_with": "Case_Front",
+      "integral": true,
+      "separate_printed_hardware": false,
+      "strap_modeled": false,
+      "strap": {
+        "type": "standard elastic head strap",
+        "width_mm": 20.0,
+        "thickness_max_mm": 4.0,
+        "fit": "OPEN - verify a ~20 mm wide x <=4 mm thick elastic head strap fits the 22 x 4 mm openings and keeper strength; tolerances unverified"
+      },
+      "opening_dimensions": {
+        "depth_x_mm": 4.0,
+        "height_y_mm": 22.0,
+        "thickness_z_mm": 4.0
+      },
+      "instances": {
+        "left": {
+          "layout": {
+            "bar": {
+              "x": [
+                -9.0,
+                -7.0
+              ],
+              "y": [
+                -6.0,
+                20.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "top_strut": {
+              "x": [
+                -9.0,
+                -3.0
+              ],
+              "y": [
+                -6.0,
+                -4.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "bottom_strut": {
+              "x": [
+                -9.0,
+                -3.0
+              ],
+              "y": [
+                18.0,
+                20.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "opening": {
+              "x": [
+                -7.0,
+                -3.0
+              ],
+              "y": [
+                -4.0,
+                18.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            }
+          },
+          "solidcraft": {
+            "bar": {
+              "x": [
+                -57.0,
+                -55.0
+              ],
+              "y": [
+                4.0,
+                30.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "top_strut": {
+              "x": [
+                -57.0,
+                -51.0
+              ],
+              "y": [
+                28.0,
+                30.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "bottom_strut": {
+              "x": [
+                -57.0,
+                -51.0
+              ],
+              "y": [
+                4.0,
+                6.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "opening": {
+              "x": [
+                -55.0,
+                -51.0
+              ],
+              "y": [
+                6.0,
+                28.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            }
+          }
+        },
+        "right": {
+          "layout": {
+            "bar": {
+              "x": [
+                103.0,
+                105.0
+              ],
+              "y": [
+                -6.0,
+                20.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "top_strut": {
+              "x": [
+                99.0,
+                105.0
+              ],
+              "y": [
+                -6.0,
+                -4.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "bottom_strut": {
+              "x": [
+                99.0,
+                105.0
+              ],
+              "y": [
+                18.0,
+                20.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "opening": {
+              "x": [
+                99.0,
+                103.0
+              ],
+              "y": [
+                -4.0,
+                18.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            }
+          },
+          "solidcraft": {
+            "bar": {
+              "x": [
+                55.0,
+                57.0
+              ],
+              "y": [
+                4.0,
+                30.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "top_strut": {
+              "x": [
+                51.0,
+                57.0
+              ],
+              "y": [
+                28.0,
+                30.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "bottom_strut": {
+              "x": [
+                51.0,
+                57.0
+              ],
+              "y": [
+                4.0,
+                6.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            },
+            "opening": {
+              "x": [
+                51.0,
+                55.0
+              ],
+              "y": [
+                6.0,
+                28.0
+              ],
+              "z": [
+                2.0,
+                6.0
+              ]
+            }
+          }
+        }
+      },
+      "extent_layout": {
+        "x": [
+          -9.0,
+          105.0
+        ],
+        "y": [
+          -6.0,
+          51.0
+        ],
+        "note": "Lugs extend 6 mm beyond each side (x -9..-3 and 99..105) and 3 mm above the outer top (y -6 vs outer -3); lug y range is -6..20."
+      },
+      "symmetry_note": "Right keeper is the mirror of the left about layout x=48 (SolidCraft X=0).",
+      "note": "Each keeper is a C-shaped loop on the side wall: vertical outer bar 2 mm wide (SC X[-57,-55] / [55,57]), 26 mm tall (Y4..30), 4 mm thick in Z (Z2..6), joined to the side wall by top and bottom struts 2 mm tall (Y28..30 and Y4..6) to form a 4 x 22 x 4 mm tunnel opening (X[-55,-51]/[51,55], Y6..28, Z2..6). Integral with Case_Front; no separate printed strap hardware."
+    },
+    "bosses": {
+      "count": 4,
+      "refs": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "diameter": 4.4,
+      "through_hole": 2.8,
+      "positions": [
+        {
+          "ref": "H1",
+          "layout": [
+            5.0,
+            5.0
+          ],
+          "solidcraft": [
+            -43.0,
+            19.0
+          ]
+        },
+        {
+          "ref": "H2",
+          "layout": [
+            91.0,
+            5.0
+          ],
+          "solidcraft": [
+            43.0,
+            19.0
+          ]
+        },
+        {
+          "ref": "H3",
+          "layout": [
+            5.0,
+            43.0
+          ],
+          "solidcraft": [
+            -43.0,
+            -19.0
+          ]
+        },
+        {
+          "ref": "H4",
+          "layout": [
+            91.0,
+            43.0
+          ],
+          "solidcraft": [
+            43.0,
+            -19.0
+          ]
+        }
+      ],
+      "front_z": [
+        1.6,
+        14.1
+      ],
+      "back_z": [
+        -12.0,
+        0.0
+      ],
+      "front_bolt_hole_z": [
+        1.6,
+        16.1
+      ],
+      "back_bolt_hole_z": [
+        -14.0,
+        0.0
+      ],
+      "note": "Case_Front carries 4 integral \u00d84.4 bosses from the PCB front face Z1.6 to the front cavity ceiling Z14.1 with \u00d82.8 bolt holes through Z1.6..16.1; Case_Back carries 4 integral \u00d84.4 bosses from the back cavity floor Z-12.0 to the PCB back face Z0 with \u00d82.8 bolt holes through Z-14.0..0. Holes align with PCB H1-H4 NPTH (\u00d82.8). Bosses seat on the PCB faces; only the \u00d82.8 hole + 0.25 mm copper clearance is enforced under the boss envelope."
+    },
+    "fasteners": {
+      "type": "hex_bolts",
+      "description": "4x M2.5 hex-head bolts + 4x M2.5 hex nuts (standard hardware, NOT printed).",
+      "count": 4,
+      "printed": false,
+      "bolt": {
+        "thread": "M2.5",
+        "head": "hex",
+        "head_height": 1.6,
+        "across_flats": 4.0,
+        "shank_diameter": 2.5,
+        "head_face_z": [
+          -15.6,
+          -14.0
+        ],
+        "head_seat": "outer back face (Case_Back outer, Z=-14.0)",
+        "shank_z_range": [
+          -14.0,
+          18.1
+        ],
+        "shank_length_under_head": 32.1,
+        "model_note": "Shank modelled flush with the nut top Z18.1 (32.1 mm under head); verify standard M2.5 bolt length/stack (32.1 mm under head is longer than common off-the-shelf lengths)."
+      },
+      "nut": {
+        "thread": "M2.5",
+        "across_flats": 4.0,
+        "height": 2.0,
+        "bore_diameter": 2.6,
+        "face_z": [
+          16.1,
+          18.1
+        ],
+        "seat": "outer front face (Case_Front outer, Z=16.1)"
+      },
+      "checks_note": "Head on the outer back face, nut on the outer front face; head/nut AF4.0 fit within the \u00d84.4 boss envelope; shank \u00d82.5 fits \u00d82.8 boss/hole; bolts/nuts are hardware reference only, not printed."
+    },
+    "envelopes": {
+      "printed_outer": {
+        "x": [
+          -3.0,
+          99.0
+        ],
+        "y": [
+          -3.0,
+          51.0
+        ],
+        "z": [
+          -14.0,
+          16.1
+        ]
+      },
+      "printed_with_lugs": {
+        "x": [
+          -9.0,
+          105.0
+        ],
+        "y": [
+          -6.0,
+          51.0
+        ],
+        "z": [
+          -14.0,
+          16.1
+        ]
+      },
+      "with_fasteners": {
+        "x": [
+          -9.0,
+          105.0
+        ],
+        "y": [
+          -6.0,
+          51.0
+        ],
+        "z": [
+          -15.6,
+          18.1
+        ]
+      },
+      "note": "printed_outer = shells; printed_with_lugs includes integral Case_Front strap keepers (x -9..105, y -6..51); with_fasteners includes bolt heads (Z-15.6) and nuts (Z18.1)."
+    },
+    "print_parts": [
+      "Case_Front",
+      "Case_Back"
+    ],
+    "not_printed": [
+      "4x M2.5 hex bolts",
+      "4x M2.5 hex nuts",
+      "20 mm elastic head strap"
+    ],
+    "material": "Only Case_Front and Case_Back are INTENDED TO BE 3D PRINTED (polymer; material/process/tolerances TBD). The strap keepers are integral with Case_Front (no separate printed strap hardware). The 4x M2.5 hex bolts, 4x M2.5 hex nuts and the ~20 mm wide elastic head strap are standard/purchased parts and are NOT printed. Casing material/process, print tolerances, strap fit and physical fit remain OPEN/unverified.",
+    "print_notes": [
+      "Print only Case_Front and Case_Back. The strap keepers are part of Case_Front (no separate printed strap hardware). Fasteners and the elastic head strap are not printed.",
+      "Case_Front includes the \u00d826 camera aperture through the front wall at layout (20,24), the camera USB-C opening through the left (-X) wall, the integral side strap keepers (4 mm thick in Z), and the 4 front bosses; Case_Back includes the ESP32 USB opening through the right (+X) wall and 4 back bosses.",
+      "Print orientation/supports are not fixed: the shells are open trays; the camera aperture and USB wall openings create short bridges/lintels; the strap keeper struts are 4 mm thick in Z and integral with the side wall.",
+      "Clearances/shrink are NOT adjusted: 2.0 mm walls, \u00d84.4 bosses with \u00d82.8 bolt holes (0.8 mm radial boss wall), 22 x 4 mm strap openings for a ~20 x <=4 mm strap. Test-fit and ream holes/openings if needed.",
+      "No fillets, draft, lip, gasket, or thread inserts are modelled. Fasteners are separate standard hardware; verify M2.5 bolt length (32.1 mm under head modelled, flush with nut top) and nut/head fit.",
+      "The camera 120 deg FOV cone arithmetic uses an assumed 60 deg half-angle and the assumed lens \u00d810/top Z12.2; verify the actual OV9281 lens/FOV convention before relying on the aperture clearance."
+    ],
+    "open_items": [
+      "Physical fit, shell clearances/tolerances, print process/material and finish are unverified until a test print and fit check.",
+      "Strap fit is OPEN: verify a standard ~20 mm wide x <=4 mm thick elastic head strap threads through the 22 x 4 mm keeper openings and that the 4 mm thick (Z2..6) integral keepers are strong enough; strap not modelled.",
+      "Camera aperture clearance depends on the assumed 120 deg full FOV convention (60 deg half-angle), assumed lens \u00d810 and lens top Z12.2; verify the actual FOV convention/lens on the delivered OV9281 module.",
+      "Verify the camera USB-C plug/cable reaches the left-wall opening cleanly and the ESP32 USB cable clears the right-wall opening; cable routing/strain relief are not modelled.",
+      "M2.5 bolt length under head is modelled as 32.1 mm (flush with nut top Z18.1); common off-the-shelf M2.5 bolts are shorter - verify standard bolt length or adjust the stack/recess.",
+      "Bosses seat on the PCB faces; only \u00d82.8 hole clearance (+0.25 mm copper) is enforced, not the full \u00d84.4 boss envelope.",
+      "No separate head fixture is required: the integral side strap keepers attach the strap; verify ergonomics/retention on the head.",
+      "The casing is a design-assist record, not fabrication authority; update from the same layout JSON as the PCB and SolidCraft model."
+    ]
+  }
+}

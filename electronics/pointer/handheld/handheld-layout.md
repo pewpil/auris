@@ -308,15 +308,21 @@ Measure the 50 mm scale bar at the top right after printing.
 - **KiCad board lockstep:** the parent `pointer.kicad_pcb` is re-laid out to this
   160 x 55 mm layout, matching `handheld-layout.json` (placement, side and
   rotation cross-checked by `../check_pcb.py`), and passes ERC 0, DRC 0
-  (violations, unconnected items, schematic parity) and `../check_pcb.py`
-  with 0 failures. The four NPTH mounting holes H1-H4 are on the board with
-  matching no-pin `MountingHole` symbols (H1-H4) in the schematic, so ERC and
-  schematic parity stay clean. Any later change to this layout must update the
-  JSON, mockup, SolidCraft casing model/renders, KiCad board, checks and docs
-  together.
-- **Footprint assumptions:** module body sizes and header orders come from the
-  assumed footprints in `../pointer.pretty/`; a differently sized delivered
-  module would require moving parts or the zone boundaries.
+  (violations, unconnected items, schematic parity), `../check_pcb.py`
+  **43 PASS / 0 failures** (including the independent U1 physical 30-pin pinout
+  check) and `check_layout.py` **140 PASS / 0 failures**. The four NPTH mounting
+  holes H1-H4 are on the board with matching no-pin `MountingHole` symbols
+  (H1-H4) in the schematic, so ERC and schematic parity stay clean. Any later
+  change to this layout must update the JSON, mockup, SolidCraft casing
+  model/renders, KiCad board, checks and docs together.
+- **Footprint assumptions:** the U1 ESP32 physical pinout and pad rows are
+  verified from the supplied 30-pin pinout image and the footprint pads are
+  corrected 180° to match (pad numbers/nets retained; pad 1 `VIN`, pad 13 `VN`,
+  pad 14 `VP`; top row pads 30..16 on the carrier `y = 23.57`, bottom row pads
+  15..1 at `y = 46.43`). U1 module body/silkscreen/USB feature and the
+  U2/U3/U4 module body sizes and header orders still come from the assumed
+  footprints in `../pointer.pretty/` and remain to verify; a differently sized
+  delivered module would require moving parts or the zone boundaries.
 - **Handoff:** firmware keeps the same pin map (button D18, ToF XSHUT D27, I2C
   D21/D22); verification-test should add a physical check that the thumb reaches
   SW1 and that the ToF aperture is unobstructed on the printed mockup.

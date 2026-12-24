@@ -21,18 +21,22 @@ Do not carry forward the old **38-pin NodeMCU-32S** ESP-NOW bridge: in the curre
 
 ## Pins and bus (30-pin DevKit V1)
 
+Physical pin order (horizontal, antenna at `-x`, USB at `+x`, looking at the module component side; verified from the supplied 30-pin DevKit V1 pinout):
+- Top row (`y=23.57` on the carrier), antenna→USB left→right: `D23, D22(SCL), TX0, RX0, D21(SDA), D19, D18, D5, GPIO17/TX2, GPIO16/RX2, D4, D2, D15, GND, 3V3`.
+- Bottom row (`y=46.43`), antenna→USB left→right: `EN, GPIO36/VP, GPIO39/VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN`.
+
 | Signal | Pin | Note |
 | --- | --- | --- |
-| I²C SDA | `D21` (GPIO21), bottom row | Shared by MPU6050, VL53L1X, and GY-271 |
-| I²C SCL | `D22` (GPIO22), bottom row | Shared at 400 kHz |
-| ToF `XSHUT` | `D27` (GPIO27), top row | Actively driven; never floated. Hold LOW 10 ms, release HIGH, wait ≥100 ms before I²C traffic. |
-| Button | `D18` (GPIO18), bottom row | `INPUT_PULLUP`; pressed reads LOW |
-| Onboard LED | `D2` (GPIO2), bottom row | No external wire |
-| Power | `3V3` bottom row next to `GND` | Feeds all sensor modules; use the bottom-row `GND` next to `3V3`, never `VIN`/5V as ground |
+| I²C SDA | `D21` (GPIO21), top row, pad 26 at (122.38, 23.57) | Shared by MPU6050, VL53L1X, and GY-271 |
+| I²C SCL | `D22` (GPIO22), top row, pad 29 at (114.76, 23.57) | Shared at 400 kHz |
+| ToF `XSHUT` | `D27` (GPIO27), bottom row, pad 6 at (135.08, 46.43) | Actively driven; never floated. Hold LOW 10 ms, release HIGH, wait ≥100 ms before I²C traffic. |
+| Button | `D18` (GPIO18), top row, pad 24 at (127.46, 23.57) | `INPUT_PULLUP`; pressed reads LOW |
+| Onboard LED | `D2` (GPIO2), top row, pad 19 at (140.16, 23.57) | No external wire |
+| Power | `3V3` top row near USB end, pad 16 at (147.78, 23.57), next to `GND` pad 17 at (145.24, 23.57) | Feeds all sensor modules; never use `VIN` (pad 1, bottom-right) as ground |
 
 I²C addresses: MPU6050 `0x68` (`AD0` grounded), VL53L1X `0x29`, HMC5883L `0x1E` — no address conflict if the module really carries an HMC5883L.
 
-The recovered pin map records `VN` at both ends of the top row; verify the physical board silkscreen (a standard board normally has `VIN` at one end and `VN` at the other). The `hardware.md` wiring section is the authoritative netlist. KiCad schematic/layout files (`pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`), the local symbol/footprint libraries, and the design record [`pcb-design.md`](pcb-design.md) live in this directory.
+The footprint pads and labels were corrected 180° to match the supplied physical pinout (pad numbers/nets retained; pad 1 silkscreen is `VIN`, pad 13 `VN`, pad 14 `VP`); verify the delivered board's silkscreen and USB feature on arrival. The `hardware.md` wiring section is the authoritative netlist. KiCad schematic/layout files (`pointer.kicad_pro`, `pointer.kicad_sch`, `pointer.kicad_pcb`, `pointer.kicad_sym`, `pointer.pretty/`), the local symbol/footprint libraries, and the design record [`pcb-design.md`](pcb-design.md) live in this directory.
 
 ## Board layout
 

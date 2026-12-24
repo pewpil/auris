@@ -644,7 +644,7 @@
 				)
 			)
 		)
-		(property "Description" "30-pin ESP32 DevKit V1 (ESP32-WROOM-32 / ESP32-D0WD-V3, CP2102). Pin 1-15 = silkscreen top row, pin 16-30 = silkscreen bottom row (hardware.md). 3V3 is the module's regulated 3.3 V output."
+		(property "Description" "30-pin ESP32 DevKit V1 (ESP32-WROOM-32 / ESP32-D0WD-V3, CP2102), physical pinout verified from supplied board image. Component-side top row, antenna to USB (pads 30..16): D23, D22, TX0, RX0, D21, D19, D18, D5, GPIO17/TX2, GPIO16/RX2, D4, D2, D15, GND, 3V3. Bottom row, antenna to USB (pads 15..1): EN, GPIO36/VP, GPIO39/VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN. 3V3 is the module's regulated 3.3 V output."
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

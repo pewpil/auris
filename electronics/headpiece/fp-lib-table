@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "headpiece")(type "KiCad")(uri "${KIPRJMOD}/headpiece.pretty")(options "")(descr "Auris headpiece board project footprints"))
+)

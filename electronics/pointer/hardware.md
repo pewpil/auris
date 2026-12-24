@@ -27,28 +27,28 @@ Do not carry forward the old **38-pin NodeMCU-32S** ESP-NOW bridge: the current 
 
 ## ESP32 DevKit V1 pin map (30-pin) [H]
 
-The printed silkscreen labels are the authority; there is no row/column numbering.
+The printed silkscreen labels are the authority; there is no row/column numbering. The physical pinout and row map below are verified from the supplied 30-pin DevKit V1 pinout image (horizontal, antenna at the `-x` / left end, USB at the `+x` / right end, looking at the module component side); the footprint pads/labels were rotated 180° to match (pad numbers and nets retained).
 
-| Row | Labels, left to right |
+| Row | Labels, antenna → USB (left to right) |
 |---|---|
-| Top | `VN`, `GND`, `D13`, `D12`, `D14`, `D27`, `D26`, `D25`, `D33`, `D32`, `D35`, `D34`, `VN`, `VP`, `EN` |
-| Bottom | `3V3`, `GND`, `D15`, `D2`, `D4`, `RX2`, `TX2`, `D5`, `D18`, `D19`, `D21`, `RX0`, `TX0`, `D22`, `D23` |
+| Top (carrier `y = 23.57 mm`, pads 30..16) | `D23`, `D22` (`SCL`), `TX0`, `RX0`, `D21` (`SDA`), `D19`, `D18`, `D5`, `GPIO17`/`TX2`, `GPIO16`/`RX2`, `D4`, `D2`, `D15`, `GND`, `3V3` (`VCC`) |
+| Bottom (carrier `y = 46.43 mm`, pads 15..1) | `EN`, `GPIO36`/`VP`, `GPIO39`/`VN`, `D34`, `D35`, `D32`, `D33`, `D25`, `D26`, `D27`, `D14`, `D12`, `D13`, `GND`, `VIN` |
 
-**Silkscreen caveat [OPEN]:** the recovered history records `VN` at both ends of the top row; a standard 30-pin DevKit V1 normally has `VIN` at that end and `VN` at the other. Confirm the printed labels on the physical board before relying on the end pins. The signals this build uses (`3V3`, `GND`, `D18`, `D21`, `D22`, `D27`) are unambiguous.
+Pad 1 is physically `VIN` (5 V input/output to the DevKit regulator), pad 13 `VN`, pad 14 `VP`; the schematic symbol pin 1 name was retained as `VN` so its unconnected net remains `unconnected-(U1-VN-Pad1)`. On the pointer carrier (F.Cu, 0°), pads 30..16 run left→right on the top row at `y = 23.57` and pads 15..1 left→right on the bottom row at `y = 46.43`, `x = 112.22..147.78`; used pads are pad 16 `3V3` (147.78, 23.57), pad 17 `GND` (145.24, 23.57), pad 2 `GND` (145.24, 46.43), pad 26 `D21`/SDA (122.38, 23.57), pad 29 `D22`/SCL (114.76, 23.57), pad 6 `D27`/XSHUT (135.08, 46.43) and pad 24 `D18`/BUTTON (127.46, 23.57). The recovered-history `VN`-at-both-ends caveat is resolved: the end pins are `VIN` (pad 1) and `VN` (pad 13).
 
 Used pins:
 
 | Signal | Pin | Note |
 |---|---|---|
-| I²C SDA | `D21` (GPIO21) | Bottom row, between `D19` and `RX0` |
-| I²C SCL | `D22` (GPIO22) | Bottom row, between `TX0` and `D23` |
-| ToF `XSHUT` | `D27` (GPIO27) | Top row, between `D14` and `D26`; driven, never floated |
-| Button | `D18` (GPIO18) | Bottom row, between `D5` and `D19`; `INPUT_PULLUP`, pressed LOW |
-| Onboard LED | `D2` (GPIO2) | Bottom row, between `D15` and `D4`; no external wire |
-| 3V3 rail | `3V3` | Bottom row, next to `GND` |
-| Ground rail | `GND` | Bottom row, next to `3V3`; top row also exposes `GND` |
+| I²C SDA | `D21` (GPIO21) | Top row, between `RX0` and `D19`; U1 pad 26 at (122.38, 23.57) |
+| I²C SCL | `D22` (GPIO22) | Top row, between `D23` and `TX0`; U1 pad 29 at (114.76, 23.57) |
+| ToF `XSHUT` | `D27` (GPIO27) | Bottom row, between `D26` and `D14`; U1 pad 6 at (135.08, 46.43); driven, never floated |
+| Button | `D18` (GPIO18) | Top row, between `D19` and `D5`; U1 pad 24 at (127.46, 23.57); `INPUT_PULLUP`, pressed LOW |
+| Onboard LED | `D2` (GPIO2) | Top row, between `D4` and `D15`; no external wire |
+| 3V3 rail | `3V3` | Top row, next to `GND`; U1 pad 16 at (147.78, 23.57) |
+| Ground rail | `GND` | Top row, next to `3V3` (pad 17 at 145.24, 23.57); bottom row also exposes `GND` (pad 2 at 145.24, 46.43) |
 
-Use the bottom-row `GND` next to the `3V3` feed and keep sensor returns on the same rail. **Never use the `VIN`/5 V pin as a ground.** The 30-pin board does not break out the SPI-flash pins.
+Use the top-row `GND` next to the `3V3` feed and keep sensor returns on the same rail. **Never use the `VIN`/5 V pin as a ground.** The 30-pin board does not break out the SPI-flash pins.
 
 ## Current wiring connections (authoritative)
 
@@ -145,7 +145,7 @@ At its 75 Hz maximum ODR, a status read plus a 6-byte data read is a few hundred
 
 ## Board layout zones (handheld layout)
 
-The board follows the provisional handheld layout in [`handheld/handheld-layout.json`](handheld/handheld-layout.json) (explained in [`handheld-layout.md`](handheld-layout.md)): a **160 x 55 mm** board. The earlier proportional markup (mapped 1:1 from SVG units to mm, which gave a 313 x 89 mm board) was erroneous for a hand-held device and is superseded.
+The board follows the provisional handheld layout in [`handheld/handheld-layout.json`](handheld/handheld-layout.json) (explained in [`handheld-layout.md`](handheld/handheld-layout.md)): a **160 x 55 mm** board. The earlier proportional markup (mapped 1:1 from SVG units to mm, which gave a 313 x 89 mm board) was erroneous for a hand-held device and is superseded.
 
 - **Blue ToF zone:** x = 10–36 mm, y = 18–36 mm (26 x 18 mm) on the **back** side. U3 (CJMCU-531) mounts inside it with its optical aperture facing out the back, so the ToF beam runs along the board normal (`-z`, out of the back face, away from the user) rather than in the board plane. Keep this zone clear of other components and obstructions, and keep hands out of the beam.
 - **Red user-side zone:** x = 38–157 mm, y = 2–53 mm on the **front** side. All other components mount inside it; the front side faces the user. SW1 sits directly left of the ESP32 (14.45 mm courtyard gap) for thumb reach, the 13.725 mm strip below the button is clear board for hand support, and the ESP32 USB connector is at the `+x` (right) board edge for flashing.
@@ -159,12 +159,12 @@ The carrier has four Ø2.8 mm NPTH mounting holes (H1-H4 at (10,10), (150,10), (
 
 ## Open items / verification checks
 
-- [ ] Inspect the physical 30-pin ESP32 DevKit V1 silkscreen, especially the `VN`/`VIN` end labels.
+- [ ] Inspect the physical 30-pin ESP32 DevKit V1 silkscreen and USB feature. The physical pinout and pad rows are verified from the supplied image and the footprint is corrected (`VIN` at pad 1, `VN` at pad 13, `VP` at pad 14; top row pads 30..16, bottom row pads 15..1); confirm the delivered board's markings, header spacing and connector position.
 - [ ] Verify physical module header pin orders and board dimensions against the footprints (U2, U3, U4, SW1).
 - [ ] Confirm U4 is an HMC5883L at `0x1E` (identity `"H43"`) and not a QMC5883L at `0x0D`.
 - [ ] Measure U2 and U4 onboard pull-ups; decide whether to populate or leave DNP R1/R2.
 - [ ] Confirm the module powers cleanly from 3V3 and SDA/SCL never exceed 3.3 V.
-- [ ] Physical fit check of the provisional 160 x 55 mm handheld board: button reach, clear hand-support area below the button, ToF aperture normal to the board, and USB access. The KiCad layout itself is complete and verified (ERC/DRC/parity 0, `check_pcb.py` 0 failures; see [`pcb-design.md`](pcb-design.md)).
+- [ ] Physical fit check of the provisional 160 x 55 mm handheld board: button reach, clear hand-support area below the button, ToF aperture normal to the board, and USB access. The KiCad layout itself is complete and verified (ERC/DRC/parity 0, `check_pcb.py` 43 PASS / 0 failures; see [`pcb-design.md`](pcb-design.md)).
 - [ ] Physical fit check of the two-shell casing (SolidCraft model, provisional): M2.5 hex bolts/nuts, boss alignment at H1-H4, ToF beam hole over the U3 aperture, USB and button openings, the 2.0 mm button-cap protrusion, and wall/tolerance clearances. Recess/counterbore and finish are not designed. The two shells are intended to be 3D printed (bolts/nuts are hardware, and the button cap is not printed): test-print `Case_Front` and `Case_Back` to verify clearances/shrink, USB-slot bridging and Ø2.8 hole size (ream if needed), and verify the chosen button cap fits the Ø7 opening and protrudes 2.0 mm.
 - [ ] Plan magnetometer placement away from ferromagnetic parts, cable, and battery; perform hard/soft-iron calibration.
 - [ ] Firmware integration (how magnetometer data is read, timestamped, and fused; whether DRDY is used) is **not** covered here.

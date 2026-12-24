@@ -6,9 +6,12 @@ Run from any directory:
     python3 electronics/pointer/check_pcb.py
 
 The checks cover board outline, copper stack, placement zones and courtyards,
-placement against the canonical handheld layout, net membership, track/via
-sizes, connectivity, GND pours, rule areas, and copper inside the blue ToF zone
-and antenna keep-out. Exits non-zero on any failed check.
+placement against the canonical handheld layout, U1 physical 30-pin pinout
+against the verified DevKit V1 board view (all 30 pad coordinates, nets and
+silkscreen labels, anchored to U1's Fab body/USB end and courtyard), net
+membership, track/via sizes, connectivity, GND pours, rule areas, and copper
+inside the blue ToF zone and antenna keep-out. Exits non-zero on any failed
+check.
 """
 import json
 import math
@@ -129,6 +132,110 @@ for i in range(len(refs)):
         if a[0] < bcy[2] and bcy[0] < a[2] and a[1] < bcy[3] and bcy[1] < a[3]:
             ov.append((refs[i], refs[j]))
 chk(not ov, f"no same-side courtyard overlaps ({ov})")
+
+# --- U1 physical 30-pin DevKit V1 pinout ------------------------------------
+# Independent of layout JSON/schematic: anchored to U1's Fab body rect, +X USB
+# feature and courtyard, and the verified physical 30-pin pinout (antenna end
+# -X, USB end +X, component-side view). Pad numbers and nets unchanged.
+PHYS_TOP = {  # pads 30..16 left->right (antenna -> USB), local -Y on F.Cu
+    30: "D23", 29: "D22", 28: "TX0", 27: "RX0", 26: "D21", 25: "D19",
+    24: "D18", 23: "D5", 22: "TX2", 21: "RX2", 20: "D4", 19: "D2",
+    18: "D15", 17: "GND", 16: "3V3",
+}
+PHYS_BOT = {  # pads 15..1 left->right (antenna -> USB), local +Y on F.Cu
+    15: "EN", 14: "VP", 13: "VN", 12: "D34", 11: "D35", 10: "D32",
+    9: "D33", 8: "D25", 7: "D26", 6: "D27", 5: "D14", 4: "D12",
+    3: "D13", 2: "GND", 1: "VIN",
+}
+PHYS_LABELS = {**PHYS_TOP, **PHYS_BOT}
+U1_NETS = {16: "+3V3", 2: "GND", 17: "GND", 26: "/I2C_SDA", 29: "/I2C_SCL",
+           6: "/TOF_XSHUT", 24: "/BUTTON"}
+
+fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
+u1 = fps["U1"]
+u1x, u1y = T(u1.GetPosition().x), T(u1.GetPosition().y)
+u1_side = "B" if u1.GetLayer() == pcbnew.B_Cu else "F"
+u1_rot = u1.GetOrientationDegrees() % 360
+chk(u1_side == "F" and abs(u1_rot) < 1e-6,
+    f"U1 on F.Cu, rotation 0 deg (got {u1_side}, {u1_rot})")
+
+fab_body = fab_usb = None
+for g in u1.GraphicalItems():
+    if not isinstance(g, pcbnew.PCB_SHAPE) or g.GetLayerName() not in ("F.Fab", "B.Fab"):
+        continue
+    bb = g.GetBoundingBox()
+    bx1, by1, bx2, by2 = T(bb.GetLeft()), T(bb.GetTop()), T(bb.GetRight()), T(bb.GetBottom())
+    if abs((bx2 - bx1) - 52.1) < 0.2 and abs((by2 - by1) - 29.1) < 0.2:
+        fab_body = (bx1, by1, bx2, by2)
+    if abs((bx2 - bx1) - 2.1) < 0.2 and abs((by2 - by1) - 8.1) < 0.2:
+        fab_usb = (bx1, by1, bx2, by2)
+u1cy = cys["U1"][0]
+u1_anchor_ok = (
+    fab_body is not None and fab_usb is not None
+    and abs((fab_body[0] + fab_body[2]) / 2 - u1x) < 0.05
+    and abs((fab_body[1] + fab_body[3]) / 2 - u1y) < 0.05
+    and fab_usb[0] > u1x + 25.5 and fab_usb[2] < u1x + 28.5
+    and abs((fab_usb[1] + fab_usb[3]) / 2 - u1y) < 0.05
+    and abs(u1cy[0] - (u1x - 26.275)) < 0.05
+    and abs(u1cy[2] - (u1x + 26.275)) < 0.05
+    and abs(u1cy[1] - (u1y - 14.775)) < 0.05
+    and abs(u1cy[3] - (u1y + 14.775)) < 0.05
+)
+chk(u1_anchor_ok,
+    f"U1 Fab body/USB feature/courtyard anchor: body 52x29 centered at origin, "
+    f"USB feature at +X end, courtyard +/-26.275 x +/-14.775 (body={fab_body}, usb={fab_usb})")
+
+# F.Cu: top row (-Y) pads 30..16 left->right, bottom row (+Y) pads 15..1.
+u1_expected = {}
+for p in range(16, 31):
+    u1_expected[p] = (u1x - 17.78 + (30 - p) * 2.54, u1y - 11.43)
+for p in range(1, 16):
+    u1_expected[p] = (u1x - 17.78 + (15 - p) * 2.54, u1y + 11.43)
+
+u1_pads = {int(p.GetNumber()): p for p in u1.Pads()}
+u1_pos_bad, u1_net_bad = [], []
+if sorted(u1_pads) != list(range(1, 31)) or len(list(u1.Pads())) != 30:
+    u1_pos_bad.append(("pad set", sorted(u1_pads)))
+for pnum in range(1, 31):
+    p = u1_pads.get(pnum)
+    if p is None:
+        continue
+    px, py = T(p.GetPosition().x), T(p.GetPosition().y)
+    ex, ey = u1_expected[pnum]
+    if abs(px - ex) > 0.01 or abs(py - ey) > 0.01:
+        u1_pos_bad.append((pnum, round(px, 3), round(py, 3), (round(ex, 3), round(ey, 3))))
+    got_net = p.GetNetname()
+    want_net = U1_NETS.get(pnum)
+    if want_net is not None:
+        if got_net != want_net:
+            u1_net_bad.append((pnum, want_net, got_net))
+    elif not got_net.startswith("unconnected-"):
+        u1_net_bad.append((pnum, "unconnected-*", got_net))
+chk(not u1_pos_bad,
+    f"U1 physical pinout: all 30 pad coordinates match verified DevKit V1 board view "
+    f"(F.Cu top row y={u1y-11.43:.2f} pads 30..16, bottom row y={u1y+11.43:.2f} pads 15..1) ({u1_pos_bad[:6]})")
+chk(not u1_net_bad,
+    f"U1 physical pinout: pad nets match physical row mapping (16=+3V3, 2/17=GND, 26=SDA, 29=SCL, "
+    f"6=TOF_XSHUT, 24=BUTTON; rest unconnected) ({u1_net_bad[:6]})")
+
+u1_texts = []
+for g in u1.GraphicalItems():
+    if not isinstance(g, pcbnew.PCB_SHAPE) and hasattr(g, "GetText") and hasattr(g, "GetPosition"):
+        u1_texts.append((g.GetText(), T(g.GetPosition().x), T(g.GetPosition().y)))
+u1_label_bad = []
+for pnum in range(1, 31):
+    px, ey = u1_expected[pnum]
+    ly = u1y - 13.33 if abs(ey - (u1y - 11.43)) < 1e-3 else u1y + 13.33
+    label = PHYS_LABELS[pnum]
+    found = [t for t in u1_texts if t[0] == label
+             and abs(t[1] - px) < 0.05 and abs(t[2] - ly) < 0.05]
+    if not found:
+        u1_label_bad.append((pnum, label, round(px, 2), round(ly, 2)))
+chk(not u1_label_bad
+    and not any(t[0] == "VN" and abs(t[1] - u1_expected[1][0]) < 0.05
+                and abs(t[2] - (u1y + 13.33)) < 0.05 for t in u1_texts),
+    f"U1 physical pinout: all 30 silkscreen pin labels at physical row positions "
+    f"(pad 1 VIN, pad 13 VN, pad 14 VP, pad 21 RX2, pad 22 TX2) ({u1_label_bad[:6]})")
 
 # --- placement against the canonical handheld layout ------------------------
 if layout is not None:

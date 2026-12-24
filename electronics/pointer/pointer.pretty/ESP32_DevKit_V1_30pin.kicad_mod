@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "auris-pointer")
 	(layer "F.Cu")
-	(descr "30-pin ESP32 DevKit V1 (ESP32-WROOM-32 / ESP32-D0WD-V3, CP2102). Two 1x15 2.54 mm headers, 22.86 mm row spacing, body 52x29 mm, micro-USB at +X end. Pad 1-15 = silkscreen top row, pad 16-30 = silkscreen bottom row (hardware.md). Header order is an ASSUMPTION pending physical check.")
+	(descr "30-pin ESP32 DevKit V1 (ESP32-WROOM-32 / ESP32-D0WD-V3, CP2102), physical 30-pin pinout verified from supplied board image. Two 1x15 2.54 mm headers, 22.86 mm row spacing, body 52x29 mm, antenna at -X end, USB at +X end. Component-side top row (local -Y, antenna to USB): pads 30..16 = D23, D22, TX0, RX0, D21, D19, D18, D5, GPIO17/TX2, GPIO16/RX2, D4, D2, D15, GND, 3V3. Bottom row (local +Y, antenna to USB): pads 15..1 = EN, GPIO36/VP, GPIO39/VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN. Pad numbers, symbol pin numbers and net assignments unchanged.")
 	(tags "ESP32 DevKit V1 WROOM-32 module carrier 2x15 2.54mm")
 	(attr through_hole)
 	(property "Reference" "REF**"
@@ -121,14 +121,14 @@
 		)
 	)
 	(pad "1" thru_hole rect
-		(at -17.78 -11.43)
+		(at 17.78 11.43)
 		(size 1.7 1.7)
 		(drill 1.0)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 	)
-	(fp_text user "VN"
-		(at -17.78 -13.33 0)
+	(fp_text user "VIN"
+		(at 17.78 13.33 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -138,472 +138,13 @@
 		)
 	)
 	(pad "2" thru_hole circle
-		(at -15.24 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "GND"
-		(at -15.24 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "3" thru_hole circle
-		(at -12.7 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D13"
-		(at -12.7 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "4" thru_hole circle
-		(at -10.16 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D12"
-		(at -10.16 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "5" thru_hole circle
-		(at -7.62 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D14"
-		(at -7.62 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "6" thru_hole circle
-		(at -5.08 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D27"
-		(at -5.08 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "7" thru_hole circle
-		(at -2.54 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D26"
-		(at -2.54 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "8" thru_hole circle
-		(at 0.0 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D25"
-		(at 0.0 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "9" thru_hole circle
-		(at 2.54 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D33"
-		(at 2.54 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "10" thru_hole circle
-		(at 5.08 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D32"
-		(at 5.08 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "11" thru_hole circle
-		(at 7.62 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D35"
-		(at 7.62 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "12" thru_hole circle
-		(at 10.16 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D34"
-		(at 10.16 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "13" thru_hole circle
-		(at 12.7 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "VN"
-		(at 12.7 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "14" thru_hole circle
-		(at 15.24 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "VP"
-		(at 15.24 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "15" thru_hole circle
-		(at 17.78 -11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "EN"
-		(at 17.78 -13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "16" thru_hole rect
-		(at -17.78 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "3V3"
-		(at -17.78 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "17" thru_hole circle
-		(at -15.24 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "GND"
-		(at -15.24 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "18" thru_hole circle
-		(at -12.7 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D15"
-		(at -12.7 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "19" thru_hole circle
-		(at -10.16 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D2"
-		(at -10.16 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "20" thru_hole circle
-		(at -7.62 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D4"
-		(at -7.62 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "21" thru_hole circle
-		(at -5.08 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "RX2"
-		(at -5.08 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "22" thru_hole circle
-		(at -2.54 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "TX2"
-		(at -2.54 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "23" thru_hole circle
-		(at 0.0 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D5"
-		(at 0.0 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "24" thru_hole circle
-		(at 2.54 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D18"
-		(at 2.54 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "25" thru_hole circle
-		(at 5.08 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D19"
-		(at 5.08 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "26" thru_hole circle
-		(at 7.62 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "D21"
-		(at 7.62 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "27" thru_hole circle
-		(at 10.16 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "RX0"
-		(at 10.16 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "28" thru_hole circle
-		(at 12.7 11.43)
-		(size 1.7 1.7)
-		(drill 1.0)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-	)
-	(fp_text user "TX0"
-		(at 12.7 13.33 0)
-		(layer "F.SilkS")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(pad "29" thru_hole circle
 		(at 15.24 11.43)
 		(size 1.7 1.7)
 		(drill 1.0)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 	)
-	(fp_text user "D22"
+	(fp_text user "GND"
 		(at 15.24 13.33 0)
 		(layer "F.SilkS")
 		(effects
@@ -613,15 +154,474 @@
 			)
 		)
 	)
+	(pad "3" thru_hole circle
+		(at 12.7 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D13"
+		(at 12.7 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "4" thru_hole circle
+		(at 10.16 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D12"
+		(at 10.16 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "5" thru_hole circle
+		(at 7.62 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D14"
+		(at 7.62 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "6" thru_hole circle
+		(at 5.08 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D27"
+		(at 5.08 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "7" thru_hole circle
+		(at 2.54 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D26"
+		(at 2.54 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "8" thru_hole circle
+		(at 0 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D25"
+		(at 0 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "9" thru_hole circle
+		(at -2.54 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D33"
+		(at -2.54 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "10" thru_hole circle
+		(at -5.08 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D32"
+		(at -5.08 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "11" thru_hole circle
+		(at -7.62 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D35"
+		(at -7.62 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "12" thru_hole circle
+		(at -10.16 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D34"
+		(at -10.16 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "13" thru_hole circle
+		(at -12.7 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "VN"
+		(at -12.7 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "14" thru_hole circle
+		(at -15.24 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "VP"
+		(at -15.24 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "15" thru_hole circle
+		(at -17.78 11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "EN"
+		(at -17.78 13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "16" thru_hole rect
+		(at 17.78 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "3V3"
+		(at 17.78 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "17" thru_hole circle
+		(at 15.24 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "GND"
+		(at 15.24 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "18" thru_hole circle
+		(at 12.7 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D15"
+		(at 12.7 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "19" thru_hole circle
+		(at 10.16 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D2"
+		(at 10.16 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "20" thru_hole circle
+		(at 7.62 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D4"
+		(at 7.62 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "21" thru_hole circle
+		(at 5.08 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "RX2"
+		(at 5.08 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "22" thru_hole circle
+		(at 2.54 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "TX2"
+		(at 2.54 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "23" thru_hole circle
+		(at 0 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D5"
+		(at 0 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "24" thru_hole circle
+		(at -2.54 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D18"
+		(at -2.54 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "25" thru_hole circle
+		(at -5.08 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D19"
+		(at -5.08 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "26" thru_hole circle
+		(at -7.62 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D21"
+		(at -7.62 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "27" thru_hole circle
+		(at -10.16 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "RX0"
+		(at -10.16 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "28" thru_hole circle
+		(at -12.7 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "TX0"
+		(at -12.7 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "29" thru_hole circle
+		(at -15.24 -11.43)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(fp_text user "D22"
+		(at -15.24 -13.33 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
 	(pad "30" thru_hole circle
-		(at 17.78 11.43)
+		(at -17.78 -11.43)
 		(size 1.7 1.7)
 		(drill 1.0)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 	)
 	(fp_text user "D23"
-		(at 17.78 13.33 0)
+		(at -17.78 -13.33 0)
 		(layer "F.SilkS")
 		(effects
 			(font

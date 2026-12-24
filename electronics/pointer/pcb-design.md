@@ -18,13 +18,15 @@ command result.
 | `pointer.kicad_sym` | Project-local symbols (custom symbols for the four modules and button, `MountingHole`, plus R, C, CP, `+3V3`, `GND`, `PWR_FLAG`) |
 | `pointer.pretty/` | Project-local footprints (`ESP32_DevKit_V1_30pin`, `GY521_MPU6050_Module`, `CJMCU531_VL53L1X_Module`, `GY271_HMC5883L_Module`, `SW_Push_4Leg_12mm`, `MountingHole_2.8mm_M2_5`, plus `C_Disc_D3.8mm_W2.6mm_P2.50mm`, `CP_Radial_D5.0mm_P2.00mm`, `R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal`) |
 | `sym-lib-table`, `fp-lib-table` | Project library tables using `${KIPRJMOD}` |
-| `check_pcb.py` | Reproducible `pcbnew` verification script for outline, placement against the handheld JSON, zones, courtyards, nets, track/via sizes, connectivity, pours, keep-outs, blue-zone copper, and the mechanical mounting holes; run `python3 pointer/check_pcb.py` from any directory |
+| `check_pcb.py` | Reproducible `pcbnew` verification script for outline, placement against the handheld JSON, zones, courtyards, nets, track/via sizes, connectivity, pours, keep-outs, blue-zone copper, the mechanical mounting holes, and the **U1 physical 30-pin pinout** anchored to the U1 Fab body/USB end/courtyard; run `python3 pointer/check_pcb.py` from any directory |
 | `handheld/` | Provisional ergonomic layout: canonical `handheld-layout.json`, `handheld-layout.md`, 1:1 mockup (SVG/PDF), generator and geometry checks. Owned separately; the PCB follows it. |
 
 All symbol/footprint libraries are project-local; nothing depends on global
-KiCad libraries. Footprint bodies, header ordering, and silk labels are drawn
-from the recovered module descriptions and are **assumed**, not measured — see
-OPEN items.
+KiCad libraries. The ESP32 30-pin physical pinout and pad rows are verified
+from the supplied pinout image and the footprint pads were rotated 180° to
+match (pad numbers/nets retained). Module bodies, U2/U3/U4 header ordering,
+and USB feature are drawn from the recovered/assumed module descriptions and
+remain **assumed**, not measured — see OPEN items.
 
 ## Board and zones
 
@@ -89,9 +91,20 @@ OPEN items.
 
 Notes:
 
-- U1's header rows are at `y = 23.57` (pads 1–15) and `y = 46.43`
-  (pads 16–30), `x = 112.22..147.78`, 2.54 mm pitch, 22.86 mm row spacing.
-  **The header order is an assumption** pending physical check.
+- U1's header rows are at `y = 23.57` (pads **30..16**) and `y = 46.43`
+  (pads **15..1**), `x = 112.22..147.78`, 2.54 mm pitch, 22.86 mm row spacing.
+  **The physical pinout is verified from the supplied image** and the footprint
+  pads were rotated 180° to the physical rows (pad numbers/nets retained):
+  top row left→right antenna→USB is `D23, D22(SCL), TX0, RX0, D21(SDA), D19,
+  D18, D5, GPIO17/TX2, GPIO16/RX2, D4, D2, D15, GND, 3V3`; bottom row is
+  `EN, GPIO36/VP, GPIO39/VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13,
+  GND, VIN`. Used pads: pad 16 `3V3` `(147.78, 23.57)`, pad 17 `GND`
+  `(145.24, 23.57)`, pad 2 `GND` `(145.24, 46.43)`, pad 26 `D21`/SDA
+  `(122.38, 23.57)`, pad 29 `D22`/SCL `(114.76, 23.57)`, pad 6 `D27`/XSHUT
+  `(135.08, 46.43)`, pad 24 `D18`/BUTTON `(127.46, 23.57)`. Pad 1 is physically
+  `VIN` (retained schematic pin/net name `VN`: `unconnected-(U1-VN-Pad1)`),
+  pad 13 `VN`, pad 14 `VP`. Delivered module body/silkscreen/USB feature remain
+  to verify.
 - C1, C3 have pad 1 (`+3V3`) directly under U2 pin 1 / U4 pin 1 and pad 2
   (`GND`) under pin 2, with pad rows at y = 46.5 (C1) and 23.0 (C3) so the
   decoupling loops to the module pins are short and do not overlap the module
@@ -110,9 +123,12 @@ Notes:
 - R1/R2 are placed and routed but marked DNP (footprint `DNP` flag and value
   `4.7k`); populate only after the pull-up audit in `hardware.md`. They sit in
   the free top-right strip above U1.
-- `U1` pad map: pads 1–15 = top silk row left→right (`VN,GND,D13,D12,D14,D27,
-  D26,D25,D33,D32,D35,D34,VN,VP,EN`), pads 16–30 = bottom row (`3V3,GND,D15,
-  D2,D4,RX2,TX2,D5,D18,D19,D21,RX0,TX0,D22,D23`).
+- `U1` physical pad map (antenna `-x` to USB `+x`, verified from supplied
+  image; pads 30..16 top row, pads 15..1 bottom row): top row =
+  `D23, D22/SCL, TX0, RX0, D21/SDA, D19, D18, D5, TX2/GPIO17, RX2/GPIO16, D4,
+  D2, D15, GND, 3V3`; bottom row = `EN, GPIO36/VP, GPIO39/VN, D34, D35, D32,
+  D33, D25, D26, D27, D14, D12, D13, GND, VIN`. Pad 1 is physically `VIN`
+  (retained net name `unconnected-(U1-VN-Pad1)`), pad 13 `VN`, pad 14 `VP`.
 - Module header orders (assumed, supported by silk labels on each carrier):
   - U2 GY-521: `VCC, GND, SCL, SDA, XDA, XCL, AD0, INT`
   - U3 CJMCU-531: `VCC, GND, SCL, SDA, XSHUT, GPIO1`
@@ -155,7 +171,8 @@ by `check_pcb.py`.
 
 No-connect (schematic no-connect flags; each has its own KiCad
 `unconnected-(...)` net in the PCB so schematic parity is clean): all unused
-ESP32 pins (23 pads, including onboard-LED `D2`, both `VN` pads and `VP`);
+ESP32 pins (23 pads, including onboard-LED `D2`, physically `VIN` pad 1 whose
+retained net name is `unconnected-(U1-VN-Pad1)`, `VN` pad 13 and `VP` pad 14);
 U2 `XDA`, `XCL`, `INT`; U3 `GPIO1`; U4 `DRDY`. No power flag errors (ERC
 clean) and no external 5 V rail on the board: `+3V3` comes only from the
 DevKit's onboard regulator at U1.16.
@@ -165,35 +182,35 @@ DevKit's onboard regulator at U1.16.
 Signal tracks 0.25 mm, `+3V3` 0.5 mm, vias 0.6 mm diameter / 0.3 mm drill
 (through 1–16, the only allowed via type), clearance 0.2 mm, copper-to-edge
 0.3 mm. All module/header pads are through-hole, so a THT pad is also a layer
-transition; the routed board uses 20 vias (6 `I2C_SCL`, 2 `BUTTON`, 12 `GND`,
-none on `+3V3`).
+transition; the routed board uses **19 vias** (5 `I2C_SCL`, 2 `BUTTON`,
+12 `GND`, none on `+3V3`).
 
 | Net | F.Cu (mm) | B.Cu (mm) | Vias | Route summary |
 | --- | --- | --- | --- | --- |
-| `+3V3` | 248.59 | 14.35 | 0 | U3.1 B.Cu stub (29.35,33.5)→(29.35,38.0) (4.5 mm; 2.5 mm inside the blue zone, exits at `y = 36`) then B.Cu (29.35,38.0)→C2.1 (39.2,38.0) (9.85 mm). F.Cu from C2.1 branches: up `x = 39.2` to `y = 23` then to C3.1 (51.42,23) and U4.1 (51.42,17.5); down `x = 39.2` to `y = 41.5`, across to U2.1/C1.1 at `x = 47.61`, down to `y = 52.5`, trunk `y ≈ 52.5` from `x = 47.61` to `x = 150`, up `x = 150` to `y = 19.5`, across to `x = 112`, up `x = 112` through R2.1 (112,17) and R1.1 (112,12) to C4.1 (112,6), plus vertical `x = 112.22` from `y = 52.5` to U1.16 (112.22,46.43). |
-| `I2C_SCL` | 139.95 | 132.73 | 6 | U3.3 B.Cu stub (24.27,33.5)→(24.27,38.5) (5.0 mm) → via (24.27,38.5) → F.Cu down `x = 24.27` to via (24.27,51.3) → B.Cu trunk `y = 51.3` from `x = 24.27` to `x = 152`. Taps: via (52.69,51.3) F.Cu up to U2.3 (52.69,41.5); via (68.5,51.3) F.Cu up `x = 68.5` to `y = 39.5`, left to `x = 56.5`, up to U4.3 (56.5,17.5); via (145.24,51.3) F.Cu up to U1.29 (145.24,46.43); via (152.0,51.3) F.Cu up `x = 152` to `y = 17`, left `y = 17` to R2.2 (119.62,17). |
-| `I2C_SDA` | 0 | 274.18 | 0 | All B.Cu, 12 segments: U3.4 (21.73,33.5) down `x = 21.73` to `y = 50.2`; trunk `y = 50.2` from `x = 21.73` to `x = 150`; tap to U2.4 by way of (55.23,50.2)→(55.23,41.5); to U4.4 by way of `x = 68.5` up from `y = 50.2` to `y = 19.2`, left to `x = 59.04`, up to U4.4 (59.04,17.5); to R1.2 by way of `x = 150` up to `y = 20`, left to `x = 124`, up to `y = 9`, left to `x = 119.62`, up to R1.2 (119.62,12); to U1.26 by way of (137.62,50.2)→(137.62,46.43). |
-| `TOF_XSHUT` | 0 | 131.80 | 0 | All B.Cu, 5 segments: U3.5 (19.19,33.5) up `x = 19.19` to `y = 15.5` (crossing the blue zone to its top edge `y = 18`); across `y = 15.5` to `x = 123`; down `x = 123` to `y = 21.9`; across to `x = 124.92`; down to U1.6 (124.92,23.57). |
-| `BUTTON` | 72.51 | 2.60 | 2 | SW1.1 (79.5,32.5)–SW1.2 (79.5,37.5) (5 mm); down `x = 79.5` to `y = 50.5`; across `y = 50.5` to `x = 111.2`; up to `y = 49.4`; via (111.2,49.4); B.Cu hop to via (113.8,49.4) (2.6 mm, crosses the `+3V3` F.Cu vertical at `x = 112.22`); F.Cu across `y = 49.4` to `x = 132.54`; up to U1.24 (132.54,46.43). |
+| `+3V3` | 244.74 | 14.35 | 0 | U3.1 B.Cu stub (29.35,33.5)→(29.35,38.0) (4.5 mm; 2.5 mm inside the blue zone, exits at `y = 36`) then B.Cu (29.35,38.0)→C2.1 (39.2,38.0) (9.85 mm). F.Cu from C2.1 branches: up `x = 39.2` to `y = 23` then to C3.1 (51.42,23) and U4.1 (51.42,17.5); down `x = 39.2` to `y = 41.5`, across to U2.1/C1.1 at `x = 47.61`, down to `y = 52.5`, trunk `y ≈ 52.5` from `x = 47.61` to `x = 150`, up `x = 150` to `y = 19.5`, across to `x = 112`, up `x = 112` through R2.1 (112,17) and R1.1 (112,12) to C4.1 (112,6); U1.16 (147.78,23.57) connects east to the `x = 150` vertical at `y = 23.57` (the vertical is split at that junction; no `x = 112.22` vertical). |
+| `I2C_SCL` | 135.08 | 144.16 | 5 | U3.3 B.Cu stub (24.27,33.5)→(24.27,38.5) (5.0 mm) → via (24.27,38.5) → F.Cu down `x = 24.27` to via (24.27,51.3) → B.Cu trunk `y = 51.3` from `x = 24.27` to `x = 152`. Taps: via (52.69,51.3) F.Cu up to U2.3 (52.69,41.5); via (68.5,51.3) F.Cu up `x = 68.5` to `y = 39.5`, left to `x = 56.5`, up to U4.3 (56.5,17.5); via (152.0,51.3) F.Cu up `x = 152` to `y = 17`, left `y = 17` to R2.2 (119.62,17). U1.29 (114.76,23.57) connects F.Cu up `x = 114.76` to `y = 17`, east to R2.2 (119.62,17); the old U1.29/via branch at `x = 145.24` was removed. |
+| `I2C_SDA` | 0 | 309.46 | 0 | All B.Cu, 14 segments: U3.4 (21.73,33.5) down `x = 21.73` to `y = 50.2`; trunk `y = 50.2` from `x = 21.73` to `x = 150`; tap to U2.4 by way of (55.23,50.2)→(55.23,41.5); to U4.4 by way of `x = 68.5` up from `y = 50.2` to `y = 19.2`, left to `x = 59.04`, up to U4.4 (59.04,17.5); to R1.2 by way of `x = 150` up to `y = 20`, left to `x = 124`, up to `y = 9`, left to `x = 119.62`, up to R1.2 (119.62,12); to U1.26 by way of U1.26 (122.38,23.57) down `x = 122.38` to `y = 35`, east to `x = 150` joining the existing `x = 150` SDA vertical (split at `y = 35`). |
+| `TOF_XSHUT` | 0 | 168.36 | 0 | All B.Cu, 5 segments: U3.5 (19.19,33.5) up `x = 19.19` to `y = 15.5` (crossing the blue zone to its top edge `y = 18`); across `y = 15.5` to `x = 121.11`; down `x = 121.11` through a pad gap to `y = 48.2`; across to `x = 135.08`; up to U1.6 (135.08,46.43). |
+| `BUTTON` | 90.29 | 2.60 | 2 | SW1.1 (79.5,32.5)–SW1.2 (79.5,37.5) (5 mm); down `x = 79.5` to `y = 50.5`; across `y = 50.5` to `x = 111.2`; up to `y = 49.4`; via (111.2,49.4); B.Cu hop to via (113.8,49.4) (2.6 mm); F.Cu across `y = 49.4` to `x = 126.19`, up `x = 126.19` through a pad gap to `y = 28`, east to `x = 127.46`, then up to U1.24 (127.46,23.57). |
 | `GND` | 5.0 | 3.7 | 12 | F.Cu/B.Cu pours + 12 GND vias (11 stitching plus the U3.2 exit via at (26.81,37.2)); explicit short tracks: SW1.3–SW1.4 pair (F.Cu, 5 mm at `x = 86.5`), U3.2 B.Cu stub (26.81,33.5)→(26.81,37.2). |
 
-Total routed track length 1025.41 mm (F.Cu + B.Cu, excluding pour), 50 track
-segments.
+Total routed track length **1117.74 mm** (F.Cu 475.11 mm, B.Cu 642.63 mm,
+excluding pour), **56 track segments**, **19 vias**.
 
 - **I²C pair:** SDA and SCL leave U3 as adjacent B.Cu stubs (SCL `x = 24.27`,
   SDA `x = 21.73`) and run on B.Cu trunks toward the U1 end (SCL `y = 51.3`,
   SDA `y = 50.2`), tapping the U2/U4 module pins and the R1/R2 and U1 pads.
-  SDA stays on B.Cu for its whole 274.18 mm (0 vias); SCL changes layer 6 times
-  (B.Cu from U3.3 to the via at (24.27,38.5), F.Cu down to the via at
-  (24.27,51.3), then F.Cu taps from the B.Cu trunk at x = 52.69 for U2.3,
-  x = 68.5 for U4.3, x = 145.24 for U1.29, and x = 152 for R2.2).
-- **GND:** full-board pours on F.Cu (7231.0 mm² filled) and B.Cu
-  (7178.8 mm² filled), 0.25 mm clearance/min-thickness, thermal relief on pads,
-  always-remove-islands, clipped by the two rule areas. 20 vias total, all
-  0.6/0.3: 12 GND vias (11 stitching vias at (5,5), (10,50), (40,10), (75,23),
-  (80,8), (90,54), (95,45), (100,8), (135,10), (155,10), (155,48) plus the
-  U3.2 exit via at (26.81,37.2)), 6 `I2C_SCL` vias, and 2 `BUTTON` vias; no
-  `+3V3` vias. C2.2 and the other GND pads are through-hole pads inside the
+  SDA stays on B.Cu for its whole 309.46 mm (0 vias); SCL uses 5 vias (B.Cu
+  from U3.3 to the via at (24.27,38.5), F.Cu down to the via at (24.27,51.3),
+  then F.Cu taps from the B.Cu trunk at x = 52.69 for U2.3, x = 68.5 for U4.3,
+  and x = 152 for R2.2; U1.29 connects F.Cu up x = 114.76 to R2.2 at y = 17).
+- **GND:** full-board pours on F.Cu (**7191.2 mm²** filled) and B.Cu
+  (**7110.6 mm²** filled), 0.25 mm clearance/min-thickness, thermal relief on
+  pads, always-remove-islands, clipped by the two rule areas. **19 vias**
+  total, all 0.6/0.3: 12 GND vias (11 stitching vias at (5,5), (10,50), (40,10),
+  (75,23), (80,8), (90,54), (95,45), (100,8), (135,10), (155,10), (155,48) plus
+  the U3.2 exit via at (26.81,37.2)), 5 `I2C_SCL` vias, and 2 `BUTTON` vias;
+  no `+3V3` vias. C2.2 and the other GND pads are through-hole pads inside the
   pours.
 - **Copper in the blue zone (verified):** only U3's own five B.Cu header stubs
   (`+3V3`, `GND`, `I2C_SCL`, `I2C_SDA`, `TOF_XSHUT`) run from the pads at
@@ -201,7 +218,8 @@ segments.
   `I2C_SCL` (x = 24.27) run down, 2.5 mm inside the zone to its bottom edge
   `y = 36`, then continue outside it (to y = 38.0, 37.2, 50.2 and 38.5). The
   `TOF_XSHUT` stub (x = 19.19) runs up across the zone and leaves at its top
-  edge `y = 18` (15.5 mm inside), continuing to `y = 15.5`. There are no vias
+  edge `y = 18` (15.5 mm inside), continuing to `y = 15.5` and across to
+  `x = 121.11` before dropping to U1.6 (135.08,46.43). There are no vias
   inside the zone (nearest is the GND via (26.81,37.2), 1.2 mm below; the SCL
   via (24.27,38.5) is 2.5 mm below), no non-U3 pads, no F.Cu tracks, no
   foreign-net tracks, and no pour. U3 pad 6 (`GPIO1`) is unconnected and out of
@@ -285,13 +303,20 @@ only design files.
 
 4. **Python board checks** (retained script `check_pcb.py`, using the `pcbnew`
    API; run from any directory as `python3 electronics/pointer/check_pcb.py`;
-   result: 38 PASS checks, `Done; failures: 0`)
+   result: **43 PASS checks, `Done; failures: 0`**, exit 0)
 
    - outline 160.00 × 55.00 mm at (0,0), matching `handheld-layout.json`;
      2 copper layers, thickness 1.6 mm;
    - every footprint's origin, side, and rotation matches `handheld-layout.json`
      and the footprint set matches it exactly (11 electrical components plus the
      mechanical mounting holes H1-H4);
+   - **U1 physical 30-pin pinout check** anchored independently to U1's Fab
+     body, +X USB feature and courtyard: all 30 pad coordinates match the
+     verified board view (F.Cu top row `y = 23.57` pads 30..16; bottom row
+     `y = 46.43` pads 15..1), used pad nets match (`16=+3V3`, `2/17=GND`,
+     `26=SDA`, `29=SCL`, `6=TOF_XSHUT`, `24=BUTTON`), and all 30 silkscreen
+     labels are at the physical row positions (pad 1 `VIN`, pad 13 `VN`,
+     pad 14 `VP`, pad 21 `RX2`, pad 22 `TX2`);
    - U3 on B.Cu; U3 courtyard `(12.73,20.23)–(33.27,33.77)` inside blue zone
      (10..36, 18..36); C2 on F.Cu with courtyard
      `(38.12,36.42)–(42.77,39.58)` inside red zone (38..157, 2..53); **all**
@@ -307,7 +332,8 @@ only design files.
    - net membership for all six connected nets matches the schematic pin sets
      and U3 pads 1–5 carry `+3V3`, `GND`, `I2C_SCL`, `I2C_SDA`, `TOF_XSHUT`;
      no unexpected connected nets;
-   - track widths: signals 0.25 mm, `+3V3` 0.5 mm; all 20 vias 0.6/0.3 mm;
+   - track widths: signals 0.25 mm, `+3V3` 0.5 mm; all **19 vias** 0.6/0.3 mm
+     (5 SCL, 2 BUTTON, 12 GND);
    - unconnected items / airwires = 0;
    - GND pours exist on F.Cu and B.Cu; two rule areas (ToF zone, antenna
      keep-out) ban pour only; pour absent inside the blue zone and antenna
@@ -331,9 +357,9 @@ footprints.
 | Casing 3D printing (shells only) | **OPEN** — only the two shells are intended to be 3D printed (polymer; material/process TBD). `Case_Button` is not printed: it is separate placeholder geometry for a purchased button cap/switch actuator (part TBD — verify Ø5.5 placeholder/Ø7 opening, 0.75 mm radial clearance and 2.0 mm protrusion when chosen). Bolts/nuts are not printed. `casing.print_notes` records: print only `Case_Front`/`Case_Back`; open trays printed outer-face-down; USB slot (8 × 3.6 mm) bridge may need support; clearances/shrink unadjusted (2.0 mm walls, Ø4.4 boss with Ø2.8 hole = 0.8 mm radial wall, 0.75 mm radial button clearance); Ø2.8 holes may need reaming; no fillets/draft/lip/gasket/thread inserts. Test-print and fit check required. |
 | ToF beam normal to the board | **ASSUMPTION** — the aperture faces out the back (`-z` board normal), per U3's back-side mounting. Confirm the module's optical centre and aperture geometry on the delivered part. |
 | Module header order (U2 8-pin, U3 6-pin, U4 5-pin) | **OPEN** — assumed from `hardware.md`; verify against delivered physical boards before assembly. Silk labels every header pin by function; if an order differs, the footprint pad positions/nets must be corrected (schematic symbols stay per-function). |
-| ESP32 DevKit V1 header order and silk `VN`/`VIN` duplicate | **OPEN** — recovered pin map has `VN` twice; both are NC here, and the used pins (`3V3, GND, D18, D21, D22, D27`) are unambiguous. Check physical silkscreen and header spacing (assumed 22.86 mm rows, 1×15, body 52×29 mm, USB at `+x`). |
+| ESP32 DevKit V1 header order and silk `VN`/`VIN` duplicate | **PINOUT RESOLVED from supplied image; footprint pads rotated 180° to physical rows** — top row pads 30..16 = `D23..3V3`, bottom row pads 15..1 = `EN..VIN`; pad 1 physically `VIN` (retained `unconnected-(U1-VN-Pad1)`), pad 13 `VN`, pad 14 `VP`; all 30 pads/nets/labels checked by `check_pcb.py`. **Still verify** delivered board silkscreen, header spacing (assumed 22.86 mm rows, 1×15, body 52×29 mm) and USB feature at `+x`. |
 | Button body/leg pitch | **OPEN** — 12 mm 4-leg generic footprint; verify delivered part leg spacing and contact pairing (assumed pads 1–2 / 3–4 joined). |
-| Module body outlines / mounting holes | **OPEN** — courtyard/body sizes are assumed (GY-521 21×16, CJMCU-531 20×13, GY-271 21×15, DevKit 52×29 mm); measure delivered modules and adjust footprints if mechanical supports/enclosure need changes. The board's H1-H4 mounting holes and the shell bosses are provisional. |
+| Module body outlines / mounting holes | **OPEN** — courtyard/body sizes are assumed (GY-521 21×16, CJMCU-531 20×13, GY-271 21×15, DevKit 52×29 mm); the U1 physical pinout is verified/corrected but the delivered DevKit body/silkscreen/USB feature and the other module bodies still need measurement; adjust footprints if mechanical supports/enclosure need changes. The board's H1-H4 mounting holes and the shell bosses are provisional. |
 | R1/R2 pull-up population | **DNP** — fit only after measuring GY-521 and GY-271 onboard pull-ups (see `hardware.md` audit). Both footprints are placed in the top-right strip and remain DNP/value 4.7k in the PCB. |
 | GY-271 chip identity (HMC5883L `0x1E` vs QMC5883L `0x0D`) | **OPEN** — verify on delivery; same footprint/wiring either way. |
 | Copper weight / stackup | **ASSUMPTION** — 1 oz outer described in the current estimate; set at fab order. |

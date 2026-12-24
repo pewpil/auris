@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "headpiece")(type "KiCad")(uri "${KIPRJMOD}/headpiece.kicad_sym")(options "")(descr "Auris headpiece board project symbols"))
+)
