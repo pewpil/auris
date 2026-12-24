@@ -755,7 +755,8 @@ svg { display: block; }
   min-height: 560px;
 }
 
-.page-pointer {
+.page-pointer,
+.page-headpiece {
   display: flex;
   flex-direction: column;
   min-height: 560px;
@@ -830,16 +831,19 @@ svg { display: block; }
 }
 
 /* Pointer view ---------------------------------------------- */
-.pointer-main { gap: var(--spacing-32); }
+.pointer-main,
+.headpiece-main { gap: var(--spacing-32); }
 
-.pointer-layout {
+.pointer-layout,
+.headpiece-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.8fr);
   gap: var(--spacing-24);
   align-items: start;
 }
 
-.pointer-stage {
+.pointer-stage,
+.headpiece-stage {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1016,7 +1020,8 @@ svg { display: block; }
 
 .stage-fallback .button { margin-top: var(--spacing-4); }
 
-.pointer-readout {
+.pointer-readout,
+.headpiece-readout {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
@@ -1045,6 +1050,9 @@ svg { display: block; }
   padding-bottom: var(--spacing-12);
   border-bottom: 1px solid var(--border);
 }
+
+.readout-row dt,
+.readout-row dd { margin: 0; }
 
 .readout-row:last-child { padding-bottom: 0; border-bottom: 0; }
 
@@ -1100,13 +1108,20 @@ svg { display: block; }
   .empty-mark { width: var(--spacing-48); height: var(--spacing-48); }
   .gate { padding: var(--spacing-24); margin-block: var(--spacing-12); }
 
-  .pointer-main { gap: var(--spacing-24); }
-  .pointer-layout { grid-template-columns: 1fr; gap: var(--spacing-16); }
+  /* Desktop navigation moves to a second row on mobile viewports */
+  .app-header { align-items: flex-start; }
+  .header-actions { flex: 1 1 100%; justify-content: flex-end; }
+
+  .pointer-main,
+  .headpiece-main { gap: var(--spacing-24); }
+  .pointer-layout,
+  .headpiece-layout { grid-template-columns: 1fr; gap: var(--spacing-16); }
   .stage-bar { align-items: flex-start; }
   .stage-viewport { min-height: 13rem; padding: var(--spacing-12); }
   .stage-label { display: none; }
   .stage-fallback { padding: var(--spacing-16); }
-  .pointer-readout { padding: var(--spacing-24); box-shadow: none; }
+  .pointer-readout,
+  .headpiece-readout { padding: var(--spacing-24); box-shadow: none; }
 }
 
 /* ============================================================
@@ -1266,6 +1281,15 @@ svg { display: block; }
       <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 10H4" />
         <path d="m9.5 4.5-5.5 5.5 5.5 5.5" />
+      </g>
+    </symbol>
+    <symbol id="icon-headpiece" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.25 11.75V9.5a6.75 6.75 0 0 1 13.5 0v2.25" />
+        <path d="M2.75 11.75h1.5v3.75h-1.5a1.25 1.25 0 0 1-1.25-1.25v-1.25a1.25 1.25 0 0 1 1.25-1.25Z" />
+        <path d="M15.75 11.75h1.5a1.25 1.25 0 0 1 1.25 1.25v1.25a1.25 1.25 0 0 1-1.25 1.25h-1.5v-3.75Z" />
+        <rect x="8" y="2.25" width="4" height="2.75" rx=".75" />
+        <circle cx="10" cy="3.65" r=".6" fill="currentColor" stroke="none" />
       </g>
     </symbol>
 
@@ -1730,6 +1754,10 @@ svg { display: block; }
                   <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pointer" /></svg>
                   Pointer view
                 </a>
+                <a class="button quiet" href="#frame-headpiece">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-headpiece" /></svg>
+                  Headpiece view
+                </a>
                 <a class="button quiet" href="#frame-login" data-when="empty loading error">
                   <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signout" /></svg>
                   Sign out
@@ -1840,6 +1868,10 @@ svg { display: block; }
                 <span class="brand-note">Test administration</span>
               </div>
               <div class="header-actions">
+                <a class="button quiet" href="#frame-headpiece">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-headpiece" /></svg>
+                  Headpiece view
+                </a>
                 <a class="button quiet" href="#frame-home">
                   <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-left" /></svg>
                   Dashboard
@@ -2184,6 +2216,386 @@ svg { display: block; }
         </div>
       </div>
     </article>
+
+    <!-- ========================================================
+         Headpiece view · /headpiece
+         ======================================================== -->
+    <article class="frame" id="frame-headpiece" data-state="ready" data-viewport="desktop">
+      <div class="frame-bar">
+        <div class="frame-id">
+          <span class="frame-kicker">Route</span>
+          <span class="frame-name">/headpiece</span>
+        </div>
+        <div class="frame-controls">
+          <div class="tabs" role="group" aria-label="Headpiece state">
+            <button class="tab" type="button" data-set-state="ready" aria-pressed="true">Ready</button>
+            <button class="tab" type="button" data-set-state="loading" aria-pressed="false">Loading</button>
+            <button class="tab" type="button" data-set-state="unavailable" aria-pressed="false">Unavailable</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Viewport">
+            <button class="tab" type="button" data-set-viewport="desktop" aria-pressed="true">Desktop</button>
+            <button class="tab" type="button" data-set-viewport="mobile" aria-pressed="false">Mobile</button>
+          </div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="viewport">
+          <div class="page page-headpiece">
+            <header class="app-header">
+              <div class="brand">
+                <span class="wordmark">Auris</span>
+                <span class="brand-note">Test administration</span>
+              </div>
+              <div class="header-actions">
+                <a class="button quiet" href="#frame-pointer">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pointer" /></svg>
+                  Pointer view
+                </a>
+                <a class="button quiet" href="#frame-home">
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-left" /></svg>
+                  Dashboard
+                </a>
+              </div>
+            </header>
+            <main class="app-main headpiece-main">
+              <header class="page-head">
+                <h1 class="page-title">Headpiece view</h1>
+                <p class="page-lede">A provisional model of the headpiece carrier. Choose a view to inspect the camera, sensors and ESP32; the notes beside it name each part.</p>
+              </header>
+              <div class="headpiece-layout">
+                <section
+                  class="headpiece-stage"
+                  aria-labelledby="hp-stage-title"
+                  data-attr-when="loading"
+                  data-attr="aria-busy"
+                  data-attr-value="true"
+                >
+                  <div class="stage-bar">
+                    <div class="stage-heading">
+                      <h2 class="stage-title" id="hp-stage-title">Headpiece model</h2>
+                      <span class="stage-badge">Provisional</span>
+                    </div>
+                    <div class="stage-presets" role="group" aria-label="View preset">
+                      <button class="stage-preset" type="button" data-view="front" aria-pressed="true" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Front</button>
+                      <button class="stage-preset" type="button" data-view="back" aria-pressed="false" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Back</button>
+                      <button class="stage-preset" type="button" data-view="top" aria-pressed="false" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Top</button>
+                      <button class="stage-preset" type="button" data-view="reset" data-attr-when="loading unavailable" data-attr="disabled" data-attr-value="true">Reset view</button>
+                    </div>
+                  </div>
+                  <figure class="stage-figure" aria-describedby="hp-stage-summary">
+                    <div class="stage-viewport" data-when="ready">
+                      <svg class="stage-art" viewBox="0 0 660 300" role="img" aria-labelledby="hp-art-title hp-art-desc">
+                        <title id="hp-art-title">Headpiece model</title>
+                        <desc id="hp-art-desc">96 by 48 millimetre provisional headpiece carrier in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls, on a dark stage, shown from the front or outward face. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera module CAM1, which sits front-left on 4.0 millimetre standoffs with its Ø10 millimetre lens pointing outward. Integral strap keepers sit on the left and right outer sides near the top, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. CAM1 is screwed only and has no electrical connection to the ESP32 or carrier; its own USB cable exits left through the Case_Front opening directly to the host. On the front centre-right, U2 GY-521 (MPU6050) head IMU sits above U3 GY-271 (HMC5883L) magnetometer, beside 100 nF caps C1 and C2, 100 µF cap C3, and 4.7 kΩ pull-ups R1 and R2 (DNP by default). The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right with its antenna keep-out at its -x end; its own USB cable exits right through the Case_Back opening directly to the host. The casing is closed by four M2.5 hex bolts through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; camera holes H5–H8 pass through under CAM1. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.</desc>
+
+                        <!-- stage floor -->
+                        <ellipse cx="312" cy="254" rx="230" ry="10" fill="#000000" opacity=".30" />
+                        <ellipse cx="312" cy="254" rx="140" ry="6" fill="#000000" opacity=".22" />
+
+                        <!-- front and top share the front shell plan; top adds the plan centreline -->
+                        <g data-view-group="front top">
+                          <!-- two-shell casing ghost: outer 102 × 54 mm, walls 2 mm -->
+                          <rect x="108" y="30" width="408" height="216" rx="14" fill="var(--stage-panel)" opacity=".45" />
+                          <rect x="116" y="38" width="392" height="200" rx="10" fill="none" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 4" opacity=".28" />
+                          <rect x="120" y="234" width="384" height="6" rx="3" fill="var(--stage-board-edge)" opacity=".35" />
+                          <rect x="120" y="42" width="384" height="192" rx="8" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                          <rect x="108" y="30" width="408" height="216" rx="14" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="5 4" opacity=".7" />
+
+                          <!-- integral strap keepers on left and right outer sides, upper region: 22 × 4 mm slots -->
+                          <rect x="80" y="28" width="28" height="94" rx="6" fill="var(--stage-panel)" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".9" />
+                          <rect x="86" y="31" width="16" height="88" rx="3" fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1.25" opacity=".9" />
+                          <rect x="516" y="28" width="28" height="94" rx="6" fill="var(--stage-panel)" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".9" />
+                          <rect x="522" y="31" width="16" height="88" rx="3" fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1.25" opacity=".9" />
+
+                          <path data-view-group="top" hidden d="M120 138h384" fill="none" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 6" opacity=".4" />
+
+                          <!-- Case_Front integral Ø4.4 bosses at H1–H4 (z 1.6..14.1), then the hex nuts, mounting holes and Ø2.5 bolt shanks -->
+                          <g fill="var(--stage-panel)" stroke="var(--stage-muted)" stroke-width="1" opacity=".6">
+                            <circle cx="140" cy="62" r="8.8" />
+                            <circle cx="484" cy="62" r="8.8" />
+                            <circle cx="140" cy="214" r="8.8" />
+                            <circle cx="484" cy="214" r="8.8" />
+                          </g>
+                          <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <polygon points="146.41,58.3 146.41,65.7 140,69.4 133.59,65.7 133.59,58.3 140,54.6" />
+                            <polygon points="490.41,58.3 490.41,65.7 484,69.4 477.59,65.7 477.59,58.3 484,54.6" />
+                            <polygon points="146.41,210.3 146.41,217.7 140,221.4 133.59,217.7 133.59,210.3 140,206.6" />
+                            <polygon points="490.41,210.3 490.41,217.7 484,221.4 477.59,217.7 477.59,210.3 484,206.6" />
+                          </g>
+                          <g fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1">
+                            <circle cx="140" cy="62" r="5.6" />
+                            <circle cx="484" cy="62" r="5.6" />
+                            <circle cx="140" cy="214" r="5.6" />
+                            <circle cx="484" cy="214" r="5.6" />
+                          </g>
+                          <g fill="var(--stage-line)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <circle cx="140" cy="62" r="5" />
+                            <circle cx="484" cy="62" r="5" />
+                            <circle cx="140" cy="214" r="5" />
+                            <circle cx="484" cy="214" r="5" />
+                          </g>
+
+                          <!-- CAM1 on 4.0 mm standoffs; Ø10 lens visible through the Ø26 Case_Front aperture -->
+                          <rect x="150" y="88" width="100" height="100" rx="4" fill="var(--stage-module)" stroke="var(--stage-border)" stroke-width="1.25" />
+                          <circle cx="200" cy="138" r="20" fill="var(--stage-bg)" stroke="var(--stage-front)" stroke-width="1.5" />
+                          <circle cx="200" cy="138" r="8" fill="var(--stage-front-zone)" stroke="var(--stage-tof)" stroke-width="1" opacity=".9" />
+                          <circle cx="194" cy="132" r="2" fill="var(--stage-front)" opacity=".7" />
+                          <g fill="var(--stage-bg)" stroke="var(--stage-muted)" stroke-width="1">
+                            <circle cx="160" cy="98" r="4.4" />
+                            <circle cx="240" cy="98" r="4.4" />
+                            <circle cx="160" cy="178" r="4.4" />
+                            <circle cx="240" cy="178" r="4.4" />
+                          </g>
+                          <rect x="150" y="120" width="14" height="36" rx="2" fill="var(--stage-board-edge)" stroke="var(--stage-front)" stroke-width="1" />
+                          <rect x="150" y="88" width="100" height="100" rx="4" fill="none" stroke="var(--stage-front)" stroke-width="1.25" stroke-dasharray="3 5" />
+
+                          <!-- Case_Front Ø26 aperture and left USB-C exit; camera's own cable goes directly to the host -->
+                          <circle cx="200" cy="138" r="52" fill="none" stroke="var(--stage-front)" stroke-width="1.5" />
+                          <rect x="100" y="128" width="16" height="20" rx="2" fill="var(--stage-bg)" stroke="var(--stage-front)" stroke-width="1.25" />
+                          <path d="M150 138 116 138 100 144 48 144" fill="none" stroke="var(--stage-front)" stroke-width="1.25" />
+                          <rect x="32" y="139" width="16" height="10" rx="2" fill="var(--stage-board-edge)" stroke="var(--stage-front)" stroke-width="1" />
+
+                          <!-- Case_Back right USB opening and ESP32 cable, ghosted from the front -->
+                          <rect x="508" y="128" width="16" height="20" rx="2" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+                          <path d="M496 138 508 138 524 144 616 144" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".55" />
+                          <rect x="616" y="139" width="16" height="10" rx="2" fill="none" stroke="var(--stage-tof)" stroke-width="1" stroke-dasharray="3 3" opacity=".55" />
+
+                          <!-- back-side ESP32 ghost -->
+                          <rect x="280" y="80" width="208" height="116" rx="4" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".6" />
+                          <path d="M288 90 284 98 292 106 284 114 292 122 284 130 288 136" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+
+                          <!-- antenna keep-out on both layers -->
+                          <rect x="268" y="82" width="38" height="112" rx="2" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".65" />
+
+                          <!-- U2 head IMU above U3 magnetometer -->
+                          <rect x="308.9" y="62.9" width="86.2" height="66.2" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" stroke-width="1" />
+                          <rect x="308.9" y="148.9" width="86.2" height="62.2" rx="3" fill="var(--stage-module)" stroke="var(--stage-border)" stroke-width="1" />
+
+                          <!-- passives: C1/C2 100 nF, C3 100 µF, DNP pull-ups R1/R2 -->
+                          <rect x="309.4" y="136" width="14" height="6" rx="1" fill="var(--stage-board-edge)" />
+                          <rect x="324.7" y="221" width="14" height="6" rx="1" fill="var(--stage-board-edge)" />
+                          <circle cx="284" cy="66" r="10" fill="var(--stage-board-edge)" stroke="var(--stage-line)" stroke-width="1" />
+                          <rect x="404" y="52" width="39" height="7" rx="1" fill="var(--stage-board-edge)" />
+                          <rect x="404" y="68" width="39" height="7" rx="1" fill="var(--stage-board-edge)" />
+
+                          <!-- labels -->
+                          <text class="stage-label" x="112" y="20">Case_Front · 102 × 54 mm</text>
+                          <text class="stage-label" x="432" y="20">30.1 mm thick</text>
+                          <text class="stage-label" x="342" y="53">96 × 48 mm</text>
+                          <text class="stage-label" x="8" y="88">strap keeper</text>
+                          <path d="M74 84h12" fill="none" stroke="var(--stage-muted)" stroke-width="1" opacity=".7" />
+                          <text class="stage-label" x="548" y="88">22 × 4 mm slot</text>
+                          <path d="M546 84h-8" fill="none" stroke="var(--stage-muted)" stroke-width="1" opacity=".7" />
+                          <text class="stage-label stage-label-front" x="150" y="60">front · camera mount</text>
+                          <text class="stage-label stage-label-front" x="200" y="80" text-anchor="middle">Ø26 lens aperture</text>
+                          <text class="stage-label" x="200" y="178" text-anchor="middle">CAM1 · OV9281</text>
+                          <text class="stage-label" x="200" y="204" text-anchor="middle">H5–H8 · M2 · 4 mm standoffs</text>
+                          <text class="stage-label" x="401" y="108" opacity=".85">U1 ESP32 · back</text>
+                          <text class="stage-label" x="352" y="92" text-anchor="middle">U2 MPU6050</text>
+                          <text class="stage-label" x="352" y="182" text-anchor="middle">U3 HMC5883L</text>
+                          <text class="stage-label" x="329" y="146">C1</text>
+                          <text class="stage-label" x="343" y="230">C2</text>
+                          <text class="stage-label" x="300" y="61">C3</text>
+                          <text class="stage-label" x="447" y="60">R1 DNP</text>
+                          <text class="stage-label" x="447" y="76">R2 DNP</text>
+                          <text class="stage-label stage-label-tof" x="236" y="226">antenna keep-out</text>
+                          <text class="stage-label" x="149" y="77">H1</text>
+                          <text class="stage-label" x="463" y="77">H2</text>
+                          <text class="stage-label" x="149" y="228">H3</text>
+                          <text class="stage-label" x="463" y="228">H4</text>
+                          <text class="stage-label stage-label-front" x="8" y="168">camera USB → host</text>
+                          <text class="stage-label stage-label-tof" x="536" y="168">ESP32 USB → host</text>
+                          <text class="stage-label" x="312" y="288" text-anchor="middle">no electrical link (CAM1, U1) · two direct USB links, no hub · strap not included</text>
+                        </g>
+
+                        <!-- back view: Case_Back shell around the ESP32; front-side parts and apertures ghosted -->
+                        <g data-view-group="back" hidden>
+                          <rect x="108" y="30" width="408" height="216" rx="14" fill="var(--stage-panel)" opacity=".45" />
+                          <rect x="116" y="38" width="392" height="200" rx="10" fill="none" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 4" opacity=".28" />
+                          <rect x="120" y="234" width="384" height="6" rx="3" fill="var(--stage-board-edge)" opacity=".35" />
+                          <rect x="120" y="42" width="384" height="192" rx="8" fill="var(--stage-board)" stroke="var(--stage-board-edge)" stroke-width="1.5" />
+                          <rect x="108" y="30" width="408" height="216" rx="14" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="5 4" opacity=".7" />
+
+                          <!-- front-shell strap keepers visible in silhouette, ghosted from the back -->
+                          <rect x="80" y="28" width="28" height="94" rx="6" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+                          <rect x="86" y="31" width="16" height="88" rx="3" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+                          <rect x="516" y="28" width="28" height="94" rx="6" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+                          <rect x="522" y="31" width="16" height="88" rx="3" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+
+                          <!-- Case_Back integral Ø4.4 bosses at H1–H4 (z -12..0), hex bolt heads, and the Ø2.5 bolt shanks through them -->
+                          <g fill="var(--stage-panel)" stroke="var(--stage-muted)" stroke-width="1" opacity=".6">
+                            <circle cx="140" cy="62" r="8.8" />
+                            <circle cx="484" cy="62" r="8.8" />
+                            <circle cx="140" cy="214" r="8.8" />
+                            <circle cx="484" cy="214" r="8.8" />
+                          </g>
+                          <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <polygon points="146.41,58.3 146.41,65.7 140,69.4 133.59,65.7 133.59,58.3 140,54.6" />
+                            <polygon points="490.41,58.3 490.41,65.7 484,69.4 477.59,65.7 477.59,58.3 484,54.6" />
+                            <polygon points="146.41,210.3 146.41,217.7 140,221.4 133.59,217.7 133.59,210.3 140,206.6" />
+                            <polygon points="490.41,210.3 490.41,217.7 484,221.4 477.59,217.7 477.59,210.3 484,206.6" />
+                          </g>
+                          <g fill="var(--stage-line)" stroke="var(--stage-muted)" stroke-width=".8">
+                            <circle cx="140" cy="62" r="5" />
+                            <circle cx="484" cy="62" r="5" />
+                            <circle cx="140" cy="214" r="5" />
+                            <circle cx="484" cy="214" r="5" />
+                          </g>
+
+                          <!-- front-side ghosts: CAM1, Ø26 aperture, lens, screws through H5–H8, camera mount -->
+                          <rect x="150" y="88" width="100" height="100" rx="4" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".55" />
+                          <circle cx="200" cy="138" r="20" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".5" />
+                          <circle cx="200" cy="138" r="8" fill="none" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 3" opacity=".45" />
+                          <circle cx="200" cy="138" r="52" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".5" />
+                          <g fill="var(--stage-board-edge)" stroke="var(--stage-muted)" stroke-width="1" opacity=".85">
+                            <circle cx="160" cy="98" r="5" />
+                            <circle cx="240" cy="98" r="5" />
+                            <circle cx="160" cy="178" r="5" />
+                            <circle cx="240" cy="178" r="5" />
+                          </g>
+
+                          <!-- front-side camera cable and left opening, ghosted -->
+                          <rect x="100" y="128" width="16" height="20" rx="2" fill="none" stroke="var(--stage-front)" stroke-width="1.25" stroke-dasharray="3 3" opacity=".55" />
+                          <path d="M150 138 116 138 100 144 48 144" fill="none" stroke="var(--stage-front)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".5" />
+                          <rect x="32" y="139" width="16" height="10" rx="2" fill="none" stroke="var(--stage-front)" stroke-width="1" stroke-dasharray="3 3" opacity=".6" />
+
+                          <!-- Case_Back right USB opening and the ESP32's own cable directly to the host -->
+                          <rect x="508" y="128" width="16" height="20" rx="2" fill="var(--stage-bg)" stroke="var(--stage-tof)" stroke-width="1.25" />
+                          <path d="M496 138 508 138 524 144 616 144" fill="none" stroke="var(--stage-tof)" stroke-width="1.25" />
+                          <rect x="616" y="139" width="16" height="10" rx="2" fill="var(--stage-board-edge)" stroke="var(--stage-tof)" stroke-width="1" />
+
+                          <!-- U1 30-pin ESP32 DevKit V1 on the back centre-right -->
+                          <rect x="280" y="80" width="208" height="116" rx="4" fill="var(--stage-module)" stroke="var(--stage-tof)" stroke-width="1.5" />
+                          <path d="M288 90 284 98 292 106 284 114 292 122 284 130 288 136" fill="none" stroke="var(--stage-tof)" stroke-width="1.5" />
+                          <g fill="var(--stage-board-edge)">
+                            <rect x="302" y="82" width="5" height="4" rx="1" /><rect x="313" y="82" width="5" height="4" rx="1" /><rect x="324" y="82" width="5" height="4" rx="1" /><rect x="335" y="82" width="5" height="4" rx="1" /><rect x="346" y="82" width="5" height="4" rx="1" />
+                            <rect x="357" y="82" width="5" height="4" rx="1" /><rect x="368" y="82" width="5" height="4" rx="1" /><rect x="379" y="82" width="5" height="4" rx="1" /><rect x="390" y="82" width="5" height="4" rx="1" /><rect x="401" y="82" width="5" height="4" rx="1" />
+                            <rect x="412" y="82" width="5" height="4" rx="1" /><rect x="423" y="82" width="5" height="4" rx="1" /><rect x="434" y="82" width="5" height="4" rx="1" /><rect x="445" y="82" width="5" height="4" rx="1" /><rect x="456" y="82" width="5" height="4" rx="1" />
+                            <rect x="302" y="190" width="5" height="4" rx="1" /><rect x="313" y="190" width="5" height="4" rx="1" /><rect x="324" y="190" width="5" height="4" rx="1" /><rect x="335" y="190" width="5" height="4" rx="1" /><rect x="346" y="190" width="5" height="4" rx="1" />
+                            <rect x="357" y="190" width="5" height="4" rx="1" /><rect x="368" y="190" width="5" height="4" rx="1" /><rect x="379" y="190" width="5" height="4" rx="1" /><rect x="390" y="190" width="5" height="4" rx="1" /><rect x="401" y="190" width="5" height="4" rx="1" />
+                            <rect x="412" y="190" width="5" height="4" rx="1" /><rect x="423" y="190" width="5" height="4" rx="1" /><rect x="434" y="190" width="5" height="4" rx="1" /><rect x="445" y="190" width="5" height="4" rx="1" /><rect x="456" y="190" width="5" height="4" rx="1" />
+                          </g>
+                          <rect x="488" y="122" width="16" height="32" rx="2" fill="var(--stage-board-edge)" stroke="var(--stage-tof)" stroke-width="1" />
+
+                          <!-- antenna keep-out zone (both layers) -->
+                          <rect x="268" y="82" width="38" height="112" rx="2" fill="var(--stage-tof-zone)" stroke="var(--stage-tof)" stroke-width="1.25" stroke-dasharray="4 4" opacity=".85" />
+
+                          <!-- front-side sensor and passive ghosts -->
+                          <rect x="308.9" y="62.9" width="86.2" height="66.2" rx="3" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".55" />
+                          <rect x="308.9" y="148.9" width="86.2" height="62.2" rx="3" fill="none" stroke="var(--stage-muted)" stroke-width="1.25" stroke-dasharray="3 4" opacity=".55" />
+                          <g fill="none" stroke="var(--stage-muted)" stroke-width="1" stroke-dasharray="2 3" opacity=".5">
+                            <rect x="309.4" y="136" width="14" height="6" rx="1" />
+                            <rect x="324.7" y="221" width="14" height="6" rx="1" />
+                            <circle cx="284" cy="66" r="10" />
+                            <rect x="404" y="52" width="39" height="7" rx="1" />
+                            <rect x="404" y="68" width="39" height="7" rx="1" />
+                          </g>
+
+                          <!-- labels -->
+                          <text class="stage-label" x="112" y="20">Case_Back · 102 × 54 mm</text>
+                          <text class="stage-label" x="432" y="20">30.1 mm thick</text>
+                          <text class="stage-label" x="342" y="53">96 × 48 mm</text>
+                          <text class="stage-label" x="8" y="88">strap keeper</text>
+                          <path d="M74 84h12" fill="none" stroke="var(--stage-muted)" stroke-width="1" opacity=".7" />
+                          <text class="stage-label" x="548" y="88">22 × 4 mm slot</text>
+                          <path d="M546 84h-8" fill="none" stroke="var(--stage-muted)" stroke-width="1" opacity=".7" />
+                          <text class="stage-label" x="150" y="60" opacity=".8">front · camera mount</text>
+                          <text class="stage-label" x="200" y="80" text-anchor="middle" opacity=".85">Ø26 lens aperture</text>
+                          <text class="stage-label" x="200" y="178" text-anchor="middle" opacity=".85">CAM1 · front</text>
+                          <text class="stage-label" x="200" y="204" text-anchor="middle">H5–H8 · M2 screws</text>
+                          <text class="stage-label" x="384" y="146" text-anchor="middle">U1 ESP32 DevKit V1</text>
+                          <text class="stage-label" x="384" y="158" text-anchor="middle">back · 30-pin</text>
+                          <text class="stage-label" x="352" y="92" text-anchor="middle" opacity=".8">U2 MPU6050</text>
+                          <text class="stage-label" x="352" y="182" text-anchor="middle" opacity=".8">U3 HMC5883L</text>
+                          <text class="stage-label stage-label-tof" x="236" y="226">antenna keep-out</text>
+                          <text class="stage-label" x="149" y="77">H1</text>
+                          <text class="stage-label" x="463" y="77">H2</text>
+                          <text class="stage-label" x="149" y="228">H3</text>
+                          <text class="stage-label" x="463" y="228">H4</text>
+                          <text class="stage-label stage-label-front" x="8" y="168">camera USB → host</text>
+                          <text class="stage-label stage-label-tof" x="536" y="168">ESP32 USB → host</text>
+                          <text class="stage-label" x="312" y="288" text-anchor="middle">no electrical link (CAM1, U1) · two direct USB links, no hub · strap not included</text>
+                        </g>
+                      </svg>
+                      <p class="visually-hidden" id="hp-stage-summary">Headpiece carrier model on a dark stage, shown from the front or outward face. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera CAM1, front-left on 4.0 millimetre standoffs; its own USB cable exits left through the front-shell opening directly to the host, it is screwed only, and it has no electrical connection to the ESP32 or carrier nets. Integral left and right strap keepers each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 MPU6050 head IMU sits above U3 HMC5883L magnetometer, with caps C1–C3 and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. Two direct USB links, no hub. This is a provisional layout, not live hardware data.</p>
+                    </div>
+                    <div class="stage-viewport stage-state" data-when="loading" role="status">
+                      <span class="spinner stage-spinner" aria-hidden="true"></span>
+                      <p class="stage-state-title">Preparing the headpiece model…</p>
+                      <p class="stage-state-body">The 3D view is starting. The model notes stay available while it loads.</p>
+                      <div class="stage-skeleton" aria-hidden="true">
+                        <span class="stage-skeleton-bar wide"></span>
+                        <span class="stage-skeleton-bar narrow"></span>
+                      </div>
+                    </div>
+                    <!-- Unavailable: fallback alert region, labelled by its heading. Try again retries renderer start. -->
+                    <div class="stage-viewport stage-state stage-fallback" data-when="unavailable" role="alert" aria-labelledby="hp-fallback-title">
+                      <h2 class="stage-state-title" id="hp-fallback-title">3D view unavailable</h2>
+                      <p class="stage-state-body">This browser couldn't start the interactive model. The essentials of the headpiece layout:</p>
+                      <ul class="fallback-facts">
+                        <li>Carrier 96 × 48 × 1.6 mm in a 102 × 54 × 30.1 mm two-shell casing (2 mm walls, provisional); 4× M2.5 hex bolts through H1–H4</li>
+                        <li>Case_Front has a Ø26 mm lens aperture over CAM1, 4× 4.0 mm standoffs through H5–H8, and integral left/right strap keepers with 22 × 4 mm slots for a ~20 mm strap (strap not included)</li>
+                        <li>CAM1 OV9281 camera is front-left and screwed only, with no electrical connection to the ESP32 or carrier; its own USB cable exits left through the Case_Front opening directly to the host</li>
+                        <li>U1 30-pin ESP32 DevKit V1 on the back centre-right; its own USB cable exits right through the Case_Back opening directly to the host; two direct host USB links, no hub</li>
+                        <li>U2 MPU6050 head IMU above U3 HMC5883L magnetometer on the front centre-right; antenna keep-out at U1's -x end; C1–C3, R1/R2 (DNP)</li>
+                      </ul>
+                      <button class="button secondary" type="button">Try again</button>
+                    </div>
+                    <figcaption class="stage-caption">
+                      <span data-when="ready"><span id="hp-stage-view-label">Front view</span> · provisional headpiece layout</span>
+                      <span data-when="loading">Starting the 3D view</span>
+                      <span data-when="unavailable">Static summary · provisional headpiece layout</span>
+                    </figcaption>
+                  </figure>
+                </section>
+                <aside class="headpiece-readout" aria-labelledby="hp-readout-title">
+                  <h2 class="readout-title" id="hp-readout-title">Model notes</h2>
+                  <dl class="readout-list">
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch board" aria-hidden="true"></span>Board</dt>
+                      <dd class="readout-value">96 × 48 × 1.6 mm 2-layer carrier · 102 × 54 × 30.1 mm two-shell casing (provisional)</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch front" aria-hidden="true"></span>Camera</dt>
+                      <dd class="readout-value">CAM1 · OV9281 USB UVC · front left, 25 × 25 mm · Ø10 mm lens behind Ø26 mm front aperture</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Camera mount</dt>
+                      <dd class="readout-value">4× 4.0 mm standoffs, 4× M2 through H5–H8 · screwed only; no electrical connection to ESP32 or carrier</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch tof" aria-hidden="true"></span>Controller</dt>
+                      <dd class="readout-value">U1 · 30-pin ESP32 DevKit V1 · back centre-right, antenna keep-out at −x</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term"><span class="readout-swatch front" aria-hidden="true"></span>Sensors</dt>
+                      <dd class="readout-value">U2 MPU6050 head IMU above U3 HMC5883L magnetometer · front centre-right</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Strap keepers</dt>
+                      <dd class="readout-value">Case_Front integral left &amp; right side loops · 22 × 4 mm slots for a ~20 mm strap · strap not included</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">USB links</dt>
+                      <dd class="readout-value">Two direct host links, no hub: CAM1 exits left via Case_Front; U1 exits right via Case_Back</dd>
+                    </div>
+                    <div class="readout-row">
+                      <dt class="readout-term">Passives</dt>
+                      <dd class="readout-value">C1/C2 100 nF · C3 100 µF · R1/R2 4.7 kΩ pull-ups (DNP by default)</dd>
+                    </div>
+                  </dl>
+                  <p class="readout-note">Provisional layout, not live hardware data. The two-shell 102 × 54 × 30.1 mm casing (2 mm walls) and strap keepers are a provisional blockout, not fabrication authority; no head strap is included. Case_Front carries the Ø26 mm camera aperture and left USB-C opening; Case_Back carries the right USB opening. Four M2.5 hex bolts close the shells through H1–H4. CAM1 is screwed to the front on 4.0 mm standoffs and connects directly to the host by its own USB-C cable through the left opening, with no electrical connection to the ESP32 or carrier nets. The back-side ESP32 has its own direct USB cable through the right opening: two host USB links, no hub. Module sizes, heights and the camera connector edge are assumed. Positions can change.</p>
+                </aside>
+              </div>
+            </main>
+            <footer class="app-footer">
+              <span>Auris dashboard</span>
+              <span>Local network only</span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
 </main>
 
@@ -2290,6 +2702,52 @@ svg { display: block; }
       btn.addEventListener('click', function () {
         var view = btn.getAttribute('data-view');
         setView(view === 'reset' ? 'front' : view);
+      });
+    });
+  }
+
+  /* Headpiece stage: view presets switch the static illustration groups. */
+  var headpieceFrame = document.getElementById('frame-headpiece');
+  if (headpieceFrame) {
+    var hpViewButtons = headpieceFrame.querySelectorAll('.stage-preset[data-view]');
+    var hpViewGroups = headpieceFrame.querySelectorAll('[data-view-group]');
+    var hpViewLabel = headpieceFrame.querySelector('#hp-stage-view-label');
+    var hpViewDesc = headpieceFrame.querySelector('#hp-art-desc');
+    var hpViewSummary = headpieceFrame.querySelector('#hp-stage-summary');
+    var hpViewNames = { front: 'Front view', back: 'Back view', top: 'Top view' };
+    var hpViewDescriptions = {
+      front: '96 by 48 millimetre provisional headpiece carrier in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls, on a dark stage, shown from the front or outward face. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera module CAM1, which sits front-left on 4.0 millimetre standoffs with its Ø10 millimetre lens pointing outward. Integral strap keepers sit on the left and right outer sides near the top, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. CAM1 is screwed only and has no electrical connection to the ESP32 or carrier; its own USB cable exits left through the Case_Front opening directly to the host. On the front centre-right, U2 GY-521 (MPU6050) head IMU sits above U3 GY-271 (HMC5883L) magnetometer, beside 100 nF caps C1 and C2, 100 µF cap C3, and 4.7 kΩ pull-ups R1 and R2 (DNP by default). The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right with its antenna keep-out at its -x end; its own USB cable exits right through the Case_Back opening directly to the host. The casing is closed by four M2.5 hex bolts through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; camera holes H5–H8 pass through under CAM1. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.',
+      back: 'The same 96 by 48 millimetre headpiece carrier in its 102 by 54 by 30.1 millimetre two-shell casing, shown from the back or head side. Case_Back wraps the 30-pin ESP32 DevKit V1 U1 at the back centre-right; its antenna sits at the -x end over the dashed antenna keep-out, and its own USB cable exits right through the Case_Back opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. The front-side parts are dashed: the 25 by 25 millimetre OV9281 camera module CAM1 front-left on 4.0 millimetre standoffs inside the Case_Front Ø26 millimetre aperture; its own USB cable exits left through the front-shell opening directly to the host, and it has no electrical connection to U1 or the carrier nets. The front-shell strap keepers are visible at the left and right outer sides near the top, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. U2 GY-521 (MPU6050) head IMU, U3 GY-271 (HMC5883L) magnetometer, caps C1–C3 and DNP pull-ups R1/R2 are dashed; the M2 camera screws pass through H5–H8 from this side. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.',
+      top: 'The 96 by 48 millimetre headpiece carrier in its 102 by 54 by 30.1 millimetre two-shell casing seen in plan. Case_Front carries the Ø26 millimetre aperture over the front-left 25 by 25 millimetre OV9281 camera module CAM1, mounted on 4.0 millimetre standoffs with its Ø10 millimetre lens pointing outward; its own USB cable exits left through the front-shell opening directly to the host, and its screwed-only mount has no electrical connection to the ESP32 or carrier nets. Integral strap keepers on the left and right outer sides near the top each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 GY-521 (MPU6050) head IMU sits above U3 GY-271 (HMC5883L) magnetometer, with C1/C2 100 nF, C3 100 µF, and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right with its antenna keep-out at its -x end; its own USB cable exits right through the Case_Back opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; camera holes H5–H8 pass through under CAM1. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.'
+    };
+    var hpViewSummaries = {
+      front: 'Headpiece carrier model on a dark stage, shown from the front or outward face. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera CAM1, front-left on 4.0 millimetre standoffs; its own USB cable exits left through the front-shell opening directly to the host, it is screwed only, and it has no electrical connection to the ESP32 or carrier nets. Integral left and right strap keepers each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 MPU6050 head IMU sits above U3 HMC5883L magnetometer, with caps C1–C3 and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. Two direct USB links, no hub. This is a provisional layout, not live hardware data.',
+      back: 'Headpiece carrier model on a dark stage, shown from the back or head side. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Back wraps the 30-pin ESP32 DevKit V1 U1 at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. Front-side parts are dashed: the 25 by 25 millimetre OV9281 camera CAM1 front-left on 4.0 millimetre standoffs inside the Ø26 millimetre front-shell aperture, its own USB cable exiting left through the front-shell opening directly to the host with no electrical connection to U1 or carrier nets; U2 MPU6050 head IMU above U3 HMC5883L magnetometer; caps C1–C3; DNP pull-ups R1/R2. Front-shell strap keepers are visible at left and right, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Camera screws pass through H5–H8 from this side. Two direct USB links, no hub. This is a provisional layout, not live hardware data.',
+      top: 'Headpiece carrier model on a dark stage, shown in plan. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Front carries the Ø26 millimetre aperture over the front-left 25 by 25 millimetre OV9281 camera CAM1 on 4.0 millimetre standoffs, lens pointing outward; its own USB cable exits left through the front-shell opening directly to the host, it is screwed only, and it has no electrical connection to the ESP32 or carrier nets. Integral left and right strap keepers each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 MPU6050 head IMU sits above U3 HMC5883L magnetometer, with caps C1–C3 and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; H5–H8 pass through under CAM1. Two direct USB links, no hub. This is a provisional layout, not live hardware data.'
+    };
+
+    var setHpView = function (view) {
+      hpViewGroups.forEach(function (group) {
+        var groups = (group.getAttribute('data-view-group') || '').split(/\s+/);
+        if (groups.indexOf(view) !== -1) {
+          group.removeAttribute('hidden');
+        } else {
+          group.setAttribute('hidden', '');
+        }
+      });
+      hpViewButtons.forEach(function (btn) {
+        if (btn.getAttribute('data-view') === 'reset') return;
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-view') === view));
+      });
+      if (hpViewLabel) hpViewLabel.textContent = hpViewNames[view] || 'Front view';
+      if (hpViewDesc && hpViewDescriptions[view]) hpViewDesc.textContent = hpViewDescriptions[view];
+      if (hpViewSummary && hpViewSummaries[view]) hpViewSummary.textContent = hpViewSummaries[view];
+    };
+
+    hpViewButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var view = btn.getAttribute('data-view');
+        setHpView(view === 'reset' ? 'front' : view);
       });
     });
   }

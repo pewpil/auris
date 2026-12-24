@@ -85,6 +85,11 @@ test.describe("/pointer", () => {
     ).toBeVisible();
 
     const header = pageHeader(page);
+    expect(await header.locator("a").allTextContents()).toEqual(["Headpiece view", "Dashboard"]);
+    await expect(header.getByRole("link", { name: "Headpiece view" })).toHaveAttribute(
+      "href",
+      "/headpiece",
+    );
     await expect(header.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/");
     await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
@@ -181,7 +186,11 @@ test.describe("/pointer", () => {
     await page.goto("/");
 
     const homeHeader = pageHeader(page);
-    expect(await homeHeader.locator("a").allTextContents()).toEqual(["Pointer view", "Sign in"]);
+    expect(await homeHeader.locator("a").allTextContents()).toEqual([
+      "Pointer view",
+      "Headpiece view",
+      "Sign in",
+    ]);
 
     await homeHeader.getByRole("link", { name: "Pointer view" }).click();
 
@@ -192,6 +201,18 @@ test.describe("/pointer", () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Test sessions" })).toBeVisible();
+  });
+
+  test("navigates from the pointer header Headpiece view link to /headpiece", async ({
+    page,
+  }) => {
+    await page.goto("/pointer");
+    await expect(page.getByRole("button", { name: "Front", exact: true })).toBeEnabled();
+
+    await pageHeader(page).getByRole("link", { name: "Headpiece view" }).click();
+
+    await expect(page).toHaveURL(/\/headpiece$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Headpiece view" })).toBeVisible();
   });
 
   test("shows the loading state while the 3D chunk is still arriving", async ({ page }) => {

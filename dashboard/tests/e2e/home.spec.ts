@@ -27,6 +27,30 @@ test.describe("/", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Sign in" })).toBeVisible();
   });
 
+  test("links to the pointer and headpiece views from the header", async ({ page }) => {
+    await page.goto("/");
+    const header = page.locator("header").first();
+
+    expect(await header.locator("a").allTextContents()).toEqual([
+      "Pointer view",
+      "Headpiece view",
+      "Sign in",
+    ]);
+    await expect(header.getByRole("link", { name: "Pointer view" })).toHaveAttribute(
+      "href",
+      "/pointer",
+    );
+    await expect(header.getByRole("link", { name: "Headpiece view" })).toHaveAttribute(
+      "href",
+      "/headpiece",
+    );
+
+    await header.getByRole("link", { name: "Headpiece view" }).click();
+
+    await expect(page).toHaveURL(/\/headpiece$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Headpiece view" })).toBeVisible();
+  });
+
   test("shows the local-network footer facts", async ({ page }) => {
     await page.goto("/");
 

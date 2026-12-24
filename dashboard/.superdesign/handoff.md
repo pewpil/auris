@@ -1,25 +1,28 @@
 # Auris dashboard design handoff
 
 This design pass establishes the Auris dashboard design system and the screens designed so
-far: sign-in (session gate), the authenticated home shell, and the `/pointer` provisional
-model stage. The pointer stage is the first 3D-visualisation surface; the headpiece view,
-live hardware data and the remaining test-administration screens extend this system and are
-not designed here. The `/pointer`-specific handoff is in §15; the shared records are
-`design-system.md`, `auris-dashboard.design.html` and `auris-dashboard.figcraft`.
+far: sign-in (session gate), the authenticated home shell, the `/pointer` provisional model
+stage and the `/headpiece` provisional model stage (including its two-shell casing and
+strap keepers). The model stages are the 3D-visualisation surfaces; live hardware data and
+the remaining test-administration screens extend this system and are not designed here.
+The `/pointer`-specific handoff is in §15 and the `/headpiece` handoff is in §16; the shared
+records are `design-system.md`, `auris-dashboard.design.html` and `auris-dashboard.figcraft`.
 
 ## 1. Goal, audience, constraints
 
 **Goal.** Give a researcher a calm, trustworthy console for administering Auris navigation
 tests from another machine on the local network: sign in, see whether test sessions exist,
-recover cleanly when something is down or the session has ended, and inspect a provisional
-3D model of the handheld pointer so the dashboard's visualisation surface is established
-before live hardware data exists.
+recover cleanly when something is down or the session has ended, and inspect provisional
+3D models of the handheld pointer and the head-mounted headpiece so the dashboard's
+visualisation surfaces are established before live hardware data exists. The headpiece
+model includes a provisional two-shell casing with strap keepers; it is a blockout, not
+fabrication authority.
 
 **Audience.** Researchers and lab assistants running test sessions with participants present
 and waiting. They use the dashboard in short bursts between tasks, often on a laptop or tablet
 at the test bench, and need to read state at a glance and recover without hunting. The
-`/pointer` view is also used while briefing or checking the handheld hardware layout with the
-device in hand, often on the same laptop or tablet on the local network.
+`/pointer` and `/headpiece` views are also used while briefing or checking the hardware
+layout with the device in hand, often on the same laptop or tablet on the local network.
 
 **Constraints.**
 
@@ -34,6 +37,12 @@ device in hand, often on the same laptop or tablet on the local network.
 - The scaffold's interface stays small and honest: no invented features, no navigation item
   without an implemented or explicitly planned route.
 - Light theme only; see §2 for rationale.
+- Headpiece geometry is provisional and kept in lockstep with the electronics records
+  (`electronics/headpiece/layout/headpiece-layout.json`, its layout record and the
+  provisional two-shell casing/strap blockout being modeled in parallel). The casing (102 ×
+  54 mm outer footprint, ~30.1 mm thick, 2 mm walls, split at the PCB midplane) and its
+  Ø26 mm camera aperture, left/right USB openings and integral 22 × 4 mm strap keeper slots
+  are provisional, not fabrication authority; no strap is included in the model.
 
 ## 2. Recommended direction, rationale, alternatives
 
@@ -92,13 +101,31 @@ from the front by default and, in the Back view, tilts the board to expose the b
 with the amber beam leaving the back-side aperture along its normal, which is the one
 geometry fact the model states explicitly: the ToF is on the back face, not the top edge.
 
+**Headpiece view direction: the same instrument stage, with the casing as a light ghost.**
+`/headpiece` mirrors `/pointer` with the same stage tokens, four presets, caption pattern
+and light `Model notes` card. The headpiece is worn on the head, so the illustration adds
+the provisional two-shell casing as a dashed ghost/cutaway around the electronics (panel
+fill, muted dashed outer outline and inner wall line) so the carrier, camera module,
+sensors, ESP32, hex fasteners and both USB cables remain legible. The casing's defining
+features are called out directly in art and copy: the Ø26 mm aperture centred on the
+camera lens, the left camera USB-C opening and cable (front shell, `--stage-front`), the
+right ESP32 USB opening and cable (back shell, `--stage-tof`) on the opposite side, the
+integral left/right strap keepers near the top with 22 × 4 mm slots (strap not included),
+and the four M2.5 hex bolts closing the shells through H1–H4. The illustration never
+implies an electrical connection or hub between CAM1 and U1: CAM1 is screwed to the
+front only, its own cable exits left directly to the host, and U1 has its own right-side
+cable. Alternatives rejected: solid opaque casing walls (would hide the electronics and
+contradict the cutaway requirement), one shared side USB trunk (physically wrong — the
+notes and art show two independent links), and dropping the casing to keep the board-only
+view (misses the strap attachment requirement and the user's strap/wear task).
+
 ## 3. Files
 
 | File | Role |
 | --- | --- |
-| `dashboard/.superdesign/design-system.md` | Concrete tokens (including the 15 `--stage-*` tokens and measured contrast), type, spacing, motion, component rules, CSS Module contract, exact token CSS export. |
-| `dashboard/.superdesign/auris-dashboard.design.html` | Canonical visual design source: shared SVG sprite, component specimens, three route frames (`#frame-login`, `#frame-home`, `#frame-pointer`) with switchable states and viewport sizes. Self-contained, no external assets. |
-| `dashboard/.superdesign/auris-dashboard.figcraft` | Native FigCraft document: variables (110, including the 15 stage colour variables), text/effect styles, component library with variants and instances, and the `Screens` route frames with every desktop/mobile state for `/login`, `/`, and `/pointer`. Visual design, components, variables and assets only; specs stay in these `.md` records. |
+| `dashboard/.superdesign/design-system.md` | Concrete tokens (including the 15 `--stage-*` tokens and measured contrast; no new tokens were needed for the headpiece casing/strap), type, spacing, motion, component rules including headpiece components, CSS Module contract, exact token CSS export. |
+| `dashboard/.superdesign/auris-dashboard.design.html` | Canonical visual design source: shared SVG sprite (including the headpiece icon), component specimens, four route frames (`#frame-login`, `#frame-home`, `#frame-pointer`, `#frame-headpiece`) with switchable states and viewport sizes. Self-contained, no external assets. |
+| `dashboard/.superdesign/auris-dashboard.figcraft` | Native FigCraft document: variables (110, including the 15 stage colour variables; unchanged), text/effect styles, component library (23 sets, 125 components) and the `Screens` route frames with every desktop/mobile state for `/login`, `/`, `/pointer`, and `/headpiece` (including provisional casing/strap art). Visual design, components, variables and assets only; specs stay in these `.md` records. |
 | `dashboard/.superdesign/handoff.md` | This implementation record. |
 
 ## 4. Screen and state inventory
@@ -106,7 +133,7 @@ geometry fact the model states explicitly: the ToF is on the back face, not the 
 The route frames live in `auris-dashboard.design.html` under the **Screens** heading. Each
 frame has a state selector (a `role="group"` of toggle buttons) and a Desktop/Mobile
 viewport selector. The frame starts in its default state; the tab labels mirror the state.
-The three route frames are `/login`, `/`, and `/pointer`.
+The route frames are `/login`, `/`, `/pointer`, and `/headpiece`.
 
 ### 4.1 `/login` — `#frame-login`
 
@@ -143,26 +170,30 @@ with row skeletons of the same height.
 **State switching and reflow (all routes).** States are switched with the tab buttons at the
 top of each frame (inline JS, no dev-only controls in the GUI). The design file toggles
 `hidden` on `[data-when]` elements, sets values for `[data-value-when]`, and applies
-attributes/classes for `[data-attr-when]` / `[data-class-when]`. Note: the pointer frame
-uses its own small inline script to toggle view groups and caption/description text; the
-state-tab script still toggles its `[data-when]` blocks. In the product, render only the
-current state's content; the shell is `min-height: 100dvh` with `main` growing, and each
-state's content is auto-height, so a shorter error or gate state moves the footer up rather
-than leaving blank space. The design frames use a shorter minimum height to make that
-reflow visible. No hidden page-level variant is needed because each state lives in the
-same auto-height column. Breakpoint behaviour must still be checked per state: the design
-source provides Desktop and Mobile for each state.
+attributes/classes for `[data-attr-when]` / `[data-class-when]`. Note: the pointer and
+headpiece frames each use their own inline view-switch script to toggle view groups,
+caption and description/summary text; the state-tab script still toggles their `[data-when]`
+blocks. In the product, render only the current state's content; the shell is
+`min-height: 100dvh` with `main` growing, and each state's content is auto-height, so a
+shorter error or gate state moves the footer up rather than leaving blank space. The design
+frames use a shorter minimum height to make that reflow visible. No hidden page-level
+variant is needed because each state lives in the same auto-height column. Breakpoint
+behaviour must still be checked per state: the design source provides Desktop and Mobile for
+each state. The mobile home states were increased to 612px in the FigCraft file to absorb the
+116px stacked header (three actions wrap to two rows); pointer/headpiece route frames grow
+with their slots automatically.
 
 ### 4.3 `/pointer` — `#frame-pointer`
 
 Default state: **Ready** (pointer model shown from the front). The route works without a
 database read and without the admin session; it is a static, provisional model, not live
-hardware data. The header carries one quiet `Dashboard` action (left-arrow icon) returning
-to `/`, and the home header carries a matching `Pointer view` quiet action linking here.
+hardware data. The header carries quiet `Headpiece view` (headpiece icon, link to
+`/headpiece`) and `Dashboard` (left-arrow icon, link to `/`) actions; the home header carries
+matching `Pointer view` and `Headpiece view` quiet actions linking to the two model views.
 
 | State (tab) | `data-state` | Trigger in the GUI | What is shown |
 | --- | --- | --- | --- |
-| Ready | `ready` | Three.js scene and geometry start and the stage reports ready (the initial state is Loading until then) | Shell with `Dashboard` action; page head ("Pointer view" + lede); dark stage with bar ("Pointer model", `Provisional` badge, four view presets `Front`, `Back`, `Top`, `Reset view`), viewport with the interactive Three.js model (camera fitted per view; Front default), and caption (`Front view · provisional handheld layout`); light `Model notes` card with eight rows, four swatches and note. |
+| Ready | `ready` | Three.js scene and geometry start and the stage reports ready (the initial state is Loading until then) | Shell with `Headpiece view` + `Dashboard` actions; page head ("Pointer view" + lede); dark stage with bar ("Pointer model", `Provisional` badge, four view presets `Front`, `Back`, `Top`, `Reset view`), viewport with the interactive Three.js model (camera fitted per view; Front default), and caption (`Front view · provisional handheld layout`); light `Model notes` card with eight rows, four swatches and note. |
 | Loading | `loading` | Route has rendered and the Three.js scene/geometry is still starting (initial state) | Same shell, page head, stage bar and readout; presets are disabled; stage has `aria-busy="true"`; viewport is `role="status"` with a 20px amber spinner (`--icon-md`), "Preparing the pointer model…", body copy and two static skeleton bars; caption `Starting the 3D view`. Readout stays fully available. Initial load does not move focus. |
 | Unavailable | `unavailable` | WebGL/renderer cannot start in this browser, scene init fails, the WebGL context is lost, or a retry fails again | Same shell, page head, stage bar and disabled presets; viewport shows the fallback (`role="alert"`, labelled by its heading): heading "3D view unavailable", body copy, a five-item essentials list with amber markers, and a secondary `Try again` button; caption `Static summary · provisional handheld layout`. Readout stays fully available. `Try again` retries renderer init in place; a successful retry moves focus to the stage heading (`Pointer model`, `tabindex="-1"`), while a repeated failure stays Unavailable and moves focus to `Try again`. |
 
@@ -230,7 +261,64 @@ viewport hugs its content: Ready 365.7px tall and Loading 347.1px stay near the 
 (208px) floor plus state content, while Unavailable grows to 642.2px (FigCraft mobile at
 350 wide: Ready 346, Loading 346, Unavailable 609) and pushes the footer down; readout
 308×954.1. No hidden page-level variant is needed because each state lives in the same
-column.
+column. With the extended header navigation the pointer mobile header is 72px tall at 390px
+in the product/FigCraft; FigCraft mobile pointer route states are now 1584/1584/1847 high
+and the route frame is 390×5207.
+
+### 4.4 `/headpiece` — `#frame-headpiece`
+
+Default state: **Ready** (headpiece model shown from the front). The route works without a
+database read and without the admin session; it is a static, provisional model, not live
+hardware data. The header carries quiet `Pointer view` (pointer icon, link to `/pointer`)
+and `Dashboard` (left-arrow icon, link to `/`) actions, mirroring the pointer header and the
+home header's `Pointer view` / `Headpiece view` links. The model includes the provisional
+two-shell casing with strap keepers: camera mechanically mounted on the front but
+electrically isolated with its own left-exit USB cable; ESP32 on the back with its own
+right-exit USB cable; no hub.
+
+| State (tab) | `data-state` | Trigger in the GUI | What is shown |
+| --- | --- | --- | --- |
+| Ready | `ready` | Three.js scene and geometry start and the stage reports ready (the initial state is Loading until then) | Shell with `Pointer view` + `Dashboard` actions; page head ("Headpiece view" + lede); dark stage with bar ("Headpiece model", `Provisional` badge, four view presets `Front`, `Back`, `Top`, `Reset view`), viewport with the interactive Three.js model (Front default; provisional two-shell casing/strap blockout, Ø26 camera aperture, left/right USB exits, strap keepers with 22 × 4 mm slots), caption `Front view · provisional headpiece layout`; light `Model notes` card with eight rows (Board, Camera, Camera mount, Controller, Sensors, Strap keepers, USB links, Passives), four swatches and note. |
+| Loading | `loading` | Route has rendered and the Three.js scene/geometry is still starting (initial state) | Same shell, page head, stage bar and readout; presets disabled; stage `aria-busy="true"`; viewport `role="status"` with 20px amber spinner, "Preparing the headpiece model…", body copy and two static skeleton bars; caption `Starting the 3D view`. Readout stays fully available. Initial load does not move focus. |
+| Unavailable | `unavailable` | WebGL/renderer cannot start, scene init fails, the WebGL context is lost, or a retry fails again | Same shell, page head, stage bar and disabled presets; viewport shows the fallback (`role="alert"`, labelled by heading): heading "3D view unavailable", body copy, five essentials (casing/strap/Ø26 aperture/two direct USB links/no strap included), secondary `Try again` button; caption `Static summary · provisional headpiece layout`. Readout stays fully available. `Try again` retries renderer init in place; success focuses the stage heading (`Headpiece model`, `tabindex="-1"`), repeated failure keeps Unavailable and focuses `Try again`. |
+
+**Views and presets (Ready only).** `Front`, `Back`, `Top` are toggles (`aria-pressed`),
+`Reset view` returns to Front (no `aria-pressed`). Selecting a view swaps the scene content,
+caption label (`Front view` / `Back view` / `Top view`), accessible description and summary.
+The HTML design source swaps static SVG groups (`data-view-group`: `front top`, `back`, with a
+Top-only plan centreline): Front and Top draw the front/outward plan with Case_Front, the
+Ø26 aperture over CAM1, the left camera cable solid, strap keepers with 22 × 4 mm slots, U2/U3
+and passives solid, U1 dashed, the antenna keep-out and the right ESP32 cable dashed; Back
+draws Case_Back around solid U1 with its right cable, front-side parts and Ø26 aperture
+dashed, strap keepers visible in silhouette, hex bolt heads at H1–H4, and keep-out blue.
+Desktop illustration labels name the casing (`Case_Front` / `Case_Back · 102 × 54 mm`,
+`30.1 mm thick`), `96 × 48 mm`, `strap keeper`, `22 × 4 mm slot`, `Ø26 lens aperture`,
+`CAM1 · OV9281`, `H5–H8 · M2 · 4 mm standoffs` (or `M2 screws` on Back), `U1`, `U2 MPU6050`,
+`U3 HMC5883L`, `C1/C2/C3`, `R1 DNP` / `R2 DNP`, `antenna keep-out`, H1–H4, both USB labels
+(`camera USB → host`, `ESP32 USB → host`) and the bottom note
+`no electrical link (CAM1, U1) · two direct USB links, no hub · strap not included`. The
+mobile breakpoint hides illustration labels; descriptions/summary and readout carry every
+name.
+
+**Casing/strap and provisional caveat.** The two-shell casing is a provisional blockout
+(102 × 54 mm outer footprint, ~30.1 mm outer thickness front to back, 2 mm walls, split at
+the PCB midplane; Case_Front with Ø26 aperture, left USB-C opening and integral left/right
+strap keepers for a ~20 mm strap; Case_Back with right USB opening; four M2.5 hex bolts
+through H1–H4; strap not included). It is not fabrication authority. The stage draws it as
+a dark instrument cutaway (dashed muted outline + panel ghost fill, `--stage-front` for the
+front aperture/left cable, `--stage-tof` for the back opening/right cable/keep-out); no new
+tokens or variables are introduced.
+
+**State switching and reflow.** The three states share the stage bar, figure and readout in
+one auto-height column. Measured in the HTML design source: desktop stage 670×447
+Ready/Loading and 670×552 Unavailable (viewport 442), readout 346×1215, viewport frame
+1142×1607; the readout column keeps the page height constant (page 1200×1730 frame) while
+the Unavailable stage grows. On mobile simulated 390 (308px content):
+stage 308×366 Ready, 308×347 Loading, 308×838 Unavailable; readout 308×1339; frame heights
+2250/2232/2723 so Unavailable pushes the readout and footer down. FigCraft: Desktop state
+frames 1280×1614 (stage 670×446 or 670×557, readout 346×1225), route 1280×5034; Mobile state
+frames 390×1978/1978/2421 (stage 350×346/346/789, readout 350×1225), route 390×6569. No
+hidden page-level variant is needed.
 
 ## 5. Responsive behaviour
 
@@ -242,10 +330,17 @@ Named breakpoints are defined in `design-system.md` (§ Layout and breakpoints):
   hidden below `lg` so the form stays above the fold. The card loses its shadow and its
   padding drops to 24px below 720px (`md`). At 320px everything is one column with a 20px
   page gutter; headline drops to `--text-2xl`.
-- **Home shell.** Header always shows wordmark, the quiet `Pointer view` action and
-  "Sign out" (or "Sign in" when expired); the "Test administration" descriptor hides below
-  720px (`md`). Footer stacks to two lines below 720px. The empty state stacks the dial mark
-  above the copy below 720px. The gate card takes full width with 24px padding.
+- **Home shell.** Desktop header shows wordmark, the quiet `Pointer view` and `Headpiece view`
+  actions, then "Sign out" (or "Sign in" when expired); the "Test administration" descriptor
+  is shown from 720px up. Below 720px the descriptor hides, the header stacks the brand above
+  a right-aligned action row, and the three actions wrap: 116px header at 390px (two action
+  rows) and ≈160px at 320px (three action rows). Footer stacks to two lines below 720px. The
+  empty state stacks the dial mark above the copy below 720px. The gate card takes full width
+  with 24px padding.
+- **Model view headers (`/pointer`, `/headpiece`).** Below 720px the header stacks the brand
+  row above a right-aligned action row. The two actions (`Headpiece view` + `Dashboard` on
+  pointer; `Pointer view` + `Dashboard` on headpiece) are 72px tall at 390px; at 320px they
+  wrap to two rows (≈116px). No horizontal scroll.
 - **Pointer view (`/pointer`).** Page head (title "Pointer view" + lede) above a two-column
   grid: stage (`minmax(0, 1.55fr)`) and `Model notes` card (`minmax(17rem, 0.8fr)`), 24px
   gap, `align-items: start`. At or below 720px / 45rem container width (media queries in
@@ -263,6 +358,17 @@ Named breakpoints are defined in `design-system.md` (§ Layout and breakpoints):
   gutter computes from the outer window and leaves a 308px content width (stage 308×365.7
   Ready, 347.1 Loading, 642.2 Unavailable; readout 308×954.1). At a real 390px viewport the gutter resolves to
   16px and the stage fills the content width; readout spacing was verified at 320px.
+  FigCraft mobile pointer states are 1584/1584/1847 high (route 390×5207) after the 72px
+  mobile header.
+- **Headpiece view (`/headpiece`).** Same breakpoints and two-column → one-column switch as
+  `/pointer`; stage 670px desktop / full column mobile, readout 346px desktop / full width
+  mobile; desktop stage 447px (552px in HTML Unavailable) beside a 1225px FigCraft / 1215px
+  HTML readout, so the readout column keeps the page height constant. Mobile simulated 390
+  (308px content): stage 308×366 Ready, 308×347 Loading, 308×838 Unavailable, readout
+  308×1339, frame 2250/2232/2723 high (Unavailable pushes readout and footer down). FigCraft
+  mobile 390: stage 350×346/346/789, readout 350×1225, state frames 1978/1978/2421, route
+  390×6569. At 320px one column, presets wrap, SVG scales to the column and labels hide;
+  no horizontal overflow (checked).
 - **Layout width.** Content caps at `--layout-max` (70rem) with `--gutter`
   (`clamp(1rem, 4vw, 2.5rem)`). The design source emulates viewports with container queries
   at 45rem so both viewport sizes can be inspected inside one browser window; the
@@ -306,7 +412,7 @@ most likely to change with the real product voice; the rest are functional.
 | --- | --- |
 | Wordmark | `Auris` |
 | Header descriptor | `Test administration` |
-| Header action | `Pointer view` (quiet link to `/pointer`) then `Sign out` (header action in Session ended state: `Pointer view` then `Sign in`) |
+| Header action | `Pointer view` (quiet link with pointer icon to `/pointer`), `Headpiece view` (quiet link with headpiece icon to `/headpiece`), then `Sign out` (header action in Session ended state: `Pointer view`, `Headpiece view` then `Sign in`) |
 | Page title | `Test sessions` |
 | Page lede † | `Administer Auris navigation tests from this dashboard.` |
 | Empty title | `No test sessions yet` |
@@ -327,7 +433,7 @@ most likely to change with the real product voice; the rest are functional.
 | --- | --- |
 | Wordmark | `Auris` |
 | Header descriptor | `Test administration` |
-| Header action | `Dashboard` (quiet link with left-arrow icon, returns to `/`) |
+| Header action | `Headpiece view` (quiet link with headpiece icon to `/headpiece`) then `Dashboard` (quiet link with left-arrow icon, returns to `/`) |
 | Page title | `Pointer view` |
 | Page lede | `A provisional model of the handheld pointer. Choose a view to inspect the layout; the notes beside it name each part.` |
 | Stage heading | `Pointer model` |
@@ -357,38 +463,82 @@ most likely to change with the real product voice; the rest are functional.
 | Illustration labels (desktop; hidden ≤720px) | `160 mm`, `55 mm`, `ESP32`, `ESP32 DevKit V1`, `ESP32 · front`, `USB`, `SW1`, `SW1 · front`, `grip area`, `C4`, `R1`, `R2`, `C1`, `C2`, `C3`, `MPU6050`, `HMC5883L`, `U3 · VL53L1X on back`, `ToF · back side`, `beam out the back face`, `normal to the board`, `Front side` (per-view labels differ; see HTML) |
 | Footer left / right | `Auris dashboard` / `Local network only` |
 
+### Headpiece view
+
+| Element | Copy |
+| --- | --- |
+| Wordmark | `Auris` |
+| Header descriptor | `Test administration` |
+| Header action | `Pointer view` (quiet link with pointer icon to `/pointer`) then `Dashboard` (quiet link with left-arrow icon, returns to `/`) |
+| Page title | `Headpiece view` |
+| Page lede | `A provisional model of the headpiece carrier. Choose a view to inspect the camera, sensors and ESP32; the notes beside it name each part.` |
+| Stage heading | `Headpiece model` |
+| Stage badge | `Provisional` |
+| Preset group accessible label | `View preset` |
+| View presets | `Front` (default pressed), `Back`, `Top`, `Reset view` (action) |
+| Ready caption | `Front view · provisional headpiece layout` (label changes to `Back view` / `Top view`) |
+| Loading caption | `Starting the 3D view` |
+| Unavailable caption | `Static summary · provisional headpiece layout` |
+| Loading title | `Preparing the headpiece model…` |
+| Loading body | `The 3D view is starting. The model notes stay available while it loads.` |
+| Unavailable title | `3D view unavailable` |
+| Unavailable body | `This browser couldn't start the interactive model. The essentials of the headpiece layout:` |
+| Unavailable facts (five items, in order) | `Carrier 96 × 48 × 1.6 mm in a 102 × 54 × 30.1 mm two-shell casing (2 mm walls, provisional); 4× M2.5 hex bolts through H1–H4` · `Case_Front has a Ø26 mm lens aperture over CAM1, 4× 4.0 mm standoffs through H5–H8, and integral left/right strap keepers with 22 × 4 mm slots for a ~20 mm strap (strap not included)` · `CAM1 OV9281 camera is front-left and screwed only, with no electrical connection to the ESP32 or carrier; its own USB cable exits left through the Case_Front opening directly to the host` · `U1 30-pin ESP32 DevKit V1 on the back centre-right; its own USB cable exits right through the Case_Back opening directly to the host; two direct host USB links, no hub` · `U2 MPU6050 head IMU above U3 HMC5883L magnetometer on the front centre-right; antenna keep-out at U1's -x end; C1–C3, R1/R2 (DNP)` |
+| Unavailable action | `Try again` |
+| Readout heading | `Model notes` |
+| Readout — Board | term `Board`; value `96 × 48 × 1.6 mm 2-layer carrier · 102 × 54 × 30.1 mm two-shell casing (provisional)` (board swatch) |
+| Readout — Camera | term `Camera`; value `CAM1 · OV9281 USB UVC · front left, 25 × 25 mm · Ø10 mm lens behind Ø26 mm front aperture` (front swatch) |
+| Readout — Camera mount | term `Camera mount`; value `4× 4.0 mm standoffs, 4× M2 through H5–H8 · screwed only; no electrical connection to ESP32 or carrier` |
+| Readout — Controller | term `Controller`; value `U1 · 30-pin ESP32 DevKit V1 · back centre-right, antenna keep-out at −x` (tof swatch) |
+| Readout — Sensors | term `Sensors`; value `U2 MPU6050 head IMU above U3 HMC5883L magnetometer · front centre-right` (front swatch) |
+| Readout — Strap keepers | term `Strap keepers`; value `Case_Front integral left & right side loops · 22 × 4 mm slots for a ~20 mm strap · strap not included` |
+| Readout — USB links | term `USB links`; value `Two direct host links, no hub: CAM1 exits left via Case_Front; U1 exits right via Case_Back` |
+| Readout — Passives | term `Passives`; value `C1/C2 100 nF · C3 100 µF · R1/R2 4.7 kΩ pull-ups (DNP by default)` |
+| Readout note | `Provisional layout, not live hardware data. The two-shell 102 × 54 × 30.1 mm casing (2 mm walls) and strap keepers are a provisional blockout, not fabrication authority; no head strap is included. Case_Front carries the Ø26 mm camera aperture and left USB-C opening; Case_Back carries the right USB opening. Four M2.5 hex bolts close the shells through H1–H4. CAM1 is screwed to the front on 4.0 mm standoffs and connects directly to the host by its own USB-C cable through the left opening, with no electrical connection to the ESP32 or carrier nets. The back-side ESP32 has its own direct USB cable through the right opening: two host USB links, no hub. Module sizes, heights and the camera connector edge are assumed. Positions can change.` |
+| Stage SVG title / descriptions | title `Headpiece model`; descriptions per view (non-3D equivalent of the stage; the SVG `<desc>` and hidden summary update with the view): **Front** — `96 by 48 millimetre provisional headpiece carrier in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls, on a dark stage, shown from the front or outward face. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera module CAM1, which sits front-left on 4.0 millimetre standoffs with its Ø10 millimetre lens pointing outward. Integral strap keepers sit on the left and right outer sides near the top, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. CAM1 is screwed only and has no electrical connection to the ESP32 or carrier; its own USB cable exits left through the Case_Front opening directly to the host. On the front centre-right, U2 GY-521 (MPU6050) head IMU sits above U3 GY-271 (HMC5883L) magnetometer, beside 100 nF caps C1 and C2, 100 µF cap C3, and 4.7 kΩ pull-ups R1 and R2 (DNP by default). The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right with its antenna keep-out at its -x end; its own USB cable exits right through the Case_Back opening directly to the host. The casing is closed by four M2.5 hex bolts through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; camera holes H5–H8 pass through under CAM1. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.`; **Back** — `The same 96 by 48 millimetre headpiece carrier in its 102 by 54 by 30.1 millimetre two-shell casing, shown from the back or head side. Case_Back wraps the 30-pin ESP32 DevKit V1 U1 at the back centre-right; its antenna sits at the -x end over the dashed antenna keep-out, and its own USB cable exits right through the Case_Back opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. The front-side parts are dashed: the 25 by 25 millimetre OV9281 camera module CAM1 front-left on 4.0 millimetre standoffs inside the Case_Front Ø26 millimetre aperture; its own USB cable exits left through the front-shell opening directly to the host, and it has no electrical connection to U1 or the carrier nets. The front-shell strap keepers are visible at the left and right outer sides near the top, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. U2 GY-521 (MPU6050) head IMU, U3 GY-271 (HMC5883L) magnetometer, caps C1–C3 and DNP pull-ups R1/R2 are dashed; the M2 camera screws pass through H5–H8 from this side. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.`; **Top** — `The 96 by 48 millimetre headpiece carrier in its 102 by 54 by 30.1 millimetre two-shell casing seen in plan. Case_Front carries the Ø26 millimetre aperture over the front-left 25 by 25 millimetre OV9281 camera module CAM1, mounted on 4.0 millimetre standoffs with its Ø10 millimetre lens pointing outward; its own USB cable exits left through the front-shell opening directly to the host, and its screwed-only mount has no electrical connection to the ESP32 or carrier nets. Integral strap keepers on the left and right outer sides near the top each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 GY-521 (MPU6050) head IMU sits above U3 GY-271 (HMC5883L) magnetometer, with C1/C2 100 nF, C3 100 µF, and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right with its antenna keep-out at its -x end; its own USB cable exits right through the Case_Back opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; camera holes H5–H8 pass through under CAM1. Two direct USB links, no hub. The layout and casing are provisional, not live hardware data.` |
+| Stage summaries (visually hidden `#hp-stage-summary`, updated per view) | **Front** — `Headpiece carrier model on a dark stage, shown from the front or outward face. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Front has a Ø26 millimetre aperture over the 25 by 25 millimetre OV9281 camera CAM1, front-left on 4.0 millimetre standoffs; its own USB cable exits left through the front-shell opening directly to the host, it is screwed only, and it has no electrical connection to the ESP32 or carrier nets. Integral left and right strap keepers each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 MPU6050 head IMU sits above U3 HMC5883L magnetometer, with caps C1–C3 and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. Two direct USB links, no hub. This is a provisional layout, not live hardware data.`; **Back** — `Headpiece carrier model on a dark stage, shown from the back or head side. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Back wraps the 30-pin ESP32 DevKit V1 U1 at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening directly to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks. Front-side parts are dashed: the 25 by 25 millimetre OV9281 camera CAM1 front-left on 4.0 millimetre standoffs inside the Ø26 millimetre front-shell aperture, its own USB cable exiting left through the front-shell opening directly to the host with no electrical connection to U1 or carrier nets; U2 MPU6050 head IMU above U3 HMC5883L magnetometer; caps C1–C3; DNP pull-ups R1/R2. Front-shell strap keepers are visible at left and right, each with a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Camera screws pass through H5–H8 from this side. Two direct USB links, no hub. This is a provisional layout, not live hardware data.`; **Top** — `Headpiece carrier model on a dark stage, shown in plan. A 96 by 48 millimetre board in a 102 by 54 by 30.1 millimetre two-shell casing with 2 millimetre walls. Case_Front carries the Ø26 millimetre aperture over the front-left 25 by 25 millimetre OV9281 camera CAM1 on 4.0 millimetre standoffs, lens pointing outward; its own USB cable exits left through the front-shell opening directly to the host, it is screwed only, and it has no electrical connection to the ESP32 or carrier nets. Integral left and right strap keepers each have a 22 by 4 millimetre slot for a 20 millimetre strap; no strap is included. Front centre-right, U2 MPU6050 head IMU sits above U3 HMC5883L magnetometer, with caps C1–C3 and DNP pull-ups R1/R2. The back-side ESP32 DevKit V1 U1 is dashed at the back centre-right, antenna at the -x keep-out, its own USB cable exiting right through the back-shell opening to the host. Four M2.5 hex bolts close the shells through H1–H4 on integral Ø4.4 millimetre bosses in both shells, with Ø2.5 millimetre shanks; H5–H8 pass through under CAM1. Two direct USB links, no hub. This is a provisional layout, not live hardware data.` |
+| Illustration labels (desktop; hidden ≤720px) | `Case_Front · 102 × 54 mm` / `Case_Back · 102 × 54 mm`, `30.1 mm thick`, `96 × 48 mm`, `strap keeper`, `22 × 4 mm slot`, `front · camera mount`, `Ø26 lens aperture`, `CAM1 · OV9281` (Back: `CAM1 · front`), `H5–H8 · M2 · 4 mm standoffs` (Back: `H5–H8 · M2 screws`), `U1 ESP32 · back` (Back: `U1 ESP32 DevKit V1`, `back · 30-pin`), `U2 MPU6050`, `U3 HMC5883L`, `C1`, `C2`, `C3`, `R1 DNP`, `R2 DNP`, `antenna keep-out`, `H1`–`H4`, `camera USB → host`, `ESP32 USB → host`, `no electrical link (CAM1, U1) · two direct USB links, no hub · strap not included` |
+| Footer left / right | `Auris dashboard` / `Local network only` |
+
 Design-source-only labels (not product copy): state tab labels ("Default", "Validation",
 "Signing in", "Wrong password", "Server unreachable", "Success", "Empty", "Loading",
 "Can't load", "Session ended", "Ready", "Loading", "Unavailable"), "Desktop", "Mobile",
-"Components", "Screens", "Route". Pointer view copy is provisional/placeholder model
-copy; the hardware names and layout statements must be re-checked against the electronics
-records before being shown as verified data (see §13).
+"Components", "Screens", "Route". Pointer and headpiece view copy is provisional/placeholder
+model copy; the hardware names, layout statements and headpiece casing/strap dimensions
+must be re-checked against the electronics records before being shown as verified data
+(see §13/§16).
 
 ## 7. Component inventory
 
 Component names map to implementation files as in the CSS Module contract
-(`design-system.md`). "Route instances" counts instances across `/login`, `/`, and
-`/pointer`; the "Specimen" column counts the component library on the same page. Counts
-for the shared components list route-rendered instances, not the hidden state copies.
+(`design-system.md`). "Route instances" counts instances across `/login`, `/`, `/pointer`
+and `/headpiece`; the "Specimen" column counts the component library on the same page.
+Counts for the shared components list route-rendered instances, not the hidden state copies.
 
 | Component | Variants | Key properties | Route instances | Specimen |
 | --- | --- | --- | --- | --- |
-| `Wordmark` | — | size inherits; plain text | 3 (login masthead, home header, pointer header) | 1 |
-| `Button` | `primary`, `secondary`, `quiet`; `block`; `loading` (`aria-busy`); native `disabled` | `type`, `disabled`, `loading`, `icon` slot | 8 (login submit; home `Try again`; home gate `Sign in`; home header `Pointer view`; home header `Sign out`/`Sign in`; pointer header `Dashboard`; pointer `Try again`; plus quiet links rendered as `a.button` in the HTML) | 13 |
+| `Wordmark` | — | size inherits; plain text | 4 (login masthead, home header, pointer header, headpiece header) | 1 |
+| `Button` | `primary`, `secondary`, `quiet`; `block`; `loading` (`aria-busy`); native `disabled` | `type`, `disabled`, `loading`, `icon` slot | 12 (login submit; home `Try again`; home gate `Sign in`; home header `Pointer view`, `Headpiece view`, `Sign out`/`Sign in`; pointer header `Headpiece view`, `Dashboard`; pointer `Try again`; headpiece header `Pointer view`, `Dashboard`; headpiece `Try again`; plus quiet links rendered as `a.button` in the HTML) | 13 |
 | `TextField` | default, focus, invalid, disabled, with hint, password with toggle | `id`, `name`, `type`, `label`, `value`, `autocomplete`, `hint`, `error`, `disabled`, `showPassword`, `onTogglePassword` | 2 (username, password) plus 2 toggle buttons inside password field | 6 |
 | `Alert` | `danger`, `success`, `info`; `panel` (page-level) | `title?`, text, `role` (`alert`/`status`), optional children (action) | 4 (login auth, login server, login success, home error panel) | 3 |
 | `EmptyState` | default; stacked on mobile | `title`, body, optional mark, optional action slot | 1 (home) | 1 |
 | `SessionGate` | default | `title`, body, action label/target | 1 (home expired) | 0 |
 | `LoginCard` | default | children; state comes from the form | 1 (login) + form | 0 |
-| `AppHeader` | `home` (default) / `pointer`; home swaps `Sign out` / `Sign in` by `signedIn` | `variant?: "home" \| "pointer"`, `signedIn?: boolean`, `onSignOut?: () => void`; pointer variant renders the quiet `Dashboard` link; home renders the quiet `Pointer view` link plus `Sign out` when signed in or a `Sign in` link to `/login` | 1 per home state and 1 per pointer state | 0 |
-| `AppFooter` | default | — | 1 per home state and 1 per pointer state | 0 |
+| `AppHeader` | `home` / `pointer` / `headpiece`; home swaps `Sign out` / `Sign in` by `signedIn` | `variant?: "home" \| "pointer" \| "headpiece"`, `signedIn?: boolean`, `onSignOut?: () => void`; home renders quiet `Pointer view` + `Headpiece view` then the session action; pointer renders `Headpiece view` + `Dashboard`; headpiece renders `Pointer view` + `Dashboard` | 1 per home state, 1 per pointer state, 1 per headpiece state | 0 |
+| `AppFooter` | default | — | 1 per home state, 1 per pointer state, 1 per headpiece state | 0 |
 | `AppShell` | default | children | wraps home page | 0 |
 | `PointerStage` | `ready`, `loading`, `unavailable` | `state`, `view` (`front`/`back`/`top`), `attempt`, `onView`, `onReset`, `onRetry`, `onReady`, `onUnavailable` | 1 per pointer state | 1 (hero specimen) |
-| `StagePreset` | default, hover, active (`aria-pressed="true"`), focus-visible, disabled, active+disabled | `pressed`, `disabled`, `children` (label) | 4 per pointer state (Front, Back, Top, Reset view) | 6 variants shown in the library |
-| `ModelReadout` | desktop, mobile (layout) | none; fixed eight-row content | 1 per pointer state | 1 |
-| `Spinner` | default | inherits `currentColor`, 1em | 1 (pending submit) + 1 (pointer loading, 20px amber) | 1 |
-| `Skeleton` | `line` (`short`/`medium`/`long`), `dot` | decorative (`aria-hidden`) | 9 (3 home rows × dot + 2 lines) + 2 (pointer loading bars) | 9 |
-| `Icon` (`Icon.tsx`) | inline SVG marks | `name` (`alert`, `check`, `info`, `eye`, `eyeOff`, `signOut`, `clock`, `pointer`, `arrowLeft`, `dial`, `dialEmpty`); `size` (`sm`, `md` default, `lg`, `xl`, `fill`); always `aria-hidden="true"` | inline icons on alert/field/header actions (including `pointer` and `arrowLeft`) plus the dial marks | 6 |
+| `HeadpieceStage` | `ready`, `loading`, `unavailable`; views `front`/`back`/`top` | same prop contract as `PointerStage`; reads headpiece layout + provisional casing/strap blockout | 1 per headpiece state | 1 (hero specimen) |
+| `StagePreset` | default, hover, active (`aria-pressed="true"`), focus-visible, disabled, active+disabled | `pressed`, `disabled`, `children` (label) | 4 per pointer state and 4 per headpiece state (Front, Back, Top, Reset view) | 6 variants shown in the library |
+| `ModelReadout` | desktop, mobile (layout) | none; fixed pointer eight-row content | 1 per pointer state | 1 |
+| `HeadpieceReadout` | desktop, mobile (layout) | none; fixed headpiece eight-row content in a separate `HeadpieceReadout` component | 1 per headpiece state | 1 |
+| `Spinner` | default | inherits `currentColor`, 1em | 1 (pending submit) + 1 per pointer/headpiece loading state (20px amber) | 1 |
+| `Skeleton` | `line` (`short`/`medium`/`long`), `dot` | decorative (`aria-hidden`) | 9 (3 home rows × dot + 2 lines) + 2 pointer loading bars + 2 headpiece loading bars | 9 |
+| `Icon` (`Icon.tsx`) | inline SVG marks | `name` (`alert`, `check`, `info`, `eye`, `eyeOff`, `signOut`, `clock`, `pointer`, `headpiece`, `arrowLeft`, `dial`, `dialEmpty`); `size` (`sm`, `md` default, `lg`, `xl`, `fill`); always `aria-hidden="true"` | inline icons on alert/field/header actions (including `pointer`, `headpiece` and `arrowLeft`) plus the dial marks | 6 |
+
+`HeadpieceStageArt` is FigCraft/design-source vector artwork (six variants Front/Top/Back ×
+Desktop/Mobile), equivalent to the `Draw/PointerStageArt` set; the implementation owns the
+Three.js scene and produces the same geometry from the electronics record.
 
 **Deliberate one-offs** (live in the page module, not a shared component):
 
@@ -398,21 +548,25 @@ for the shared components list route-rendered instances, not the hidden state co
 - The password toggle is part of `TextField` anatomy rather than a standalone Button variant.
 - The skeleton row geometry (dot + two lines) belongs to the home page; `Skeleton` is only
   the bar primitive.
-- The pointer page head (`h1` "Pointer view" + lede) and the pointer stage are one-off
-  artwork/behavior owned by `PointerStage`, not a reusable component: in the HTML/FigCraft
-  design source the stage is a static SVG (three view groups in one viewBox, `660×300`),
-  while the product component owns the Three.js scene, per-view camera fitting, canvas,
-  decorative label overlay and retry behavior. The overlay label spans are presentational
-  items generated from the stage's label data, not a separate component.
+- The pointer and headpiece page heads (`h1` "Pointer view"/"Headpiece view" + lede) and the
+  stages are one-off artwork/behavior owned by `PointerStage`/`HeadpieceStage`, not a
+  reusable stage component: in the HTML/FigCraft design source the stages are static SVG
+  illustrations (`660×300`), while the product components own the Three.js scene, per-view
+  camera fitting, canvas, decorative label overlay, casing/strap geometry and retry
+  behavior. The overlay label spans are presentational items generated from the stage's
+  label data, not a separate component.
 - The `Provisional` badge is a styled span in the stage bar, not a general Badge component
   (single use).
+- The header mobile wrap (brand row, then right-aligned wrapping action row) is a layout
+  behaviour of `AppHeader`, not a separate component.
 
 No repeated element is a flat copy in the design source: wordmark, button, field, alert,
-empty state, gate, skeleton bar, spinner, stage preset, pointer stage, model readout, and
-icons all use shared classes/symbols; the route frames share every component's CSS.
-In the FigCraft file, the same holds via components and instances: route frames compose
-`LoginShell`, `AppShell` and `PointerShell` instances, and the pointer stage composes
-`StagePreset` and `PointerStageArt` instances rather than pasted copies.
+empty state, gate, skeleton bar, spinner, stage preset, pointer/headpiece stage, model
+readouts, and icons all use shared classes/symbols; the route frames share every
+component's CSS. In the FigCraft file, the same holds via components and instances: route
+frames compose `LoginShell`, `AppShell`, `PointerShell` and `HeadpieceShell` instances, and
+both stages compose `StagePreset` and the `PointerStageArt` / `HeadpieceStageArt` instances
+rather than pasted copies.
 
 ## 8. Token and CSS variable mapping
 
@@ -422,11 +576,12 @@ The exact custom properties to export are in `design-system.md` § Token export.
   `--text-subtle`, `--border`, `--border-strong`, `--action`, `--action-hover`,
   `--action-active`, `--on-action`, `--accent`, `--accent-bright`, `--accent-tint`,
   `--danger*`, `--success*`, `--info*` (mark, text, tint, border), `--focus`; plus the 15
-  dark-stage tokens scoped to `/pointer`: `--stage-bg`, `--stage-panel`, `--stage-border`,
-  `--stage-line`, `--stage-grid`, `--stage-text`, `--stage-muted`, `--stage-board`,
-  `--stage-board-edge`, `--stage-module`, `--stage-beam`, `--stage-tof`, `--stage-tof-zone`,
-  `--stage-front`, `--stage-front-zone` (measured contrast and use rules in
-  `design-system.md` § Dark stage sub-palette).
+  dark-stage tokens scoped to `/pointer` and `/headpiece`: `--stage-bg`, `--stage-panel`,
+  `--stage-border`, `--stage-line`, `--stage-grid`, `--stage-text`, `--stage-muted`,
+  `--stage-board`, `--stage-board-edge`, `--stage-module`, `--stage-beam`, `--stage-tof`,
+  `--stage-tof-zone`, `--stage-front`, `--stage-front-zone` (measured contrast and use rules
+  in `design-system.md` § Dark stage sub-palette). No new tokens were added for the
+  headpiece casing/strap; it reuses the stage tokens.
 - **Type**: `--font-sans`, `--font-serif`, `--font-mono`, `--text-xs`…`--text-3xl`,
   `--leading-*`, `--weight-*`, `--tracking-*`, `--measure`.
 - **Space**: `--spacing-4`…`--spacing-96`.
@@ -458,17 +613,29 @@ Mapping from design-source classes to implementation selectors (examples):
 | `.stage-figure` / `.stage-viewport` / `.stage-art` | `figure#stageFigure` / state viewport blocks (`#stageViewport`) / illustration or Three.js canvas |
 | `.stage-state`, `.stage-fallback`, `.fallback-facts`, `.stage-caption` | state viewport content, fallback block `#stageFallback`, `ul#fallbackFacts`, `footer#stageCaption` |
 | `.pointer-readout` / `.readout-*` | `aside#modelReadout` / `h2#readoutTitle`, `dl#readoutList`, `.readoutRow`, `.readoutTerm`, `.readoutValue`, `.readoutSwatch` (`.board`/`.tof`/`.beam`/`.front`), `.readoutNote` in `ModelReadout.module.css` |
+| `.page.page-headpiece` / `.headpiece-main` / `.headpiece-layout` | `div#headpiecePage` / `main#headpieceMain` / `div#headpieceLayout` in `headpiece.module.css` |
+| `.headpiece-stage` / `.stage-*` | `section#headpieceStage` in `HeadpieceStage.module.css` (shared stage anatomy: bar, heading, presets, figure, viewport/fallback, caption, overlay labels) |
+| `.headpiece-readout` / `.readout-*` | `aside#headpieceReadout` in `HeadpieceReadout.module.css` (`h2#readoutTitle`, `dl#readoutList`, `.readoutRow`, `.readoutTerm`, `.readoutValue`, `.readoutSwatch`, `.readoutNote`) |
+| `.app-header` / `.header-actions` | `header#appHeader` / `div#appHeaderActions` in `AppHeader.module.css`; mobile container query stacks brand row above the right-aligned wrapping action row |
 
 The design source uses a container query at 45rem only to let one browser window show both
-viewports; the product uses media queries at the named breakpoints (720px, 1024px).
+viewports; the product uses media queries at the named breakpoints (720px, 1024px). Headpiece
+style values remain existing tokens; casing/strap ghost uses `--stage-panel` fill,
+`--stage-muted` dashed outlines, `--stage-front` (Case_Front aperture/left opening/camera),
+`--stage-tof` (Case_Back opening/right ESP32 cable/keep-out), `--stage-board-edge`
+(fasteners/connectors).
 
 ## 9. Accessibility notes
 
 - **Focus order.** `/login`: masthead (non-interactive) → Username → password toggle (after
   the password input in DOM order, visually inside the field) → Password → Sign in. The
-  error alert is not focusable; it is announced via `role="alert"`. `/`: Sign out / Sign in
-  in the header → (error state) Try again; (expired) Gate "Sign in". No focus traps, no
-  skip link needed for two controls; add a skip link when navigation grows.
+  error alert is not focusable; it is announced via `role="alert"`. `/`: header `Pointer view`
+  → `Headpiece view` → `Sign out`/`Sign in` → (error state) `Try again`; (expired) gate
+  `Sign in`. `/pointer`: header `Headpiece view` → `Dashboard` → `Front` → `Back` → `Top` →
+  `Reset view` → (Unavailable only) `Try again`. `/headpiece`: header `Pointer view` →
+  `Dashboard` → `Front` → `Back` → `Top` → `Reset view` → (Unavailable only) `Try again`.
+  Initial load does not move focus. No focus traps; the growing header navigation keeps
+  visible labels and wraps on mobile (a skip link is only needed if more controls are added).
 - **Focus visibility.** `:focus-visible` only, 3px `--focus` ring with 2px offset; on invalid
   inputs the ring colour switches to `--danger` while the border is also danger-coloured.
   The password toggle uses an inset ring so it is not clipped by the field edge. Example
@@ -504,12 +671,16 @@ viewports; the product uses media queries at the named breakpoints (720px, 1024p
   page-level errors. Success has a check icon and text.
 - **Reduced motion.** All duration tokens collapse, the spinner stops rotating (label carries
   the state), the skeleton shimmer is disabled, and no transforms are used on state changes.
-- **Reflow.** Verified at 320px width for sign-in (default) and home (error); the pointer
-  stage and readout were also checked at 320px in every state. All other states share the
-  same column rules. Spacing and type are rem-based for 200% zoom. The dial is decorative
+- **Reflow.** Verified at 320px width for sign-in (default), home (error) and the pointer
+  and headpiece routes; the pointer and headpiece stages/readouts were checked at 320px with
+  no horizontal overflow. Mobile headers stack the brand above a right-aligned wrapping
+  action row (two actions fit one 40px row at 390px; home's three actions wrap to two rows;
+  at 320px model actions wrap to two rows and home actions to three). All other states share
+  the same column rules. Spacing and type are rem-based for 200% zoom. The dial is decorative
   and `aria-hidden`, so hiding it on mobile loses no information.
-- **Pointer view (`/pointer`).** Focus order: header `Dashboard` → `Front` → `Back` → `Top`
-  → `Reset view` → (Unavailable only) `Try again`. Initial load does not move focus (the
+- **Pointer view (`/pointer`).** Focus order: header `Headpiece view` → `Dashboard` → `Front`
+  → `Back` → `Top` → `Reset view` → (Unavailable only) `Try again`. Initial load does not
+  move focus (the
   page loads at the top and the Loading status is announced). In Loading and Unavailable,
   the four presets are natively `disabled` and skipped; the pressed view stays visible.
   Presets are `button` elements in a `role="group"` labelled `View preset`;
@@ -540,6 +711,25 @@ viewports; the product uses media queries at the named breakpoints (720px, 1024p
   trap. Reduced motion: no stage entrance animation, no looping beam; the loading spinner
   stops and text carries the state; view switches replace content immediately. Copy is in
   §6.
+- **Headpiece view (`/headpiece`).** Same focus, loading, fallback and reduced-motion
+  contract as `/pointer`: focus order header `Pointer view` → `Dashboard` → presets →
+  (Unavailable only) `Try again`; presets disabled and skipped in Loading/Unavailable;
+  `role="status"` + `aria-busy="true"` for Loading; `role="alert"` fallback labelled
+  `3D view unavailable` with five casing/strap essentials `Try again` retries in place and
+  focus moves to `Headpiece model` (`tabindex="-1"`) on success or back to `Try again` on
+  repeated failure; initial load does not move focus; lost WebGL context enters Unavailable.
+  In Ready the canvas/illustration is `role="img"` with per-view name (`Headpiece model,
+  Front view` etc.) and `aria-describedby` the view description; the figure references the
+  short summary. Descriptions, summaries and the always-visible readout name the carrier,
+  CAM1 and its 4.0 mm standoffs/screwed-only mount/electrical isolation, the two-shell
+  102 × 54 × 30.1 mm casing (2 mm walls, provisional, not fabrication authority), Ø26 mm
+  camera aperture, left camera USB-C cable through Case_Front and right ESP32 USB cable
+  through Case_Back (two direct host links, no hub), integral left/right strap keepers with
+  22 × 4 mm slots (strap not included), U2/U3, passives including DNP R1/R2, H1–H4 hex
+  bolts/nuts, H5–H8, and the antenna keep-out. Desktop illustration labels are decorative
+  and hidden ≤720px (no fact locked in the illustration). The readout is an eight-row
+  `dl`; zones/hardware meanings are in text, not colour alone; reducing motion stops the
+  spinner and removes transitions.
 - **Language.** `<html lang="en">`; copy uses plain words and contractions as written in §6.
 
 ## 10. Prototype and link map
@@ -549,26 +739,40 @@ viewports; the product uses media queries at the named breakpoints (720px, 1024p
 | Home header "Sign out" | `#frame-login` | POST sign-out, redirect to `/login` | Route exists (login); server action to be implemented by backend |
 | SessionGate "Sign in" | `#frame-login` | Link to `/login` | Route exists |
 | Home header "Sign in" (expired) | `#frame-login` | Link to `/login` | Route exists |
-| Home header "Pointer view" | `#frame-pointer` (Ready) | Link to `/pointer` | Route designed; no auth/session required |
-| Pointer header "Dashboard" | `#frame-home` | Link to `/` | Route exists; no DB read needed for `/pointer` |
+| Home header "Pointer view" | `#frame-pointer` (Ready) | Link to `/pointer` | Implemented — home header renders `Pointer view`, then `Headpiece view`, then the session action |
+| Home header "Headpiece view" | `#frame-headpiece` (Ready) | Link to `/headpiece` | Implemented — public route `/headpiece`, no auth/session or database read; covered by route tests and E2E |
+| Pointer header "Headpiece view" | `#frame-headpiece` (Ready) | Link to `/headpiece` | Implemented — pointer header renders `Headpiece view` then `Dashboard` |
+| Pointer header "Dashboard" | `#frame-home` | Link to `/` | Implemented — pointer header links to `/` after `Headpiece view` |
 | Pointer presets `Front` / `Back` / `Top` / `Reset view` | `#frame-pointer` state change (view groups) | In-place view state on `/pointer`; no route change, no history entry | Implemented — Three.js scene view switching with camera fitting per view |
 | Pointer `Try again` (Unavailable) | `#frame-pointer` (`unavailable` → `loading` → `ready`) | Retry renderer/scene initialisation in place (new attempt, no route reload); stay Unavailable if it fails again | Implemented — fallback is a `role="alert"` region; successful retry moves focus to the stage heading (`Pointer model`, `tabindex="-1"`), repeated failure keeps Unavailable and moves focus to `Try again`; initial load does not steal focus; a lost WebGL context also shows Unavailable |
+| Headpiece header "Pointer view" | `#frame-pointer` (Ready) | Link to `/pointer` | Implemented — public; headpiece header shows `Pointer view` then `Dashboard` |
+| Headpiece header "Dashboard" | `#frame-home` | Link to `/` | Implemented — headpiece header links to `/` after `Pointer view` |
+| Headpiece presets `Front` / `Back` / `Top` / `Reset view` | `#frame-headpiece` state change (view groups) | In-place view state on `/headpiece`; no route change, no history entry | Implemented — live Three.js scene switches Front/Back/Top and resets to Front with per-view caption, description and camera fitting; headpiece layout + provisional casing/strap blockout |
+| Headpiece `Try again` (Unavailable) | `#frame-headpiece` (`unavailable` → `loading` → `ready`) | Retry renderer/scene initialisation in place (new attempt, no route reload); stay Unavailable if it fails again | Implemented — `role="alert"` fallback with five facts; retry in place; successful retry focuses `Headpiece model` (`tabindex="-1"`), repeated failure focuses `Try again`; initial load does not move focus; lost WebGL context enters Unavailable |
 | Sign-in success | (state change) | Client navigation to `/` after session cookie is set | Route exists |
 | Sign-in form submit | (state change) | Server function; sets HTTP-only session cookie | Backend to implement |
 | Sign-in "Try again" | not designed as a separate control | Resubmits the form | — |
-| Header nav items | none | none | Intentionally absent; no dead links |
+| Header nav items | none | none | Intentionally absent; header model-view links are the navigation; no dead links |
 
-Planned and **not** in the design or navigation yet: session detail, headpiece view, live
-hardware data, device/hardware status, session history. Add them to `design-system.md`,
-this file, and the design source together before adding navigation. The `/pointer` stage
-is a provisional model, not live hardware data.
+Planned and **not** in the design or navigation yet: session detail, live hardware data,
+device/hardware status, session history. The `/pointer` and `/headpiece` stages are
+provisional models, not live hardware data. The headpiece casing/strap geometry is a
+provisional blockout awaiting verification against the SolidCraft/electronics record.
 
 ## 11. Implementation acceptance criteria
 
-**Status.** `/pointer` frontend, backend and automated tester items are checked from the
-completed implementation review. Manual screen-reader/axe, 200% text-zoom and physical
-hardware checks remain open (unchecked). The automated run is verified: Vitest 181 passed
-across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
+**Status.** `/pointer` and `/headpiece` frontend, backend and automated tester items
+(headpiece route, `HeadpieceStage`, `HeadpieceReadout`, `headpiece-model` lockstep, header
+navigation, home/pointer header updates, unit tests and E2E) are checked from the delivered
+implementation and final verification run. The `/headpiece` implementation is built and
+tested; the headpiece casing/strap remains a provisional blockout from
+`electronics/headpiece/layout/headpiece-layout.json` and the parallel SolidCraft record.
+Manual screen-reader/axe, direct 200% browser zoom and physical hardware/casing/strap
+validation remain open (unchecked). Automated verification: Vitest 253 passed across 29 files
+(including `headpiece-model` 26, `HeadpieceStage` 31, `HeadpieceReadout`, route and
+header/icon tests), Playwright E2E 28 passed (including `/headpiece` ready, loading, WebGL
+unavailable, retry, context loss, keyboard, reduced motion and 640/390/320px reflow plus
+header navigation), and typecheck, lint and build pass.
 
 **Frontend**
 
@@ -588,8 +792,14 @@ across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
       the toggle. It is disabled while pending.
 - [ ] On submit failure focus moves to the first invalid field (validation) or stays in the
       form (auth/server); alerts have `role="alert"`/`role="status"` as specified.
-- [x] `/pointer` is reachable without a session or DB read; home header shows the `Pointer
-      view` link and the pointer header shows the `Dashboard` link (left-arrow icon).
+- [x] `/pointer` is reachable without a session or DB read.
+- [x] **Header navigation update:** home header shows quiet `Pointer view` and
+      `Headpiece view` links before `Sign out`/`Sign in`; pointer header shows `Headpiece
+      view` then `Dashboard`; headpiece header shows `Pointer view` then `Dashboard`; below
+      720px the header stacks the brand row above a right-aligned wrapping action row (home
+      116px at 390 / ≈160px at 320; model headers 72px at 390 / ≈116px at 320), with no
+      horizontal overflow. `Icon` adds `headpiece` and `arrowLeft`. Covered by
+      `AppHeader`/`Icon` tests, route tests and E2E.
 - [x] `PointerStage`, `StagePreset`, `ModelReadout` and the route module use the stage tokens
       only inside the stage/swatches; light surfaces keep the light tokens.
 - [x] `/pointer` implements Ready, Loading and Unavailable as real conditions (renderer
@@ -620,6 +830,59 @@ across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
       (`Pointer model`, `tabindex="-1"`); after repeated failure focus moves to
       `Try again`; a lost WebGL context also enters Unavailable.
 - [x] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass.
+- [x] **`/headpiece` route:** public `/headpiece`, no session or DB read (route test
+      asserts it reads neither session nor test-session list); `src/routes/headpiece.tsx` +
+      `headpiece.module.css` mirror `/pointer`; light shell with `AppHeader
+      variant="headpiece"` (`Pointer view`, `Dashboard`), page head `Headpiece view` + lede,
+      `HeadpieceStage` + `HeadpieceReadout` grid, `AppFooter`. Route state `view` default
+      `front`, `stageState` initial `loading`, `attempt` incremented by `Try again`; no dev
+      toggle.
+- [x] `HeadpieceStage` implements Ready, Loading and Unavailable as real conditions:
+      Loading disables presets, sets `aria-busy="true"`, renders `role="status"` viewport with
+      spinner, `Preparing the headpiece model…`, body copy, two skeleton bars and caption
+      `Starting the 3D view`; Unavailable renders `role="alert"` fallback (`3D view
+      unavailable`, body, five verbatim casing/strap facts, secondary `Try again`) with
+      disabled presets and caption `Static summary · provisional headpiece layout`; `Try
+      again` retries in place with the focus rules in §9/§16 (success → `Headpiece model`
+      `tabindex="-1"`, repeated failure → `Try again`; initial load does not move focus; lost
+      WebGL context → Unavailable). Copy matches §6/§16 verbatim.
+- [x] Stage presets are the shared `StagePreset` component in a labelled `role="group"`
+      (`Front` default pressed, `Back`, `Top`, `Reset view` without `aria-pressed`), with
+      the 3px `--stage-beam` focus ring, disabled 0.55 opacity, immediate view replacement
+      and reduced-motion behavior; `StagePreset` is not duplicated.
+- [x] Headpiece Three.js scene reads the canonical provisional
+      `electronics/headpiece/layout/headpiece-layout.json` and the provisional two-shell
+      casing/strap blockout in lockstep with SolidCraft/KiCad (asserted by
+      `src/lib/headpiece-model.test.ts`, 26 tests): 96 × 48 × 1.6 mm carrier,
+      CAM1 front-left 25 × 25 mm on 4.0 mm standoffs through H5–H8 with Ø10 mm lens outward
+      and own left-exit USB-C cable through the Case_Front opening (screwed only,
+      electrically isolated from the ESP32/carrier), U2 MPU6050 above U3 HMC5883L and
+      passives (R1/R2 DNP) front centre-right, U1 30-pin ESP32 DevKit V1 back centre-right
+      with antenna keep-out and own right-exit USB cable through the Case_Back opening,
+      H1–H4 M2.5 hex bolts/nuts, two-shell casing 102 × 54 mm footprint / ~30.1 mm outer
+      thickness / 2 mm walls split at midplane with Ø26 camera aperture, and integral
+      left/right strap keepers with 22 × 4 mm slots (strap not included). Show two direct
+      host USB links, no hub; never imply a shared CAM1–U1 net. Casing/strap is provisional,
+      not fabrication authority; update scene, design records and tests together when the
+      electronics record changes.
+- [x] Headpiece views Front (default), Back, Top and Reset view; each has static art in the
+      design sources and a live Three.js equivalent; Back keeps +x screen-right, ghosts
+      front-side parts/aperture dashed and solidly draws Case_Back/U1/right cable; Front/Top
+      ghost U1/right cable and solidly draw Case_Front/camera/strap keepers; hidden-side
+      casing features clearly indicated. Desktop labels are decorative (`aria-hidden`) and
+      hidden ≤720px; per-view `title`/`desc`/summary and the always-visible readout carry
+      every name and fact.
+- [x] `HeadpieceReadout` implements the eight rows in order (Board, Camera, Camera mount,
+      Controller, Sensors, Strap keepers, USB links, Passives) with four swatches (Board,
+      Camera, Controller, Sensors) and the verbatim note; swatches are `aria-hidden` and
+      every fact is in text. Light card stays `--surface`; only swatches sample stage tokens.
+- [x] `/headpiece` reflows to one column at ≤720px, stacks the header on mobile, has no
+      horizontal scroll at 320px, supports 200% text zoom (rem spacing; exercised through the
+      640px viewport check rather than a direct browser zoom emulation), reduced motion, and
+      keeps the provisional/not-live-hardware-data caveat visible in every state.
+- [x] `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run build`
+      pass with `HeadpieceStage`, `HeadpieceReadout`, route and geometry-lockstep tests and
+      640/390/320px E2E coverage (Vitest 253 across 29 files; Playwright E2E 28).
 
 **Backend**
 
@@ -633,6 +896,9 @@ across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
 - [ ] Session expiry revokes the session so `/` can render the SessionGate state.
 - [x] `/pointer` requires no session cookie and no database query; if it shares the app
       shell, the header switches to the `Dashboard` action.
+- [x] `/headpiece` requires no session cookie and no database query (public route, same
+      pattern as `/pointer`); no new backend data needed for this static model view. Route
+      tests assert no session or test-session read.
 
 **Tester**
 
@@ -646,24 +912,48 @@ across 25 files, Playwright E2E 16 passed, and typecheck, lint and build pass.
 - [x] Automated Playwright E2E coverage for `/pointer`: loading while the Three.js chunk is
       gated, WebGL unavailable fallback and retry recovery, and 390px/320px no horizontal
       scroll.
+- [x] `/headpiece` tests: `HeadpieceStage` 31 tests (three states, four preset states,
+      view switching Front/Back/Top/Reset, loading skeleton/status, fallback five facts and
+      `Try again`, camera fitting, geometry visibility, labels, focus, cleanup); route tests
+      for `/headpiece` (ready, loading, unavailable; view switching; presets disabled outside
+      ready; no session/list read); `HeadpieceReadout` 4 tests for all eight rows, four
+      swatches and note; `headpiece-model` 26 geometry lockstep tests asserting the
+      provisional headpiece layout + casing/strap blockout facts (casing 102 × 54 × 30.1 mm,
+      Ø26 aperture, left/right USB openings, 22 × 4 mm strap slots, camera electrical
+      isolation, two direct USB links, no hub).
+- [x] Playwright E2E for `/headpiece` (`tests/e2e/headpiece.spec.ts`, 10 tests within the
+      28-test suite): ready load without session, view switching and reset, loading with the
+      Three.js chunk gated, WebGL unavailable fallback and retry recovery, lost WebGL context
+      recovery, keyboard-only header/preset operation, reduced motion, 640px (200% zoom
+      width)/390px/320px reflow without horizontal scroll, and home/pointer/headpiece header
+      link navigation.
 - [ ] Keyboard pass: Tab order, focus ring visible on every control, Enter submits, toggle
       operates with Space/Enter, presets operate with Enter/Space while ready, alerts and
-      status announced in a screen reader (manual).
+      status announced in a screen reader (manual). Automated E2E covers header links and
+      presets with the keyboard; screen-reader announcement remains manual/unverified.
 - [ ] Reflow pass at 320px and 200% text zoom; no horizontal scroll; 40px controls at fine
       pointer and 44px controls at coarse pointer, including the password toggle and stage
-      presets; stage presets wrap without overflow.
+      presets; stage presets wrap without overflow; mobile headers wrap without overflow.
+      Automated E2E covers 640px/390px/320px reflow; direct 200% browser zoom and coarse
+      pointer remain manual/unverified.
 - [ ] Colour contrast spot-check against the pairs in `design-system.md` (light pairs and
-      the `--stage-*` pairs); no axe violations in the implemented pages.
-- [ ] 3D geometry checks confirm the staging matches the electronics records: ToF U3 on the
-      back far-left with the beam inside/out of the back face along its normal, SW1 left of
-      the ESP32 with clear board below, ESP32 front-right at the USB edge, passives top-right
-      above the ESP32, sensors front-left; physical hardware remains unverified.
+      the `--stage-*` pairs); no axe violations in the implemented pages. Contrast pairs are
+      measured in `design-system.md`; an automated axe audit has not been run.
+- [ ] 3D geometry checks confirm the staging matches the electronics records: pointer ToF U3
+      on the back far-left with the beam inside/out of the back face along its normal, SW1
+      left of the ESP32 with clear board below, ESP32 front-right at the USB edge, passives
+      top-right above the ESP32, sensors front-left; headpiece CAM1 front-left on 4.0 mm
+      standoffs with own left-exit USB cable and no electrical link to the ESP32, U2 above
+      U3 front centre-right, U1 back centre-right with own right-exit USB cable, antenna
+      keep-out, two-shell casing with Ø26 aperture/left and right USB openings/left and right
+      integral 22 × 4 mm strap keeper slots, H1–H4 hex bolts; physical hardware and casing
+      remain unverified/provisional.
 
 ## 12. Evidence and verification
 
 **Design source:** `dashboard/.superdesign/auris-dashboard.design.html` (self-contained;
 shared SVG sprite, CSS tokens and component styles, component specimens, `#frame-login`,
-`#frame-home` and `#frame-pointer` route frames).
+`#frame-home`, `#frame-pointer` and `#frame-headpiece` route frames).
 
 **Implementation files reviewed (lockstep):**
 
@@ -678,13 +968,28 @@ shared SVG sprite, CSS tokens and component styles, component specimens, `#frame
   heights from `electronics/pointer/handheld/solidcraft/`); `src/lib/pointer-model.test.ts`
   asserts board, components, zones, USB, ergonomics, beam, DNP R1/R2 and antenna keep-out
   data stay in lockstep with the layout record.
+- `/headpiece` route and state machine: `src/routes/headpiece.tsx` (`headpiece.module.css`;
+  `src/routes/headpiece.test.tsx`). The public route reads no session or DB; `view` defaults
+  to `front`, `stageState` starts `loading`, and `Try again` increments the scene attempt.
+- Headpiece stage, readout and geometry: `src/components/HeadpieceStage.tsx`
+  (`HeadpieceStage.module.css`; `HeadpieceStage.test.tsx`), `HeadpieceReadout.tsx`
+  (+ module/test), and `src/lib/headpiece-model.ts` (`headpiece-model.test.ts`), which
+  reads the provisional `electronics/headpiece/layout/headpiece-layout.json` and casing/strap
+  blockout. `AppHeader.tsx`/`Icon.tsx` gained the model-view variants/links and `headpiece`
+  and `arrowLeft` icons, covered by updated header, icon, route and home/pointer tests.
 - End-to-end: `tests/e2e/pointer.spec.ts` (public load/readout, loading with the Three.js
-  chunk gated, WebGL failure fallback and retry recovery, 390px/320px no horizontal scroll).
+  chunk gated, WebGL failure fallback and retry recovery, 390px/320px no horizontal scroll)
+  and `tests/e2e/headpiece.spec.ts` (ready/loading/WebGL unavailable/retry/context loss,
+  view switching, keyboard, reduced motion, 640/390/320px reflow and header navigation),
+  plus updated `tests/e2e/home.spec.ts`.
 
-**Pages/layers:** single design page; top-level sections "Components" (specimens including
-Wordmark, Button, TextField, Alert, EmptyState, Skeleton, Spinner) and "Screens" (three
-route frames with state and viewport tabs). Route layers and their states are in §4.
-FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component sets.
+**Pages/layers:** the HTML design source is one self-contained document page with
+"Components" specimens (Wordmark, Button, TextField, Alert, EmptyState, Skeleton, Spinner,
+Pointer stage controls) and "Screens" (four route frames with state and viewport tabs;
+headpiece uses `#frame-headpiece` and the shared `.stage-*` classes). Route layers and their
+states are in §4. FigCraft (`auris-dashboard.figcraft`) holds two pages (`Design System`
+3,076 layers; `Screens` 2,337 layers) with the same eight route frames (4 routes × 2
+viewports) and component sets — see §14.
 
 **What was verified.**
 
@@ -697,6 +1002,26 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
   (`#stage-art-desc`) and caption labels were checked.
 - WCAG contrast computed for every semantic colour pair listed in `design-system.md`,
   including the 15 `--stage-*` pairs (measured ratios recorded in the dark-stage table).
+  The headpiece casing/strap reuses those same tokens, so no new colour pairs were added.
+- **Headpiece design-source checks (this pass).** HTML parser check re-run after adding
+  `#frame-headpiece` and header links: no duplicate `id`s, every `href="#…"` / `<use href>`
+  resolves, every HTML class is defined in CSS, CSS braces balanced (222/222). Headless
+  Chromium (Playwright core, Chromium 1260) load at 1280px and at 320px/390px: no page errors;
+  headpiece Ready/Loading/Unavailable measured (HTML desktop frame 1200×1730 constant; stage
+  670×447 / 670×447 / 670×552; readout 346×1215; simulated mobile 390 viewport 390×2127
+  Ready with stage 308×366, readout 308×1339; Loading stage 308×347 and frame height 2232;
+  Unavailable stage 308×838 and frame height 2723; Ready frame height 2250); loading sets
+  `aria-busy="true"` and disables all four presets;
+  unavailable renders `role="alert"` with the five new casing/strap facts; Back/Top/Reset
+  presets swap caption, `aria-pressed` and `desc`/summary; illustration labels hidden on
+  mobile; header link lists checked on home (`Pointer view`, `Headpiece view`, `Sign out`/
+  `Sign in`) and pointer (`Headpiece view`, `Dashboard`); `document.scrollWidth ===
+  clientWidth` at 320px and 390px (no horizontal overflow). Screenshots captured for
+  desktop Ready/Unavailable, mobile-simulated Ready/Unavailable, 390px Ready/Unavailable,
+  320px Ready and pointer Ready/Back. Heading and descriptions are role-rich and the static
+  SVG carries `title`/`desc`. Header stacking verified at 320px: home ≈159px, pointer and
+  headpiece ≈115px in the design-source viewport simulation; product widths documented in
+  §5/§16.
 - Rendered in headless Chromium (Playwright headless shell, 1× scale) with screenshots
   for `/login` (desktop Default/Signing in/Wrong password; mobile Validation/Server
   unreachable/Success; 320px Default), `/` (desktop Empty/Loading/Can't load; mobile
@@ -716,7 +1041,9 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
   Ready/Loading and 670.1×454.3 Unavailable (bar 73, viewport 336 floor, caption 35.6),
   readout 345.9×847.8, main 1120×1097.7, page head 106; mobile simulated 390: stage
   308×365.7 Ready / 347.1 Loading / 642.2 Unavailable, readout 308×954.1, main 388
-  (heights 1595.4 / 1576.8 / 1871.8), page head 155.6.
+  (heights 1595.4 / 1576.8 / 1871.8), page head 155.6. Those pointer measurements predate
+  the extended header; with the 72px mobile header the FigCraft pointer states are now
+  1584/1584/1847 (route 390×5207) and the desktop header still fits one 64px row.
 - **Implementation coverage (recorded from frontend/tester; test suite re-run after the
   final casing changes):** the live Three.js scene and the Loading/Unavailable/retry
   transitions pass. `fitCameraView` fits each view's oriented bounds to a 0.8 NDC margin
@@ -729,40 +1056,60 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
   stage heading (`Pointer model`, `tabindex="-1"`), a repeated failure moves focus to
   `Try again`, and `webglcontextlost` enters Unavailable. Geometry lockstep with the
   canonical handheld layout and SolidCraft blockout is asserted by unit tests; the
-  automated suites pass (Vitest 181 across 25 files, Playwright E2E 16; typecheck, lint
-  and build pass).
+  automated suites pass (Vitest 253 across 29 files, Playwright E2E 28; typecheck, lint
+  and build pass). The delivered `HeadpieceStage`/`HeadpieceReadout`/`/headpiece` route and
+  `headpiece-model` lockstep tests are recorded in §16.8; their PASS run is included in
+  those totals (for example `headpiece-model` 26 tests and `HeadpieceStage` 31 tests).
 
 **What was not verified.**
 
-- No real screen-reader run (NVDA/VoiceOver) and no automated axe audit; accessibility is
-  specified, statically checked and covered by DOM/unit/E2E assertions, not tool-audited.
-- 200% text zoom was not emulated directly; verified only through rem-based spacing and the
-  320px width check (including the pointer stage/readout at 320px).
-- Dark mode is intentionally not designed; the `/pointer` stage is the only dark region.
-- Prototype links were not exercised end-to-end (they are anchor targets inside the design
-  file); production routing/state transitions are covered by unit/E2E tests and server
-  actions remain with the backend's tests.
-- The design source's password toggle, form inputs, tab buttons and pointer presets are
-  visual/interaction demonstrations; production behaviour (focus management, cookie flow,
-  server calls, WebGL scene, retry) is specified in §9–§11 and implemented in the product,
-  not runnable in the static design file.
-- The HTML and FigCraft stage remains static: the HTML SVGs and FigCraft vector art do not
-  run WebGL, camera fitting, label projection or retry. The live Three.js scene is verified
-  through the implementation's unit/E2E coverage, not rendered inside the design file.
-- Physical hardware/electronics were not measured or regenerated in this pass; the stage
-  follows the provisional `handheld-layout.json` and SolidCraft blockout, and the layout
-  record remains `PROVISIONAL - not fabrication`.
-- Design-source breakpoint checks were done at 320px, 390px, and 1280px only; 720px, 1024px,
-  and 1280px breakpoints follow the documented rules but were not individually
-  screenshot-checked for every state.
-- The FigCraft file's Back/Top stage art variants are built in `Draw/PointerStageArt` but
-  are not composed into the route frames (see §14.5 and §15); view switching is verified
-  in the HTML design source and the live Three.js scene, not by extra FigCraft route frames.
-- FigCraft was later re-synced for the revised pointer placement and re-verified: the
-  `Draw/PointerStageArt` variants were updated (Top now includes the front-zone fill and
-  outline, and the back ToF aperture is Ø5 mm), and the file saved clean and reopened
-  without repairs (see §14.6 and §15.8). The fallback `role="alert"` is semantic markup,
-  and runtime camera/label/retry behavior is not part of the static `.figcraft` model.
+- Neither a real screen-reader run (NVDA/VoiceOver) nor an automated axe audit was run;
+  accessibility is specified, statically checked and covered by DOM/unit/E2E assertions for
+  both `/pointer` and `/headpiece`, not tool-audited.
+- 200% browser zoom was not emulated directly; it is verified only through rem-based spacing
+  and the 640px/320px width checks (including the pointer and headpiece stages/readouts).
+- Dark mode is intentionally not designed; the `/pointer` and `/headpiece` stages are the
+  only dark regions.
+- The `/headpiece` implementation is delivered and verified by the automated suites
+  (Vitest 253 across 29 files, Playwright E2E 28; typecheck, lint and build pass), including
+  the route, `HeadpieceStage`, `HeadpieceReadout`, Three.js casing/strap scene and header
+  navigation. Remaining unverified: real screen-reader/axe, direct 200% browser zoom,
+  intermediate 480/720/1024 screenshots for every state, live WebGL in FigCraft (static art
+  only), and physical hardware/casing/strap validation. The headpiece casing/strap geometry
+  remains a provisional blockout and has not been measured or verified against a physical
+  headpiece or the parallel SolidCraft deliverable; re-sync the design source and handoff if
+  the casing record changes.
+- Prototype links were not exercised end-to-end in the static design file (they are anchor
+  targets inside the design file); production routing and state transitions are covered by
+  unit/E2E tests for `/pointer` and `/headpiece`; server actions remain with the backend's
+  tests.
+- The design source's password toggle, form inputs, tab buttons and pointer/headpiece
+  presets are visual/interaction demonstrations; production behaviour (focus management,
+  cookie flow, server calls, WebGL scene, retry) is specified in §9–§11/§16 and implemented
+  for pointer and headpiece, not runnable in the static design file.
+- The HTML and FigCraft stages remain static: the HTML SVGs and FigCraft vector art do not
+  run WebGL, camera fitting, label projection or retry. The pointer and headpiece live
+  Three.js scenes are verified through the implementation's unit/E2E coverage. Casing/strap
+  3D thickness (30.1 mm) is represented in copy/readout only — the Front/Back/Top plan art
+  shows the casing footprint, openings, aperture and strap keepers, not a side elevation.
+- Physical hardware/electronics were not measured or regenerated in this pass; the pointer
+  stage follows the provisional `handheld-layout.json` and SolidCraft blockout; the headpiece
+  stage and art follow the provisional `headpiece-layout.json` and the casing/strap blockout
+  description (record remains `PROVISIONAL - not fabrication`).
+- Design-source breakpoint checks were done at 320px, 390px, and 1280px (plus simulated
+  390px inside the design source) only; 720px, 1024px, and 1280px breakpoints follow the
+  documented rules but were not individually screenshot-checked for every state. The E2E
+  suite covers the application at 640px, 390px and 320px.
+- The FigCraft file's Back/Top stage art variants are built in `Draw/PointerStageArt` and
+  `Draw/HeadpieceStageArt` but are not composed into the route frames (see §14.5, §15, §16);
+  view switching is verified in the HTML design source and the live Three.js scenes for
+  pointer and headpiece, not by extra FigCraft route frames.
+- FigCraft was re-synced during the headpiece design pass for the header navigation,
+  headpiece art (including casing/strap), readout and route frames; the saved file was
+  reopened without repairs (see §14.6 and §16.8). It was not modified in the
+  implementation-reconciliation pass because the design copy and structure already match the
+  implementation. The fallback `role="alert"` is semantic markup, and runtime
+  camera/label/retry behavior is not part of the static `.figcraft` model.
 
 ## 13. Open questions for the user
 
@@ -787,6 +1134,22 @@ FigCraft (`auris-dashboard.figcraft`) holds the same route frames and component 
 8. **Resolved.** The stage starts in Loading until the renderer is ready and then becomes
    Ready; it does not flash a static illustration first. Unavailable shows the facts
    fallback only when WebGL/scene startup fails or the WebGL context is lost.
+9. **New — headpiece casing/strap blockout and copy.** The two-shell casing dimensions
+   (102 × 54 mm outer footprint, ~30.1 mm outer thickness, 2 mm walls), Ø26 mm camera
+   aperture, left/right USB openings, integral strap keepers with 22 × 4 mm slots and the
+   camera/ESP32 isolation wording are provisional and copied from the task brief +
+   `headpiece-layout.json` assumptions; the SolidCraft casing deliverable is being modeled
+   in parallel. Confirm the casing/strap geometry against that record (and the contracted
+   "22 × 4 mm slot" orientation) before treating the copy or art as verified; confirm the
+   headpiece copy table (§6 `### Headpiece view`) and that no strap illustration is expected
+   (copy says strap not included).
+10. **Resolved — headpiece implementation pass.** The route `/headpiece`, `HeadpieceStage`,
+    `HeadpieceReadout`, header link update (`Headpiece view`), `Icon` `headpiece` glyph and
+    `headpiece-model` lockstep are implemented in `dashboard/src` and verified by Vitest
+    (253 tests across 29 files) and Playwright E2E (28 tests), with typecheck, lint and build
+    passing; checklists and handoff details are in §11 and §16. Remaining open items are
+    manual screen-reader/axe, direct 200% browser zoom, intermediate breakpoint screenshots,
+    FigCraft live WebGL and physical casing/strap validation (§12, §16.8).
 
 ## 14. FigCraft native design source (`auris-dashboard.figcraft`)
 
@@ -805,18 +1168,20 @@ use when editing components or composing new screens.
 
 | Page | Content | Layers |
 | --- | --- | --- |
-| `Design System` (page 1) | Root frame `Design System` (1280 wide, vertical auto layout, 15,713 tall): type specimens, colour specimens with bound swatches (43, including the 15 stage swatches in `Colour palette`), elevation, space/shape/motion specimens, the pointer stage and readout specimens, and the component gallery with live instances. | 2,088 layers: 521 frames, 220 instances, 568 text, 349 rectangles, 181 vectors, 124 ellipses, 19 sets, 106 components |
-| `Screens` (page 2) | Six route frames: `/login · Desktop 1280`, `/login · Mobile 390` (each 6 state frames), `/ · Desktop 1280`, `/ · Mobile 390` (each 4 state frames), `/pointer · Desktop 1280`, `/pointer · Mobile 390` (each 3 state frames). Default state is first in every route frame; all states are nested inside their route frame. | 1,574 layers: 536 frames, 286 instances, 445 text, 130 vectors, 42 ellipses, 135 rectangles |
+| `Design System` (page 1) | Root frame `Design System` (1280 wide, vertical auto layout, 20,573 tall): type specimens, colour specimens with bound swatches (43, including the 15 stage swatches), elevation, space/shape/motion specimens, the pointer and headpiece stage/readout/art/shell specimens, and the component gallery with live instances. | 3,076 layers: 645 frames, 296 instances, 796 text, 613 rectangles, 268 vectors, 310 ellipses, 23 sets, 125 components |
+| `Screens` (page 2) | Eight route frames: `/login · Desktop 1280`, `/login · Mobile 390` (each 6 state frames), `/ · Desktop 1280`, `/ · Mobile 390` (each 4 state frames), `/pointer · Desktop 1280`, `/pointer · Mobile 390` (each 3 state frames), `/headpiece · Desktop 1280`, `/headpiece · Mobile 390` (each 3 state frames). Default state is first in every route frame; all states are nested inside their route frame. | 2,337 layers: 750 frames, 402 instances, 699 text, 172 vectors, 100 ellipses, 214 rectangles |
 
 No orphaned instances, no hidden layers and no out-of-bounds instances remain (re-checked
-after adding `/pointer`; `node.find orphaned` returned none).
+after the headpiece pass; `node.find orphaned` returned none).
 
-`/pointer` route frames in detail:
+Model view route frames in detail:
 
 | Frame | Size / position | State frames (top to bottom) |
 | --- | --- | --- |
 | `/pointer · Desktop 1280` (3509) | 1280×3852 at x3920, y0 | `Ready` 3510 (y0, h1220), `Loading` 3659 (y1316, h1220), `Unavailable` 3746 (y2632, h1220). Each composes `Layout/PointerShell` `Viewport=Desktop` with `Domain/PointerStage` + `Domain/PointerReadout` inserted into its `Content` slot (horizontal: stage 670×446, gap 24, readout 346×856). Desktop state heights match because the readout column (856px) is taller than the stage; the 670×446 Unavailable stage holds the longer facts with the narrower local fonts (HTML grows that stage to 454.3px). |
-| `/pointer · Mobile 390` (3853) | 390×5183 at x5340, y0 | `Ready` 3854 (y0, h1576), `Loading` 3985 (y1672, h1576), `Unavailable` 4070 (y3344, h1839). Each composes `Layout/PointerShell` `Viewport=Mobile` with `PointerStage` + `PointerReadout` inserted vertically (gap 16, 350 wide): stage 350×346 Ready/Loading, 350×609 Unavailable (taller, so the frame and downstream footer reflow). |
+| `/pointer · Mobile 390` (3853) | 390×5207 at x5340, y0 | `Ready` 3854 (y0, h1584), `Loading` 3985 (y1680, h1584), `Unavailable` 4070 (y3360, h1847). Each composes `Layout/PointerShell` `Viewport=Mobile` with `PointerStage` + `PointerReadout` inserted vertically (gap 16, 350 wide): stage 350×346 Ready/Loading, 350×609 Unavailable; the 72px stacked header adds 8px to the prior heights. |
+| `/headpiece · Desktop 1280` (5184) | 1280×5034 at x5890, y0 | `Ready` 5185 (y0, h1614), `Loading` 5323 (y1710, h1614), `Unavailable` 5414 (y3420, h1614). Each composes `Layout/HeadpieceShell` `Viewport=Desktop` with `Domain/HeadpieceStage` (670×446 Ready/Loading, 670×557 Unavailable) + `Domain/HeadpieceReadout` (346×1225) in its `Content` slot (gap 24). The readout dominates in all states, so state heights match at 1614. |
+| `/headpiece · Mobile 390` (5525) | 390×6569 at x7330, y0 | `Ready` 5526 (y0, h1978), `Loading` 5642 (y2074, h1978), `Unavailable` 5731 (y4148, h2421). Each composes `Layout/HeadpieceShell` `Viewport=Mobile` with `Domain/HeadpieceStage` (350×346 Ready/Loading, 350×789 Unavailable) + `Domain/HeadpieceReadout` (350×1225) stacked vertically (gap 16); the taller Unavailable stage pushes the readout and footer down. |
 
 ### 14.2 Variables and styles
 
@@ -824,25 +1189,27 @@ after adding `/pointer`; `node.find orphaned` returned none).
   plus 15 `color/stage-*` = 43 colour; 19 type; 12 space; 10 size; 4 radius; 5 duration;
   3 easing; 4 layout; 5 breakpoint; 3 font; 2 elevation). Colour variables are bound to the
   palette swatches (47 palette children: 43 swatches including the 15 stage swatches) and
-  to the pointer sets and route frames (including the 126 stage-variable bindings on the
-  casing ghost art, holes, hex fasteners and openings; stage
-  preset/preset-group/illustration literals); component layers otherwise carry the resolved
-  values from §8. There is no dark mode or second collection.
+  to the pointer and headpiece sets and route frames (including the pointer casing ghost
+  bindings and the headpiece casing/strap/aperture/openings/fasteners/USB-link bindings);
+  stage preset/preset-group/illustration literals use resolved values. Component layers
+  otherwise carry the resolved values from §8. There is no dark mode or second collection.
+  No variable was added or renamed in the headpiece pass.
 - **Text styles:** 13 (`Type/Display`, `Type/Page title`, `Type/Card title`,
   `Type/Empty title`, `Type/Gate title`, `Type/Wordmark`, `Type/Lede`, `Type/Body`,
   `Type/Body small`, `Type/Label`, `Type/Alert title`, `Type/Button`, `Type/Meta`).
-  Pointer stage and readout layers carry per-layer font properties matching the CSS rules
-  (e.g. Georgia 22/28.6 title, 14/21.7 values, 12/18.6 terms, 9px illustration labels,
-  11px badge) rather than a new shared text style.
+  Pointer and headpiece stage, art, readout and shell layers carry per-layer font properties
+  matching the CSS rules (e.g. Georgia 22/28.6 title, 14/21.7 values, 12/18.6 terms, 9px
+  illustration labels, 11px badge) rather than new shared text styles.
 - **Effect styles:** 2 (`Elevation/Card`, `Elevation/Raised`), mirrored as effects on the
-  desktop `LoginCard` variants and both `SessionGate` variants (`Elevation/Card` only) and
-  on the desktop `PointerReadout` (mobile readout has no shadow).
+  desktop `LoginCard` variants, both `SessionGate` variants (`Elevation/Card` only), the
+  desktop `PointerReadout`, and the desktop `HeadpieceReadout` (mobile readouts have no
+  shadow).
 
-### 14.3 Component sets (19 sets, 106 variants/mains, 125 `component.list` entries)
+### 14.3 Component sets (23 sets, 123 variants/mains plus 2 standalone components, 125 components, 148 `component.list` entries)
 
 | Set | Variants | Notes |
 | --- | --- | --- |
-| `Draw/Icon` | `Icon=Alert, Check, Info, Eye, EyeOff, SignOut, Clock, Pointer, ArrowLeft` | 20px vectors from the HTML sprite; stroke colour overridden per instance. `Pointer` and `ArrowLeft` added for the `/pointer` navigation actions. |
+| `Draw/Icon` | `Icon=Alert, Check, Info, Eye, EyeOff, SignOut, Clock, Pointer, Headpiece, ArrowLeft` | 20px vectors from the HTML sprite; stroke colour overridden per instance. `Headpiece` (headband/ear-cup with camera mark) and the reordered `ArrowLeft` added for header navigation. |
 | `Draw/Dial` | `Dial=Full, Empty` | Full 320×320 art; Empty drawn for the empty state. |
 | `Wordmark`, `Spinner` | single components | Plain text wordmark; open spinner arc. |
 | `Primitive/Skeleton` | `Shape=Dot, Short, Medium, Long` | Bars fill instance width; base `#E7EBE6`. |
@@ -852,27 +1219,31 @@ after adding `/pointer`; `node.find orphaned` returned none).
 | `Domain/EmptyState` | `Layout=Row, Stacked` | 64px dial beside 28px serif title and body; stacked variant 48px dial on mobile. |
 | `Domain/SessionGate` | `Viewport=Desktop, Mobile` | Desktop 416 wide / pad 32, Mobile 350 wide / pad 24; clock mark, title, body, primary action. |
 | `Domain/SkeletonList` | `Viewport=Desktop, Mobile` | Three skeleton rows (dot + medium/short, long/short, medium/short). |
-| `Layout/AppHeader` | `Action=Sign out, Sign in, Dashboard` × `Descriptor=Shown, Hidden` | Wordmark; descriptor hidden in mobile variant. Sign out/Sign in carry the sign-out icon; Dashboard carries the left-arrow icon. Home frames now show a quiet `Pointer view` action (pointer icon) before sign-out/sign-in. |
+| `Layout/AppHeader` | `Action=Sign out, Sign in, Pointer, Headpiece` × `Descriptor=Shown, Hidden` (8 variants) | Wordmark; descriptor hidden on mobile, where the brand row sits above a right-aligned wrapping action row (home 390×116 hidden; model headers 390×72 hidden). Home actions: `Pointer view`, `Headpiece view`, session action; Pointer: `Headpiece view` + `Dashboard`; Headpiece: `Pointer view` + `Dashboard`. Shown home variants widened to 760px. |
 | `Layout/AppFooter` | `Viewport=Desktop, Mobile` | Mono meta line; stacked on mobile. |
 | `Layout/AppShell` | `Viewport=Desktop, Mobile` × `Auth=Active, Expired` | Header slot, main (title "Test sessions", lede, 1120px desktop / fill mobile, min-height 560 so shorter states pull the footer up), footer slot; named `Content` slot exposed for state content. |
 | `Core/LoginCard` | `Viewport=Desktop, Mobile` × `State=Default, Validation, Pending, AuthError, ServerError, Success` | Header, fields, alert, submit; desktop 400 wide / pad 32 / shadow, mobile 350 wide / pad 24 / no shadow. |
 | `Domain/LoginShell` | `Viewport=Desktop, Mobile` | `/login` page frame: masthead, display headline, lede, dial (desktop only), named `Panel` slot receiving the matching `LoginCard` state. |
 | `Draw/PointerStageArt` | `View=Front, Top, Back` × `Viewport=Desktop, Mobile` | 660×300 desktop and 330×150 mobile vector compositions. All views draw the dashed ghost outline of the 166 × 61 mm two-shell casing (`--stage-panel` fill behind the board face, dashed `--stage-muted` outline above the board periphery), four mounting holes (Ø2.8 mm) with hex fasteners (4 mm across flats): hex nuts on the front face in Front/Top, hex bolt heads on the back face in Back. Front and Top ghost the back-side ToF zone (`--stage-tof`, dashed), carry the front-zone fill/outline, the Ø7 mm button hole with amber-muted Ø5.5 mm case button cap/plunger at SW1 (protruding 2.0 mm above the front shell outer face, z 8.1..17.6 mm, top level with hex-nut tops; plan art shows no height), and the USB opening in the +x wall, and draw no beam; Back tilts the board (-8°), adds a dashed casing-ring halo (20 px Ø) around the Ø5 mm (15 px) ToF hole and draws the amber beam cone along the back-face aperture normal. Mobile variants omit illustration labels. |
 | `Core/StagePreset` | `State=Default, Hover, Active, Focus, Disabled, ActiveDisabled` | 40px high, 4px radius, stage tokens bound to fills, strokes and label; Focus is the 3px `--stage-beam` ring (drawn as an outline/ring), Disabled 0.55 opacity. |
-| `Domain/PointerStage` | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile` | Desktop 670×446; Mobile 350×346 (Ready, Loading) and 350×609 (Unavailable, the longer facts wrap). Ready composes a `Draw/PointerStageArt` instance and four `Core/StagePreset` instances (Front Active, Back/Top/Reset Default). Loading composes spinner, two skeleton bars, status copy and four disabled presets. Unavailable composes the heading, body, five facts and a `Core/Button` Secondary "Try again" instance with disabled presets. |
-| `Domain/PointerReadout` | `Viewport=Desktop, Mobile` | 346×856 desktop (with card shadow) and 350×856 mobile (no shadow), taller after the casing copy wraps to two lines and the note grows; eight rows, four swatches (Board, Beam emitter, Beam, Sensors) and the provisional note. |
-| `Layout/PointerShell` | `Viewport=Desktop, Mobile` | Light shell for `/pointer`: `Layout/AppHeader` `Action=Dashboard` instance, main with page head ("Pointer view" + lede) and a named `Content` slot, and `Layout/AppFooter` instance. Slot children are the `Domain/PointerStage` and `Domain/PointerReadout` instances. |
+| `Domain/PointerStage` | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile` | Desktop 670×446; Mobile 350×346 (Ready, Loading) and 350×609 (Unavailable). Ready composes a `Draw/PointerStageArt` instance and four `Core/StagePreset` instances (Front Active, Back/Top/Reset Default). Loading composes spinner, two skeleton bars, status copy and four disabled presets. Unavailable composes the heading, body, five facts and a `Core/Button` Secondary "Try again" instance with disabled presets. Stage bars bound to `--stage-panel`. |
+| `Domain/PointerReadout` | `Viewport=Desktop, Mobile` | 346×856 desktop (with card shadow) and 350×856 mobile (no shadow); eight rows, four swatches (Board, Beam emitter, Beam, Sensors) and the provisional note. |
+| `Layout/PointerShell` | `Viewport=Desktop, Mobile` | Light shell for `/pointer`: `Layout/AppHeader` `Action=Pointer` instance (desktop 64px, mobile 72px hidden variant), main with page head ("Pointer view" + lede) and named `Content` slot, `Layout/AppFooter` instance. Slot children are `Domain/PointerStage` and `Domain/PointerReadout`. |
+| `Draw/HeadpieceStageArt` | `View=Front, Top, Back` × `Viewport=Desktop, Mobile` (6) | 660×300 desktop and 330×150 mobile; Front 81 / Top 82 / Back 101 desktop layers, mobile 54/55/78; labels omitted on mobile. Each view shows casing ghost fill + wall line + dashed outline, strap keeper tabs and 22 × 4 mm slots, four Ø4.4 mm bosses (17.6 px desktop / 8.8 px mobile) and Ø2.5 mm bolt shanks (10 px desktop / 5 px mobile) at H1–H4, hex nuts/bolt heads at H1–H4, Ø26 aperture (solid/dashed), left camera opening/cable, right ESP32 opening/cable, H5–H8, keep-out, sensors/passives (DNP labels). U1 body rect uses the 52 × 29 mm body (280, 80, 208 × 116 desktop; 140, 40, 104 × 58 mobile), flush with the U1 USB shell at x 488..504 / 244..252. No new variables. |
+| `Domain/HeadpieceStage` | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile` (6) | Desktop 670×446 Ready/Loading, 670×557 Unavailable; Mobile 350×346 Ready/Loading, 350×789 Unavailable. Ready composes `Draw/HeadpieceStageArt` Front + four `Core/StagePreset`; Loading spinner/skeleton/disabled presets; Unavailable five casing/strap facts + `Core/Button` Secondary `Try again` with disabled presets. |
+| `Domain/HeadpieceReadout` | `Viewport=Desktop, Mobile` (2) | 346×1225 desktop (card shadow) and 350×1225 mobile (no shadow); eight rows (Board, Camera, Camera mount, Controller, Sensors, Strap keepers, USB links, Passives), four swatches (Board, Camera, Controller, Sensors) and the casing/strap provisional note. |
+| `Layout/HeadpieceShell` | `Viewport=Desktop, Mobile` (2) | Light shell for `/headpiece`: `Layout/AppHeader` `Action=Headpiece` instance, main with page head (`Headpiece view` + lede) and named `Content` slot, `Layout/AppFooter`. Slot children are `Domain/HeadpieceStage` and `Domain/HeadpieceReadout` (6 route instances each state). |
 
 Named slots: `Layout/AppShell` `Content`, `Domain/LoginShell` `Panel`, `Layout/PointerShell`
-`Content`. Variant property names mirror the CSS variants and viewports: `Variant` (Primary,
-Secondary, Quiet), `State`, `Kind`, `Tone`, `Size` (Inline, Panel), `Layout` (Row, Stacked),
-`Viewport` (Desktop, Mobile), `Action` (Sign out, Sign in, Dashboard), `Descriptor`
-(Shown, Hidden), `Auth` (Active, Expired), `Icon`, `Dial`, `Shape`, `View` (Front, Top,
-Back).
+`Content`, `Layout/HeadpieceShell` `Content`. Variant property names mirror the CSS variants
+and viewports: `Variant` (Primary, Secondary, Quiet), `State`, `Kind`, `Tone`, `Size`
+(Inline, Panel), `Layout` (Row, Stacked), `Viewport` (Desktop, Mobile), `Action` (Sign out,
+Sign in, Pointer, Headpiece), `Descriptor` (Shown, Hidden), `Auth` (Active, Expired), `Icon`,
+`Dial`, `Shape`, `View` (Front, Top, Back).
 
 ### 14.4 Screen state mapping
 
-| Screen frame (`Screens` page) | FigCraft composition | HTML `#frame-login` / `#frame-home` / `#frame-pointer` state |
+| Screen frame (`Screens` page) | FigCraft composition | HTML `#frame-login` / `#frame-home` / `#frame-pointer` / `#frame-headpiece` state |
 | --- | --- | --- |
 | `/login` state `State=Default` | `Domain/LoginShell` + `Core/LoginCard` `State=Default` | `default` |
 | `State=Validation` | `LoginCard` `State=Validation` (danger field borders, error rows, submit enabled) | `validation` |
@@ -887,22 +1258,31 @@ Back).
 | `/pointer` state `State=Ready` | `PointerShell` + `PointerStage` `State=Ready` (Front art + Front preset Active) + `PointerReadout` | `ready` |
 | `State=Loading` | `PointerShell` + `PointerStage` `State=Loading` (spinner, skeleton, disabled presets) + `PointerReadout` | `loading` |
 | `State=Unavailable` | `PointerShell` + `PointerStage` `State=Unavailable` (fallback facts + `Try again`, disabled presets) + `PointerReadout` | `unavailable` |
+| `/headpiece` state `State=Ready` | `HeadpieceShell` + `HeadpieceStage` `State=Ready` (Front casing/strap art + Front preset Active) + `HeadpieceReadout` | `ready` |
+| `State=Loading` | `HeadpieceShell` + `HeadpieceStage` `State=Loading` (spinner, skeleton, disabled presets) + `HeadpieceReadout` | `loading` |
+| `State=Unavailable` | `HeadpieceShell` + `HeadpieceStage` `State=Unavailable` (five casing/strap facts + `Try again`, disabled presets) + `HeadpieceReadout` | `unavailable` |
 
 The visually hidden "Loading test sessions" status is specified in §9 and the HTML; the
 `.figcraft` skeleton is decorative (`aria-hidden` in the HTML). Heading/ARIA semantics stay
 in the HTML and implementation; FigCraft layers name the region and carry the copy.
 For `/pointer`, all 225 text layers across the desktop and mobile route frames (60 unique
-strings) were checked against the §6 copy table; no stale phrases (e.g. SW1 above ESP32 or a
-sideways beam) remain.
+strings) were checked against the §6 copy table. For `/headpiece`, all new route-frame,
+component-set and specimen text layers (readout rows/note, fallback facts, captions, page
+head/lede, header labels, stage/art labels) were checked against §6/§16 and inspected in
+rendered screenshots; casing/strap copy matches the design-source HTML exactly (with the
+Back label shortened to `CAM1 · front` in both).
 
 ### 14.5 Deviations and limitations in the FigCraft file
 
 1. **Fonts.** Local Georgia (serif), Noto Sans (sans) and Liberation Mono (mono) stand in
    for the CSS system stacks, since the file uses local fonts only. Text metrics can differ
    slightly from a given OS; the CSS token stacks in `design-system.md` remain authoritative.
-   The pointer readout height differs slightly from the HTML measurement (856px FigCraft vs
-   847.8px HTML) from local font metrics and wrapping; the desktop Unavailable stage stays
-   670×446 in FigCraft while the HTML stage grows to 454.3px from the wider wrapped facts.
+   The pointer readout height differs from the HTML measurement (856px FigCraft vs 847.8px
+   HTML) from local font metrics and wrapping, and the pointer desktop Unavailable stage
+   stays 670×446 in FigCraft while the HTML stage grows to 454.3px. The headpiece readout is
+   1225px in FigCraft versus 1215px in HTML; the headpiece desktop stage is 670×446
+   Ready/Loading and 670×557 Unavailable in FigCraft versus 670×447 and 670×552 in HTML;
+   mobile FigCraft stages are 350×346/346/789 versus HTML simulated 308×366/347/838.
 2. **Static interaction states.** Hover, focus, active, disabled, loading and success are
    drawn as variants (component sets) or state frames, not live pseudo-classes. Durations
    and easings exist as variables/variables specimens only; the file has no animation,
@@ -911,10 +1291,13 @@ sideways beam) remain.
 3. **Viewport coverage.** The file stores fixed geometry, so Desktop 1280 and Mobile 390 are
    separate variants/frames. The 320px, `sm` (480), `md` (720) and `lg` (1024) breakpoints
    are documented in `design-system.md` only. Mobile variants apply the container-query
-   rules: header descriptor hidden, footer stacked, dial hidden, stacked empty state, gate
-   350px with 24px padding, login card 350px with 24px padding and no shadow, pointer
-   readout 350px with no shadow, pointer stage 350px with 12px viewport padding and no
-   illustration labels, mobile stage viewport floor 13rem (346px card height).
+   rules and breakpoints, header descriptor hidden on mobile where the header stacks brand
+   above a right-aligned wrapping action row; footer stacked, dial hidden, stacked empty
+   state, gate 350px with 24px padding, login card 350px with 24px padding and no shadow,
+   pointer/headpiece readouts 350px with no shadow, stages 350px with 12px viewport padding
+   and no illustration labels; mobile stage viewport floor 13rem (346px card height).
+   FigCraft mobile home states are 612px high because of the stacked 116px header; mobile
+   pointer states are 1584/1584/1847 and headpiece states 1978/1978/2421.
 4. **Dial scaling.** `EmptyState` instances of `Draw/Dial` (`Dial=Empty`) are scaled
    120→64px (Row) and 120→48px (Stacked); stroke widths scale with the vector to 0.67px and
    0.50px, mirroring how the HTML SVG scales its 1.25 stroke inside the viewBox.
@@ -927,70 +1310,87 @@ sideways beam) remain.
    loading skeleton bars are two static `Primitive/Skeleton` instances (100%/62% width).
 7. **Placeholder copy and demo values.** All copy is the §6 copy verbatim; field demo values
    and masked password placeholders are reused from the HTML design source only. They are
-   not credentials and no real account data appears in the file. Pointer copy is marked
-   provisional and is not live hardware data.
+   not credentials and no real account data appears in the file. Pointer and headpiece copy
+   is marked provisional and is not live hardware data. Headpiece casing/strap copy is a
+   provisional blockout (102 × 54 × 30.1 mm, 2 mm walls, Ø26 aperture, 22 × 4 mm slots,
+   strap not included) and must be updated with the electronics/SolidCraft casing record if
+   dimensions change.
 8. **Opening page.** The file opens on `Design System`; `Screens` is the second page. Both
    pages are required for lockstep edits.
-9. **Pointer stage art is static.** In FigCraft the Ready stage shows the static SVG-derived
-   vector art (`Draw/PointerStageArt`), not a Three.js canvas. Six art variants (Front, Top,
-   Back × Desktop, Mobile) exist as a component set; the route frames compose the default
-   Front art only, with the Back and Top art variants prepared for view-switch compositions
-   (see §15). View switching, focus pseudo-classes and the live scene are demonstrated in
-   the HTML design source and specified for implementation.
-10. **Pointer view-switch composition coverage.** The three `/pointer` route frames cover
-    Ready (Front), Loading and Unavailable. Back and Top views are represented by
-    `Draw/PointerStageArt` variants and the per-view caption/description copy in §6/§15, not
-    by additional route frames. This is deliberate (view switching is a state of one
-    stage, not a route); if screenshots of Back/Top composed in context are required, compose
-    the Back/Top art instances into copies of the Ready state.
+9. **Pointer and headpiece stage art are static.** In FigCraft the Ready stages show
+   static SVG-derived vector art (`Draw/PointerStageArt`, `Draw/HeadpieceStageArt`), not
+   Three.js canvases. Six art variants (Front, Top, Back × Desktop, Mobile) exist in each
+   set; the route frames compose the default Front art only, with Back and Top art variants
+   prepared for view-switch compositions. View switching, focus pseudo-classes and the live
+   scenes are demonstrated in the HTML design source and specified for implementation.
+10. **Model view-switch composition coverage.** The `/pointer` and `/headpiece` route frames
+    each cover Ready (Front), Loading and Unavailable. Back and Top views are represented by
+    the `Draw/PointerStageArt` / `Draw/HeadpieceStageArt` variants and the per-view
+    caption/description copy in §6/§15/§16, not by additional route frames. This is
+    deliberate (view switching is a state of one stage, not a route); if screenshots of
+    Back/Top composed in context are required, compose the Back/Top art instances into
+    copies of the Ready state.
 11. **Runtime stage behaviors are not FigCraft geometry.** The live Three.js per-view camera
-    fitting (including beam bounds for Back), projected decorative label overlay and hidden
-    out-of-bounds labels, front-zone fill, USB connector label, and the alert/retry focus
-    behavior are runtime details recorded in §4.3, §9 and `design-system.md`; the FigCraft
-    stage stays static vector art showing the Front default plus Back/Top art variants. DNP
-    R1/R2 have no visual style and the antenna keep-out is not drawn, in FigCraft or the
-    live stage.
-12. **Mobile pointer shell width.** FigCraft mobile route frames use the existing 350px
-    content width (20px gutter) and the scaffold mobile shell convention (32px/36px page
-    title, `-0.48` tracking), while the HTML design source simulated at 390px inside a wider
-    browser window derives the gutter from `vw` (308px content) and shows a 44px title. The
-    product at a real 390px viewport resolves a 16px gutter and 32px title.
+    fitting (including pointer beam bounds for Back), projected decorative label overlay and
+    hidden out-of-bounds labels, front-zone fills, USB connector labels, headpiece
+    casing/strap Three.js geometry (solid/cutaway shell surfaces, Ø26 aperture, real strap
+    slots, USB exits and bolt hardware), and the alert/retry focus behavior are runtime
+    details recorded in §4.3, §4.4, §9, §16 and `design-system.md`; the FigCraft stages stay
+    static vector art showing the Front default plus Back/Top art variants. The pointer
+    antenna keep-out is not drawn in FigCraft; pointer DNP R1/R2 have no special visual style.
+12. **Mobile pointer/headpiece shell width and art labels.** FigCraft mobile route frames use
+    the existing 350px content width (20px gutter) and the scaffold mobile shell convention;
+    the HTML design source simulated at 390px inside a wider browser window derives the
+    gutter from `vw` (308px content) and shows a larger title. The product at a real 390px
+    viewport resolves a 16px gutter and 32px title. Headpiece mobile art (330×150) is drawn
+    at half the desktop scale (660×300) with labels omitted; the 4 px/mm desktop board scale
+    is a design illustration scale, not the live scene scale.
 13. **Miscellaneous literal colours.** Remaining non-token literals are intentional:
     `#000000` stage floor shadows (black opacity in the HTML), light footer meta `#667169`
     (bound to `color/text-subtle` on the pointer shell and `/pointer` route frames), and
     `#9747FF` component-set outlines (FigCraft editor UI, not rendered content).
 14. **Static stage art boxes are illustrative approximations.** The HTML SVG and
-    `Draw/PointerStageArt` plan rectangles (including the two-shell casing ghost, mounting
-    holes, hex nuts/bolt heads, button hole/plunger, USB opening and ToF hole ring) are
-    hand-placed at the stage scale (3 px/mm) to keep centres, sides and relative positions
-    in lockstep with the canonical layout; they are not mechanically derived from
-    `handheld-layout.json`. Exact geometry, wiring-driven placement and the casing record
-    live in `electronics/pointer/handheld/handheld-layout.json` and the live Three.js scene
-    (`src/lib/pointer-model.ts`).
+    `Draw/PointerStageArt` / `Draw/HeadpieceStageArt` plan rectangles (including the casing
+    ghosts, mounting holes, hex nuts/bolt heads, button hole/plunger, USB openings, ToF hole
+    ring, headpiece Ø26 camera aperture, left/right USB openings and strap keeper tabs/slots)
+    are hand-placed stage-scale drawings (pointer 3 px/mm; headpiece board 4 px/mm, 96 mm
+    board = 384 px, casing 102 × 54 mm = 408 × 216 px, strap slots 22 × 4 mm = 88 × 16 px;
+    FigCraft/HTML matches within local font metrics) to keep centres, sides and relative
+    positions in lockstep with the provisional layout records; they are not mechanically
+    derived from `handheld-layout.json`, `headpiece-layout.json`, or the SolidCraft casing
+    model. Exact geometry, wiring-driven placement, casing surfaces and thickness live in
+    the electronics records and the live Three.js scenes. The headpiece Back view keeps +x
+    screen-right for legibility like the pointer, with front-side parts dashed.
 
 ### 14.6 Verification of the FigCraft file
 
 - Inspected page trees and layer counts with FigCraft before and after saving; file saved
-  clean (`dirty: false`, 288,013 bytes, 110 variables) at the path above.
-- Rendered and inspected screenshots of every designed state at 1280 and 390, plus the
-  component sets (Button, TextField, Alert, EmptyState, SessionGate, AppHeader, AppFooter,
-  AppShell, LoginCard, SkeletonList, Dial, Wordmark, Spinner, Icons, PointerStageArt,
-  StagePreset, PointerStage, PointerReadout, PointerShell) and the specimens. For
-  `/pointer`, desktop Ready/Unavailable and mobile Ready/Loading/Unavailable were screenshot
-  checked at the route-frame level, plus the art variants.
-- Checked all six `/pointer` states structurally: `Content` slot layouts, stage/readout
-  geometry, disabled presets in Loading/Unavailable, caption text, fallback facts, and
-  readout rows/swatches.
-- Checked for orphaned instances (`node.find orphaned` → none), hidden layers (none) and
-  nested instances outside their parent frames (none).
+  clean (`dirty: false`; 420,919 bytes after the U1/boss/shank geometry pass, previous
+  headpiece save 416,343 bytes; 110 variables, 23 sets, 125 components) at the path above and reopened without repairs.
+- Rendered and inspected screenshots of the `/pointer` and `/headpiece` desktop and mobile
+  states, the headpiece Front/Top/Back art variants (desktop), the AppHeader home and model
+  variants, and component specimens (including the rebuilt headpiece stage/readout/shell
+  and the casing/strap art). For `/headpiece`, desktop Ready/Unavailable, mobile Ready and
+  the art variants were inspected, as were `/pointer` desktop Ready and mobile Ready, home
+  mobile and the header variants.
+- Checked all `/pointer` and `/headpiece` route state frames structurally: `Content` slot
+  layouts, stage/readout geometry, disabled presets in Loading/Unavailable, caption text,
+  fallback facts, readout rows/swatches, updated header labels and links. Headpiece art
+  layers were checked for casing ghost, wall line, strap keepers/slots, Ø26 aperture, left/
+  right USB openings and cables, hex fasteners and keep-out; Back label shortened to
+  `CAM1 · front` in place.
+- Checked for orphaned instances (`node.find orphaned` → none on either page), hidden layers
+  (none) and nested instances outside their parent frames (none).
 - Not verified in FigCraft: live accessibility tree/roles, text resize/200% zoom,
   intermediate breakpoints (320/480/720/1024), animations or prototype navigation, and
   font fallback on a machine without Georgia/Noto Sans/Liberation Mono. These remain
-  specified in §5, §9 and `design-system.md` and are verified in the HTML design source
-  and the implementation checklist. The live Three.js scene is not rendered in FigCraft
-  (static art only); its runtime behavior is verified in the implementation's tests
-  (§12). The FigCraft file was later updated for the revised pointer art (see §15.8) and
-  reopened clean.
+  specified in §5, §9 and `design-system.md` and are verified in the HTML design source /
+  implementation checklist. The live Three.js scenes (pointer and headpiece) are not
+  rendered in FigCraft (static art only); their runtime behavior is verified in the
+  application's unit/E2E suites, not in FigCraft. The FigCraft file was re-synced for the
+  header navigation, headpiece casing/strap art, facts, readouts and routes during the
+  headpiece design pass and reopened clean (see §16.8); it was not modified in the
+  implementation-reconciliation pass.
 
 ## 15. `/pointer` — pointer view handoff
 
@@ -1008,8 +1408,9 @@ mistake the provisional model for live hardware data.
 **Constraints.**
 
 - Route `/pointer` works without a session or database read, on the local network only.
-  Header actions are the only navigation: `Pointer view` on `/` and `Dashboard` on
-  `/pointer` (left-arrow icon, visible text label).
+  Header actions: `Pointer view` and `Headpiece view` on `/`, and `Headpiece view` then
+  `Dashboard` on `/pointer` (visible text labels, `--control-height`; the header stacks the
+  brand above a right-aligned wrapping action row below 720px).
 - Geometry is provisional and must stay in lockstep with the electronics design records
   (`electronics/`, wiring/netlist-driven PCB placement, SolidCraft/KiCad geometry). The
   canonical provisional source is `electronics/pointer/handheld/handheld-layout.json`
@@ -1048,7 +1449,8 @@ draw no beam and Back must tilt the board to show it).
 ### 15.3 Flows and screens
 
 1. **Enter:** from `/` header, activate `Pointer view` → `/pointer` (Ready default if the
-   renderer starts). Direct URL works without a session.
+   renderer starts). Direct URL works without a session; the `Headpiece view` link in the
+   `/pointer` header opens `/headpiece`.
 2. **Ready (default):** stage bar `Pointer model` + `Provisional` + presets; viewport shows
    the Front view of the board (ToF ghost dashed on the back zone, no beam); caption
    `Front view · provisional handheld layout`; `Model notes` eight rows + note.
@@ -1068,7 +1470,7 @@ draw no beam and Back must tilt the board to show it).
    readout remains available. `Try again` retries renderer initialisation in place; a
    successful retry moves focus to the stage heading (`Pointer model`, `tabindex="-1"`),
    while a repeated failure stays Unavailable and moves focus to `Try again`.
-6. **Leave:** `Dashboard` (header) → `/`.
+6. **Leave:** `Dashboard` (header) → `/`; `Headpiece view` (header) → `/headpiece`.
 
 Focus order in each state is listed in §9; the view presets are skipped in Loading and
 Unavailable because they are natively disabled.
@@ -1089,11 +1491,13 @@ uses a two-column grid above 45rem container width (720px) and one column at or 
 stage then readout, 16px gap; stage viewport floor 13rem with 12px padding; illustration
 labels hidden (descriptions/readout carry them); fallback padding 16px; readout 24px
 padding without shadow. At 320px the stage, presets (wrapping) and readout fit the 16px
-gutter with no horizontal scroll. Measured HTML: desktop layout 1040px (stage 670.1×446.6
+gutter with no horizontal scroll; the two-action mobile header wraps to two rows (≈116px at
+320px, 72px at 390px). Measured HTML: desktop layout 1040px (stage 670.1×446.6
 Ready/Loading, 454.3 Unavailable, readout 345.9×847.8); mobile simulated 390 readout
 308×954.1 with stage 308×365.7 Ready / 347.1 Loading / 642.2 Unavailable. FigCraft mobile
 350px wide: stage 350×346 Ready/Loading, 350×609 Unavailable; readout 350×856; desktop
-readout 346×856; desktop Unavailable stage 670×446.
+readout 346×856; desktop Unavailable stage 670×446; mobile route states are 1584/1584/1847
+high with the 72px stacked header, route frame 390×5207.
 
 ### 15.6 Accessibility and copy notes
 
@@ -1122,8 +1526,8 @@ modeled in data/tests only.
 | `Domain/PointerReadout` | component set | `Viewport=Desktop, Mobile`; 346×856 / 350×856; 8 rows, 4 swatches, note; desktop shadow only | 1 per route state + specimen |
 | `Draw/PointerStageArt` | component set | `View=Front, Top, Back` × `Viewport=Desktop, Mobile`; 660×300 / 330×150; all views carry the dashed two-shell casing ghost, 4 mounting holes and hex fasteners (nuts Front/Top, bolts Back), Front/Top the Ø7 mm button hole + Ø5.5 mm case button cap/plunger (2.0 mm proud of the front shell, z 8.1..17.6 mm, level with hex-nut tops; plan art shows no height) and USB opening, Back the Ø5 mm ToF hole ring/halo; 74 casing/mounting layers added this pass | Front desktop/mobile composed in `PointerStage` Ready variants and as specimens (2 each); Top and Back variants built with 0 instances (available for view-switch compositions) |
 | `Core/StagePreset` | component set | `State=Default, Hover, Active, Focus, Disabled, ActiveDisabled` | 4 per `PointerStage` variant (Front active; Back/Top/Reset default; disabled presets in Loading/Unavailable), also in route states: 4 per state × 6 states = 24, plus 24 in the 6 `PointerStage` variants/specimens = 48 total (Default 12, Active 4, Disabled 24, ActiveDisabled 8) |
-| `Layout/AppHeader` | existing set extended | added `Action=Dashboard` × `Descriptor`; home variants gained quiet `Pointer view` action | 1 per route state; `Pointer view` on home frames |
-| `Draw/Icon` | existing set extended | added `Icon=Pointer`, `Icon=ArrowLeft` | header actions |
+| `Layout/AppHeader` | existing set extended | `Action=Pointer` (renamed from `Dashboard`) × `Descriptor`; `Action=Pointer` carries `Headpiece view` + `Dashboard`; home variants gained quiet `Headpiece view`; mobile Hidden variants stack brand over wrapping actions (home 390×116, Pointer 390×72) | 1 per route state; `Pointer view` on home frames; `Headpiece view` on home and pointer frames |
+| `Draw/Icon` | existing set extended | `Icon=Pointer`, `Icon=Headpiece`, `Icon=ArrowLeft` | header actions |
 | `Core/Button` | existing set reused | Secondary Default for `Try again` in Unavailable; Quiet for header actions | 1 header instance per state; 2 in each Unavailable state (header + Try again) |
 
 Token bindings: the pointer component layers and route frames bind their colours to the
@@ -1155,23 +1559,24 @@ outlines (§14.5).
   `electronics/pointer/handheld/handheld-layout.json` and SolidCraft blockout heights;
   unit tests (`PointerStage`, `StagePreset`, `ModelReadout`, `AppHeader`, route tests) and
   E2E (`tests/e2e/pointer.spec.ts`: gated chunk loading, WebGL failure + retry, 390/320
-  reflow) pass: Vitest 181 passed across 25 files, Playwright E2E 16 passed, and
+  reflow) pass: Vitest 253 passed across 29 files, Playwright E2E 28 passed, and
   typecheck, lint and build pass. The full suite (typecheck, lint, tests, E2E and browser
-  checks) was re-run after the final casing changes and passes.
-- **FigCraft verified:** saved clean (`dirty: false`, 288,013 bytes; 110 variables; 2,088
-  Design System layers / 1,574 Screens layers) and reopened without repairs; all six
-  `/pointer` state frames present with correct sizes/positions and nested state frames
-  (desktop heights 1220 each; mobile 1576/1576/1839; route frames 1280×3852 and 390×5183);
-  slot children in `PointerShell` content; copy checked across 225 text layers / 60 unique
-  strings with no stale phrases (readout values/note, fallback facts, casing copy; SW1 only
-  left of ESP32; no sideways beam); screenshots of desktop Ready/Unavailable and mobile
-  Unavailable; six art variants and `StagePreset` states inspected; orphaned instances
-  none. FigCraft was **edited** in the casing pass: `Draw/PointerStageArt` gained the
-  two-shell casing ghost outline, four mounting holes, hex nuts (Front/Top) / hex bolt
-  heads (Back), button hole + plunger and USB opening (Front/Top), and the back ToF hole
-  ring (74 new layers; 126 new stage-variable bindings), and the readout/fallback copy was
-  updated; the runtime camera/label/retry behaviors remain outside the static FigCraft
-  model.
+  checks, including the `/headpiece` pass) was re-run after the final source change and
+  passes.
+- **FigCraft verified (header/headpiece pass):** saved clean and reopened without repairs;
+  file 420,919 bytes after the U1/boss/shank geometry pass (416,343 bytes at the earlier
+  saved checkpoint after label refinement), 110 variables, 23 sets / 125 components / 148
+  `component.list` entries; 3,076 Design System layers and 2,337 Screens layers; no orphaned instances, hidden layers or
+  out-of-parent instances. All eight route frames present: `/pointer` desktop 1280×3852
+  (states h1220 each) and mobile 390×5207 (h1584/1584/1847), `/headpiece` desktop 1280×5034
+  (h1614 each) and mobile 390×6569 (h1978/1978/2421), home mobile 390×2736 (h612 ×4), home
+  desktop 1280×2528, plus the two login frames. Headpiece slot content children and stage
+  art were inspected; screenshots of pointer desktop/mobile Ready and headpiece
+  desktop/mobile states and art variants were checked; casing/strap/Ø26/left-right cables,
+  Back `CAM1 · front` label refinement, updated readout and facts copy verified. Header
+  variants (home Shown 760×64, home Hidden 390×116, Pointer/Headpiece Hidden 390×72) were
+  screenshot-checked. FigCraft remains static vector art; runtime camera/label/retry
+  behaviors are outside the file.
 - **Deviations:** FigCraft Back/Top art variants are not composed into route frames (view
   switches are represented in the HTML and by the art variants + caption copy); FigCraft
   mobile shell uses 350px content/20px gutter/32px title vs the HTML's simulated-390
@@ -1198,6 +1603,357 @@ outlines (§14.5).
   hardware/electronics measurements and fabrication remain outside this pass (layout is
   `PROVISIONAL - not fabrication`); intermediate breakpoints 480/720/1024 not individually
   screenshot-checked; the live Three.js scene was not rendered in FigCraft (static art).
-  The automated counts are no longer pending: Vitest 181 passed across 25 files,
-  Playwright E2E 16 passed, and typecheck, lint and build pass (re-run after the final
-  casing changes).
+  The automated counts are no longer pending: Vitest 253 passed across 29 files,
+  Playwright E2E 28 passed, and typecheck, lint and build pass (re-run after the final
+  source change; includes the headpiece pass recorded in §16.8).
+
+## 16. `/headpiece` — headpiece view handoff (casing and strap keepers included)
+
+### 16.1 Goal, audience, constraints
+
+**Goal.** Give the researcher the same contained 3D-capable stage as `/pointer` to inspect
+the provisional headpiece carrier from the front (outward/camera side), back (head side)
+and top, with a plain-language `Model notes` readout beside it and a clearly provisional
+two-shell casing that shows the worn-headpiece strap attachment features. It must be
+reachable from `/` and from `/pointer`, and must return to `/` and `/pointer`.
+
+**Audience.** A researcher or lab assistant briefing or checking the headpiece on the
+local network. They need to see, without mistaking the blockout for measured hardware:
+the camera (front-left, 25 × 25 mm, on 4.0 mm standoffs, Ø10 mm lens outward) is
+mechanically mounted but electrically isolated, with its own USB-C cable exiting left
+through the Case_Front opening directly to the host; the ESP32 (back centre-right) has its
+own separate USB cable exiting right through the Case_Back opening directly to the host;
+two direct host links, no hub; the Ø26 mm aperture, integral left/right strap keepers with
+22 × 4 mm slots for a ~20 mm strap (strap not included), four M2.5 hex bolts through
+H1–H4, antenna keep-out, sensors and passives (R1/R2 DNP).
+
+**Constraints.**
+
+- Route `/headpiece` is public on the local network, needs no session or database read,
+  and mirrors `/pointer`'s light shell, layout, grid and state machine. Header actions:
+  home shows `Pointer view` and `Headpiece view`; `/pointer` shows `Headpiece view` then
+  `Dashboard`; `/headpiece` shows `Pointer view` then `Dashboard`. No other navigation and
+  no dead links.
+- Geometry is provisional and must stay in lockstep with the electronics records:
+  `electronics/headpiece/layout/headpiece-layout.json` (96 × 48 × 1.6 mm carrier; CAM1
+  front-left; U2 MPU6050 above U3 HMC5883L front centre-right; U1 30-pin ESP32 DevKit V1
+  back centre-right; H1–H4 M2.5 holes; H5–H8 camera holes; antenna keep-out; nets and
+  camera isolation) and the provisional two-shell casing/strap blockout being modeled in
+  SolidCraft in parallel: outer 102 × 54 mm footprint, ~30.1 mm outer thickness front to
+  back, 2 mm walls, split at the PCB midplane; Case_Front has Ø26 mm camera aperture,
+  left USB-C cable opening, and integral left/right strap keepers each with a 22 × 4 mm
+  slot (~20 mm strap, strap not included); Case_Back has right USB opening; four M2.5 hex
+  bolts/nuts through H1–H4 (standard hardware, not printed). Casing/strap is a provisional
+  blockout, not fabrication authority. Any electronics/casing change updates the layout
+  record, scene data, art, readouts, descriptions, design records and tests together.
+- Three.js is the runtime; the HTML/FigCraft design source shows a static SVG/vector
+  illustration in the same views and states. Non-3D equivalents are mandatory: the
+  always-visible `Model notes` card, the per-view `desc`/summary, and the Unavailable
+  fallback facts.
+- Reuse the existing 15 `--stage-*` tokens; no new tokens or variables are needed (the
+  casing reuses `--stage-panel`, `--stage-muted`, `--stage-front`, `--stage-tof`,
+  `--stage-board-edge`, `--stage-bg`). Light shell, readout card, header and footer stay on
+  light tokens. Solid 2.0, CSS Modules, no external assets.
+
+### 16.2 Direction, rationale, alternatives
+
+`/headpiece` uses the same **calm measuring-instrument stage** as `/pointer`: a rounded
+dark stage (`--stage-bg`, 1px `--stage-line`, radius `--radius-card`) on the left with a
+`--stage-panel` bar, `Headpiece model` heading, `Provisional` mono badge, four text
+preset buttons, a viewport and a mono caption; a light `Model notes` card on the right
+with eight rows, four colour-coded swatches and a provisional note. The novel visual is
+the casing: drawn as a **cutaway ghost** so the electronics stay legible — a
+`--stage-panel` fill at low opacity behind the board, an inner wall line (2 mm walls) and
+a dashed `--stage-muted` outer outline (102 × 54 mm footprint), with integral strap
+keeper tabs at the left and right upper sides and a 22 × 4 mm slot in each, drawn as
+openings (`--stage-bg` fill, muted stroke). Case_Front features use `--stage-front` (the
+Ø26 mm aperture ring centred on the camera lens, the left USB-C opening and the camera's
+own solid cable); Case_Back features use `--stage-tof` (the right USB opening, the ESP32's
+own solid cable on Back, and the antenna keep-out; the hidden-side cable and opening are
+dashed). Fasteners and connectors use `--stage-board-edge`; the Ø10 mm lens remains
+visible through the Ø26 mm aperture (lens ring `--stage-front`, aperture inner
+`--stage-front-zone`/`--stage-tof`). No hub or shared trunk is drawn: the two cables exit
+opposite sides through separate shells and directly reach host plugs.
+
+Rationale: making the casing a dashed ghost keeps the board and modules legible (the
+pointer already establishes dashed casing ghost as the idiom), while the larger solid
+ring/cables for the far-side features are reserved for aperture, side exits, keep-out and
+the amber focus/fallback accent. A 4 px/mm plan scale (board 384 px, casing 408 × 216 px)
+keeps the headpiece distinguishable from the pointer at the same 660 × 300 stage size and
+leaves room for the left/right cables and strap keeper labels. Alternatives rejected:
+opaque casing walls (hide the electronics and conflict with the cutaway requirement);
+drawing a single shared USB trunk (wrong — there are two independent direct host links
+and no hub); placing the camera on the back to share a side with the ESP32 (physically
+wrong and conflicts with the layout record); omitting strap keepers (misses the
+worn-headpiece attachment requirement); using a new colour for casing/strap (unnecessary
+— existing stage tokens carry the ghost/side meanings and keep contrast measured). The
+strap itself is not drawn because it is not included in the model; copy says so.
+
+### 16.3 Flows and screens
+
+1. **Enter:** from `/` header, activate `Headpiece view` → `/headpiece`; from `/pointer`
+   header, activate `Headpiece view` → `/headpiece`. Direct URL works without a session.
+2. **Ready (default):** stage bar `Headpiece model` + `Provisional` + presets `Front`
+   (pressed), `Back`, `Top`, `Reset view`; viewport shows the Front plan/cutaway (Case_Front
+   aperture ring, camera and lens, strap keepers left/right, both cables: left camera solid
+   front, right ESP32 dashed deck; U1 dashed, sensors/passives solid, keep-out blue);
+   caption `Front view · provisional headpiece layout`; `Model notes` eight rows
+   (Board, Camera, Camera mount, Controller, Sensors, Strap keepers, USB links, Passives)
+   with four swatches (Board, Camera, Controller, Sensors) and the provisional casing note.
+3. **Inspect views:** `Back` → `Case_Back` with solid U1 and solid right ESP32 cable,
+   front-side camera/module/zone and left camera cable dashed, Ø26 aperture ghosted
+   dashed, strap keepers visible in silhouette, hex bolt heads at H1–H4, keep-out blue;
+   caption `Back view · provisional headpiece layout`. `Top` → front plan with plan
+   centreline and the same front plan as Front; caption `Top view · provisional headpiece
+   layout`. `Reset view` → Front. Presets keep focus; only pressed views have
+   `aria-pressed="true"`; Reset never has it.
+4. **Loading:** stage bar with all four presets disabled; stage `aria-busy="true"`;
+   viewport `role="status"` with 20px amber spinner, `Preparing the headpiece model…`,
+   body copy and two skeleton bars; caption `Starting the 3D view`. Readout stays fully
+   available; initial load does not move focus.
+5. **Unavailable:** WebGL/renderer cannot start, scene init fails, context lost, or retry
+   fails: disabled presets; `role="alert"` region labelled `3D view unavailable` with body
+   copy, five casing/strap essentials in order (see §6/§16.4), secondary `Try again`;
+   caption `Static summary · provisional headpiece layout`. Readout remains available.
+   `Try again` retries renderer init in place; success focuses the stage heading
+   (`Headpiece model`, `tabindex="-1"`), repeated failure stays Unavailable and moves focus
+   to `Try again`.
+6. **Leave:** header `Pointer view` → `/pointer`; `Dashboard` → `/`.
+
+Focus order in each state is listed in §9; presets are skipped while disabled in Loading
+and Unavailable because they are native `disabled`.
+
+### 16.4 Copy and tokens (verbatim source)
+
+Exact strings are in §6 (`### Headpiece view`) and in `auris-dashboard.design.html`
+`#frame-headpiece`; the shell copy (wordmark, descriptor, footer) is shared. The stage and
+readout use the 15 `--stage-*` tokens only:
+`--stage-bg` (canvas, slots), `--stage-panel` (bar, casing ghost fill, strap keeper fill,
+pressed preset, skeleton bars), `--stage-border` (module outlines, pressed preset ring),
+`--stage-line` (dividers, hairlines, passive outlines), `--stage-grid` (dot grid),
+`--stage-text` (titles/badges), `--stage-muted` (labels, casing/strap outlines, hidden-side
+ghosts, body copy), `--stage-board`/`--stage-board-edge` (carrier face/edge, fasteners,
+connectors), `--stage-module` (camera/sensor/ESP32 bodies), `--stage-beam` (spinner, focus
+ring, fallback markers), `--stage-front`/`--stage-front-zone` (Case_Front aperture, camera
+mount zone/cable/left opening, sensor lens inner), `--stage-tof`/`--stage-tof-zone`
+(Case_Back right opening/ESP32 cable/outline, antenna keep-out). No new tokens/styles were
+added; readout swatches reuse board/front/tof classes. See §9/§16.6 for accessibility and
+§16.6 for the isolation/no-hub/strap-not-included caveats repeated in every state.
+
+### 16.5 Responsive behaviour
+
+Named breakpoints: base 320–479, `sm` 480, `md` 720, `lg` 1024, `xl` 1280 (§5).
+`/headpiece` uses the same two-column grid as `/pointer` above 720px container width
+(`minmax(0, 1.55fr) minmax(17rem, 0.8fr)`, 24px gap, `align-items: start`) and one column
+at or below 720px (stage then readout, 16px gap). Below 720px the header stacks the brand
+row above a right-aligned wrapping action row: headpiece's `Pointer view` + `Dashboard`
+fits one 40px action row at 390px (header 72px) and wraps to two action rows at 320px
+(≈116px); home's three actions wrap to two rows at 390px (116px) and three rows at 320px
+(≈160px). The mobile stage keeps its 101px bar (heading + wrapping presets), a 208px
+viewport floor with 12px padding and hidden illustration labels; fallback padding drops
+to 16px; the readout keeps 24px padding and loses its shadow. At 320px both columns fill
+the 16px gutter; presets wrap in the bar; the SVG scales to 100% of the viewport without
+horizontal scroll. Measured: HTML desktop frame 1200×1730 constant, viewport frame
+1142×1607, stage 670×447 Ready/Loading and 670×552 Unavailable, readout 346×1215; HTML
+simulated 390 (308px content) stage 308×366/347/838, readout 308×1339, `.viewport`
+390×2127 in Ready, frame heights 2250/2232/2723. FigCraft:
+Desktop states 1280×1614 (stage 670×446 Ready/Loading, 670×557 Unavailable, readout
+346×1225), route 1280×5034; Mobile states 390×1978/1978/2421 (stage 350×346/346/789,
+readout 350×1225), route 390×6569. A side elevation is not one of the three plan views;
+the 30.1 mm thickness is stated in the casing label (`30.1 mm thick`), readout and
+descriptions.
+
+### 16.6 Accessibility and copy notes
+
+Summarised from §9: 3px `--stage-beam` focus ring offset 1px on presets; 40/44px
+`--stage-control-height` targets; semantic `button`s in `role="group"` `View preset`;
+`aria-pressed` only on Front/Back/Top; Reset never pressed; Loading `role="status"` +
+stage `aria-busy="true"`, disabled presets skipped; Unavailable `role="alert"` labelled by
+`3D view unavailable`; `Try again` retry focus rules; canvas/illustration `role="img"` with
+per-view name and `aria-describedby` pointing to the view description; figure described by
+the hidden summary. The per-view descriptions and summaries explicitly state the carrier
+96 × 48 × 1.6 mm, two-shell casing 102 × 54 × 30.1 mm with 2 mm walls (provisional, not
+fabrication authority), Ø26 mm camera aperture, CAM1 OV9281 front-left 25 × 25 mm on
+4.0 mm standoffs with Ø10 mm lens outward, screwed-only/electrically isolated with its own
+USB cable exiting left through Case_Front directly to the host, integral left/right strap
+keepers with 22 × 4 mm slots for a ~20 mm strap and no strap included, U1 30-pin ESP32
+back centre-right with its own USB cable exiting right through Case_Back directly to the
+host, two direct host USB links/no hub, H1–H4 hex bolts, H5–H8, U2 MPU6050 above U3
+HMC5883L, C1/C2/C3, R1/R2 (DNP), and antenna keep-out. The illustration labels are
+decorative `aria-hidden` (desktop only; hidden at ≤720px), and the always-visible readout
+is the non-3D equivalent: eight `dt`/`dd` pairs with safe margins (`dt`/`dd` reset), four
+`aria-hidden` 10px swatches (Board, Camera, Controller, Sensors), and every value in text;
+the USB links row states `Two direct host links, no hub: CAM1 exits left via Case_Front;
+U1 exits right via Case_Back`. Reduced motion removes stage
+transitions, spinner rotation and beam loops (no beam here); there is no drag/zoom trap;
+the stage is not a keyboard 3D camera beyond presets + reset. The provisional/no-live-data
+statement is visible in the badge, readout note and Unavailable fallback in every state.
+
+### 16.7 FigCraft mapping and component inventory
+
+| FigCraft element | Kind | Variants / props | Where used |
+| --- | --- | --- | --- |
+| `Layout/HeadpieceShell` | component set (`5183`) | `Viewport=Desktop, Mobile`; AppHeader `Action=Headpiece` (desktop Shown 64px, mobile Hidden 72px), main with page head and named `Content` slot, AppFooter | 1 instance per `/headpiece` state frame (6 route instances) |
+| `Domain/HeadpieceStage` | component set (`5051`) | `State=Ready, Loading, Unavailable` × `Viewport=Desktop, Mobile`; 670×446 Ready/Loading, 670×557 Unavailable desktop; 350×346 Ready/Loading, 350×789 Unavailable mobile | composed in 6 route state frames and 6 specimens; composes `Core/StagePreset` and `Draw/HeadpieceStageArt` |
+| `Domain/HeadpieceReadout` | component set (`5133`) | `Viewport=Desktop, Mobile`; 346×1225 / 350×1225; 8 rows (Board, Camera, Camera mount, Controller, Sensors, Strap keepers, USB links, Passives), 4 swatches, provisional casing note; desktop shadow only | 1 per route state + 2 library variants |
+| `Draw/HeadpieceStageArt` | component set (`6257`) | `View=Front, Top, Back` × `Viewport=Desktop, Mobile`; 660×300 / 330×150; Front 81/Top 82/Back 101 layers desktop, 54/55/78 mobile; casing ghost/wall line, strap keepers/slots, Ø4.4 bosses (`Boss H1–H4`) and Ø2.5 shanks (`Shank H1–H4`; Back `Bolt shank H1–H4`), hex nuts/bolt heads, Ø26 aperture, left/right USB openings/cables, H5–H8, keep-out, sensors/passives; U1 body rect 52 × 29 mm flush with U1 USB shell; labels omitted mobile | Front Desktop/Mobile composed in Ready variants and specimens; Top/Back variants built (0 instances) for view-switch composition |
+| `Core/StagePreset` | existing set reused | 4 per HeadpieceStage variant (Front Active; Back/Top/Reset Default; ActiveDisabled/Disabled in Loading/Unavailable) | 24 route instances in headpiece states + library instances |
+| `Layout/AppHeader` | existing set extended | `Action=Headpiece` × `Descriptor=Shown/Hidden` added; `Action=Pointer` renamed from `Dashboard` and gained `Headpiece view`; all home variants gained `Headpiece view`; Hidden variants stack brand over wrapping actions | 6 route headpiece header instances; 6 pointer; 8 home |
+| `Draw/Icon` | existing set extended | `Icon=Headpiece` added (headband/ear-cup + camera mark) | header actions (26 instances across design system/screens) |
+| `Core/Button` | existing set reused | Secondary Default `Try again` in Unavailable; Quiet for header links (`Pointer view`, `Headpiece view`, `Dashboard`, session actions) | 1 header instance per state; 2 in each Unavailable state (header + Try again) |
+
+Named slots: `Layout/HeadpieceShell` `Content` (stage + readout inserted at indices 0/1).
+Token bindings: component layers bind `--stage-*`/light variables; no new variables (110,
+palette 47 children, 15 stage swatches). No flat repeated elements: stage presets, art,
+readout rows/swatches and shell all compose components/instances; the only intent-specific
+art is the static vector `Draw/HeadpieceStageArt` and its per-view labels (presentational
+layers).
+
+### 16.8 Evidence, verification and deviations
+
+- **HTML design-source verified:** Python HTML parser check after adding `#frame-headpiece`:
+  no duplicate ids, every `href="#…"`/`<use href>` resolves, every class defined, CSS braces
+  balanced (222/222); headpiece view groups, preset attributes and captions checked.
+  Headless Chromium at 1280px: Ready frame 1200×1730, stage 670×447, readout 346×1215,
+  caption `Front view · provisional headpiece layout`; Loading stage 670×447, `aria-busy`
+  true, four presets disabled, caption `Starting the 3D view`; Unavailable stage 670×552,
+  viewport 668×442, `role="alert"`, five facts, `Try again`, caption `Static summary ·
+  provisional headpiece layout`; Back/Top/Reset switch caption, pressed state, `desc` and
+  summary; screen-reader-less static SVG has `title`/`desc`. Mobile simulated 390:
+  stage 308×366 Ready / 308×347 Loading / 308×838 Unavailable, readout 308×1339, frame
+  2250/2232/2723, labels hidden (`display:none`), no horizontal scroll; 320px window: home
+  header ≈159px, pointer/headpiece headers ≈115px, stages 228px wide (design-source device
+  padding reduces content to 262px), no overflow (`scrollWidth === clientWidth`),
+  `document.scrollWidth === clientWidth` at 320 and 390. Header links: home shows
+  `Pointer view`, `Headpiece view`, `Sign out`; pointer shows `Headpiece view`, `Dashboard`;
+  headpiece shows `Pointer view`, `Dashboard`. No JS errors.
+- **FigCraft verified:** saved clean and reopened without repairs; file 420,919 bytes after the U1/boss/shank geometry pass (416,343 bytes at the prior
+  headpiece save), 110
+  variables, 23 component sets (123 variants + Wordmark/Spinner = 125 components, 148
+  component.list entries), 3,076 Design System layers / 2,337 Screens layers; no orphaned
+  instances (`node.find orphaned` → none), no hidden layers or out-of-parent instances.
+  Headpiece route frames 1280×5034 and 390×6569; state frames 1280×1614 ×3 and
+  390×1978/1978/2421; slot content children attached; headpiece art rendered in
+  screenshots (Front/Back/Top desktop), header variants, `Headpiece readout` and mobile
+  Ready inspected. Screenshot review noted and fixed the Back `CAM1 · front` label overlap
+  and confirmed the casing/strap/Ø26 ring are visible at 390 mobile and 1280 desktop.
+- **Implementation verified (delivered pass):** `/headpiece` is implemented in
+  `dashboard/src` — `src/routes/headpiece.tsx` + `headpiece.module.css`,
+  `src/components/HeadpieceStage.tsx` + module, `src/components/HeadpieceReadout.tsx` +
+  module, `src/lib/headpiece-model.ts` + test, plus `AppHeader` home/pointer/headpiece
+  variants and `Icon` additions (`headpiece`, `arrowLeft`). The route is public and its
+  tests assert no session or test-session list read; `HeadpieceStage` implements Ready,
+  Loading (spinner, copy, two skeleton bars, disabled presets) and Unavailable
+  (`role="alert"` with the five casing/strap facts, disabled presets and `Try again` retry
+  with the documented focus moves); view presets Front/Back/Top/Reset switch the live
+  Three.js scene with camera fitting; labels are hidden at ≤720px; reduced motion stops
+  the spinner and view transitions; the canvas carries `role="img"` and per-view
+  `aria-describedby`. Final verification: `npm run typecheck`, `npm run lint` and
+  `npm run build` pass; Vitest 253 passed across 29 files (including `headpiece-model` 26,
+  `HeadpieceStage` 31, `HeadpieceReadout` 4, `/headpiece` route tests and updated
+  header/icon/pointer/home tests); Playwright E2E 28 passed including `/headpiece` ready,
+  loading, WebGL unavailable/retry, context-loss recovery, keyboard, reduced motion,
+  640/390/320px reflow and header navigation.
+- **Still not verified / open:** real screen-reader run (NVDA/VoiceOver) and automated axe
+  audit; direct 200% browser zoom (covered indirectly by the 640px rem contract and 320px
+  reflow check); intermediate 480/720/1024px screenshots for every state; live WebGL in
+  FigCraft (the `.figcraft` file is static vector art; it was not modified in that
+  implementation-reconciliation pass and was synced for geometry in §16.9); physical headpiece/casing/strap validation and hardware measurements.
+  Casing/strap geometry remains a provisional blockout per
+  `electronics/headpiece/layout/headpiece-layout.json` and the parallel SolidCraft record
+  (`PROVISIONAL - not fabrication`); confirm slot orientation (22 × 4 mm) and outer
+  thickness (~30.1 mm), and re-sync art/readouts/descriptions/scene/tests if dimensions
+  change. The 3D casing thickness is not drawn as a side view in the plan illustrations
+  (only the 2D footprint/features and `30.1 mm thick` label/readout). Font fallback on a
+  machine without the local fonts remains specified-only. Actual Three.js scenes (pointer
+  and headpiece) are not rendered in FigCraft; both implementations are verified from the
+  automated suites.
+
+### 16.9 Geometry-lockstep pass — U1 body rect and casing bosses/shanks (design source)
+
+**Trigger.** Independent review found two `/headpiece` geometry-lockstep drifts against the
+authoritative electronics records: (1) the static U1 rectangle used the ESP32 footprint
+courtyard (52.55 × 29.55 mm, layout x 39.725..92.275, y 9.225..38.775) instead of the 3D
+body rect, and (2) the casing art drew hex nuts/bolt heads but omitted the four integral
+Ø4.4 mm bosses and Ø2.5 mm bolt shanks present in `headpiece-layout.json` / SolidCraft.
+This pass updates the design source only; no dashboard TSX, tests, tokens, routes or
+electronics records were edited.
+
+**Authoritative geometry applied (from `electronics/headpiece/layout/headpiece-layout.json`).**
+- U1 `body_rect` 52 × 29 mm at layout x 40..92, y 9.5..38.5 (note in the record: use this
+  body, not the 52.55 × 29.55 mm courtyard; the body ends at x=92 and does not overlap the
+  U1 USB footprint feature x 92..94, y 20..28). At 4 px/mm (board x=120, y=42): SVG and
+  desktop FigCraft rect becomes x=280, y=80, width=208, height=116 (Front/Top ghost stroke
+  `--stage-muted` dashed opacity 0.6; Back solid `--stage-module` fill, `--stage-tof`
+  stroke 1.5, rx 4). At 2 px/mm mobile FigCraft: x=140, y=40, width=104, height=58. Pin
+  rows (15 top/15 bottom pads, 11 px pitch desktop / 5.5 px mobile), antenna zigzag,
+  keep-out, labels and stacked parts are unchanged; U1 labels stay centred/clear. The U1
+  USB shell remains x=488..504 desktop / x=244..252 mobile, now flush with the body's
+  right edge (no overlap).
+- Casing bosses: four integral Ø4.4 mm bosses per shell at H1 (5,5), H2 (91,5), H3 (5,43),
+  H4 (91,43); Case_Front z 1.6..14.1, Case_Back z -12..0. Plan view draws the near-side
+  boss at each H1–H4 centre as a circle r=8.8 px desktop / 4.4 px mobile (diameter 17.6 /
+  8.8 px): `--stage-panel` fill, 1 px `--stage-muted` stroke, opacity 0.6, placed beneath
+  the hex nut/bolt head. Because front and back bosses share the same layout footprint,
+  a single coincident boss circle per hole is drawn per view (Front/Top as Case_Front
+  bosses; Back as Case_Back bosses); the far-side coincident boss is not separately drawn.
+- Fasteners: M2.5 hex bolts; head z -15.6..-14, shank Ø2.5 mm z -14..18.1, nut face
+  z 16.1..18.1. The Ø2.5 shanks are drawn at each H1–H4 centre as r=5 px desktop / 2.5 px
+  mobile (diameter 10 / 5 px): `--stage-line` fill with 0.8 px `--stage-muted` stroke,
+  centered after the Ø2.8 mm mounting hole in Front/Top (`#stage-bg` circle r=5.6 px
+  desktop / 2.8 px mobile, leaving the 0.6 / 0.3 px hole clearance rim) and after the hex
+  bolt head in Back (existing `Bolt centre H1–H4` ellipses resized 5→10 px desktop and
+  2.5→5 px mobile and renamed `Bolt shank H1–H4`). The existing hex nut/bolt-head polygon
+  outlines, mounting holes and H1–H4 labels are otherwise unchanged.
+- Static-illustration simplification recorded for the 2D plan art: boss and shank z-extents
+  cannot be shown in a plan projection, so the art shows their diameters only (the 30.1 mm
+  casing thickness remains stated in labels/readout/descriptions; no side elevation is
+  added). Sub-pixel distinctions between the Ø2.5 shank, Ø2.6 nut bore, Ø2.8 PCB/boss hole
+  are represented by the nested Ø2.8 hole and Ø2.5 shank circles; they collapse at mobile
+  half-scale and rely on the readout/descriptions for the numeric sizes.
+
+**Files changed.** `dashboard/.superdesign/auris-dashboard.design.html`: U1 rect (Front/Top
+ghost and Back solid) and boss+shank circles added to the shared Front/Top group and the
+Back group; Front/Back/Top `<desc>`, hidden summary, and the JS description/summary arrays
+add the sentence that the four M2.5 hex bolts pass through H1–H4 on integral Ø4.4 mm bosses
+in both shells with Ø2.5 mm shanks (readout note and Unavailable facts unchanged).
+`dashboard/.superdesign/auris-dashboard.figcraft`: U1 rects updated in all six
+`Draw/HeadpieceStageArt` variants; 24 `Boss H1–H4` ellipses created (4 per variant); 16
+`Shank H1–H4` ellipses created (Front/Top desktop/mobile) and 8 existing Back centre
+ellipses resized/renamed `Bolt shank H1–H4`; all bound to existing variables
+(`color/stage-panel` 97, `color/stage-line` 99, `color/stage-muted` 102). Layer counts:
+Front/Top/Back desktop 81/82/101 (mobile 54/55/78). `design-system.md`: §HeadpieceStage
+Three.js geometry + static art notes and FigCraft layer/component counts updated.
+
+**Verification this pass (design source only).** HTML parsed and rendered in headless
+Chromium (Playwright, file URL): no JS errors, no duplicate ids, no horizontal scroll at
+1280; `#frame-headpiece` SVG exposes U1 rect 280,80,208,116, 8 boss circles r=8.8 and the
+shank circles on all views; Front↔Back↔Top switching works and descriptions include the
+Ø4.4 boss/Ø2.5 shank sentence. FigCraft saved clean and reopened via MCP (`save_file`
+420,919 bytes; pages 3,076 + 2,337 layers, 310 + 100 ellipses; 110 variables, 23 sets,
+125 components unchanged); structural check confirmed all six headpiece art variants carry
+the four bosses and shanks, U1 rect 280/80/208/116 (140/40/104/58 mobile), and mirror
+instances in route frames picked up the added layers; screenshots inspected for desktop
+Front/Back art, `/headpiece · Desktop / Mobile` Ready states. No runtime dashboard tests
+(`npm run typecheck/lint/test/build/e2e`) were rerun for this design-only pass.
+
+**Frontend follow-up (not edited here).** Mirror the same geometry in the `/headpiece`
+implementation and tests: (1) `src/lib/headpiece-model.ts` (and its layout lockstep test)
+must build U1 from `body_rect` 52 × 29 mm (x 40..92, y 9.5..38.5; z -11..0) rather than
+the courtyard, flush with the USB shell; (2) add the four Ø4.4 mm casing bosses per shell
+(Case_Front z 1.6..14.1 and Case_Back z -12..0 at H1–H4) and the Ø2.5 mm bolt shanks
+(z -14..18.1) alongside the existing M2.5 hex/nut hardware in the Three.js scene, keeping
+them visible in Front/Top/Back as designed; (3) update `/headpiece` per-view descriptions
+and hidden summaries to match the design-source strings (four M2.5 hex bolts through
+H1–H4 on integral Ø4.4 mm bosses in both shells, with Ø2.5 mm shanks); (4) re-run
+typecheck/lint/unit/E2E and capture desktop/mobile screenshots. `Readout note`, fallback
+facts and all copy otherwise remain verbatim unchanged.
+
+**Residual drift noted (not changed in this pass).** The pre-existing hex nut/bolt-head
+polygon art in the headpiece variants measures 12.82 × 14.8 px (about 3.2 mm across flats)
+rather than the canonical 4.0 mm across flats; it was left as drawn because this pass
+covered the U1 body rect and the omitted bosses/shanks. The live Three.js scene and a
+follow-up art pass should use canonical 4.0 mm AF heads/nuts; the new boss Ø4.4 mm and
+shank Ø2.5 mm diameters already follow the record. No other `/headpiece` design-source
+drift was found against `headpiece-layout.json` for U1 (`body_rect`) or the casing
+boss/fastener geometry.

@@ -86,9 +86,13 @@ describe("/", () => {
     expect(view.getByText("Auris dashboard")).toBeInTheDocument();
     expect(view.getByText("Local network only")).toBeInTheDocument();
     expect(view.getByRole("link", { name: "Pointer view" })).toHaveAttribute("href", "/pointer");
+    expect(view.getByRole("link", { name: "Headpiece view" })).toHaveAttribute(
+      "href",
+      "/headpiece",
+    );
   });
 
-  it("keeps the Pointer view link ahead of the session action in the header", async () => {
+  it("keeps the view links ahead of the session action in the header", async () => {
     listTestSessionsMock.mockResolvedValue({ ok: true, sessions: [] });
     const view = renderHome();
     await view.findByText("No test sessions yet");
@@ -97,6 +101,7 @@ describe("/", () => {
     const links = within(header).getAllByRole("link");
     expect(links.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
       "Pointer view",
+      "Headpiece view",
     ]);
     expect(within(header).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
@@ -176,6 +181,7 @@ describe("/", () => {
     const headerLinks = within(headerOf(view)).getAllByRole("link");
     expect(headerLinks.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
       "Pointer view",
+      "Headpiece view",
       "Sign in",
     ]);
     const signInLinks = view.getAllByRole("link", { name: "Sign in" });

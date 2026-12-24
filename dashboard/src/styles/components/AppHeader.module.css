@@ -34,11 +34,18 @@ header#appHeader {
   }
 }
 
-/* The descriptor hides on the narrow header so the actions never clip. */
+/* The descriptor hides on the narrow header so the actions never clip. Below
+   720px the brand row sits above a right-aligned wrapping action row. */
 @media (max-width: 719.98px) {
   header#appHeader {
+    align-items: flex-start;
+
     & > div#appHeaderBrand > span#appHeaderDescriptor {
       display: none;
+    }
+
+    & > div#appHeaderActions {
+      flex: 1 1 100%;
     }
   }
 }

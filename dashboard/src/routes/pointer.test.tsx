@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { flush } from "solid-js";
 import Pointer from "./pointer";
@@ -109,6 +109,17 @@ describe("/pointer", () => {
         "A provisional model of the handheld pointer. Choose a view to inspect the layout; the notes beside it name each part.",
       ),
     ).toBeInTheDocument();
+    const header = view.container.querySelector("header");
+    if (!(header instanceof HTMLElement)) {
+      throw new Error("missing app header");
+    }
+    const headerLinks = within(header).getAllByRole("link");
+    expect(headerLinks.map((link: HTMLElement): string => link.textContent ?? "")).toEqual([
+      "Headpiece view",
+      "Dashboard",
+    ]);
+    expect(headerLinks[0]).toHaveAttribute("href", "/headpiece");
+    expect(headerLinks[1]).toHaveAttribute("href", "/");
     expect(view.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/");
     expect(view.getByRole("heading", { level: 2, name: "Model notes" })).toBeInTheDocument();
     expect(view.getByText("Auris dashboard")).toBeInTheDocument();
